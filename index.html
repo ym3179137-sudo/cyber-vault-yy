@@ -9,7 +9,7 @@
     <meta name="viewport"
         content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://xmfownefhcqwmsxyzhfb.supabase.co wss://xmfownefhcqwmsxyzhfb.supabase.co https://xmfownefhcqwmsxyzhfb.functions.supabase.co https://api.groq.com https://image.pollinations.ai https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://xmfownefhcqwmsxyzhfb.supabase.co wss://xmfownefhcqwmsxyzhfb.supabase.co https://xmfownefhcqwmsxyzhfb.functions.supabase.co https://api.groq.com https://image.pollinations.ai https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://forms-production-606b.up.railway.app; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
     <title>CYBERVAULT · OS</title>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#00ff41" />
@@ -1710,6 +1710,8 @@
                     <span id="roleBadge" class="role-badge">USER</span>
                     <span id="userName">---</span>
                     <button class="btn btn-sm btn-ghost" id="editAppsBtn">EDIT APPS</button>
+                    <button class="btn btn-sm btn-ghost" type="button" id="openArcadeBtn" onclick="openStudyArcade()"
+                        style="border-color:#c9a227;color:#c9a227;">🎯 STUDY ARCADE</button>
                     <button class="btn btn-sm btn-ghost" type="button" id="openShopBtn" onclick="openPassShop()"
                         style="border-color:#c9a227;color:#c9a227">🎟️ SHOP</button>
                     <button class="btn-logout" id="logoutBtn">LOGOUT</button>
@@ -1756,8 +1758,8 @@
             <div class="section-title">USERS <button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px"
                     onclick="loadAdminUserList()">↻ REFRESH</button></div>
             <p style="font-size:12px;opacity:.7;margin:-4px 0 8px">Roles: owner · admin · advertiser · user. Only
-                owner/admin can edit roles.</p>
-            <div id="adminUserList" style="margin-bottom:18px;max-height:340px;overflow-y:auto"></div>
+                owner/admin can edit roles. The list is shared with Study Arcade.</p>
+            <div id="adminUserList" style="margin-bottom:18px;max-height:420px;overflow-y:auto"></div>
             <div id="ownerUserVault"
                 style="display:none;border:1px solid var(--cv-accent);border-radius:8px;padding:12px;margin-bottom:14px;background:rgba(0,20,30,.4)">
                 <div style="font-size:13px;color:var(--cv-accent);margin-bottom:8px;font-weight:bold">🔐 OWNER USER
@@ -2214,8 +2216,6 @@
     <script>
         /* ═══════════════════════════════════════════════════════════════
            CVAuth — username login, email signup, OAuth, role helpers
-           All server-side checks live in SQL RPCs. This module just wires
-           the browser side.
            ═══════════════════════════════════════════════════════════════ */
         (function (g) {
             var USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/, MIN_PASSWORD = 8;
@@ -2235,7 +2235,6 @@
                     if (r.error) throw r.error;
                     return { needsEmailConfirm: !r.data.session };
                 }
-                // Login: username → server-side lookup → signInWithPassword → server-side ban check
                 async function signIn(username, password) {
                     username = String(username || '').trim();
                     if (!username || !password) throw new Error('Enter username and password');
@@ -2278,8 +2277,7 @@
         })(window);
 
         /* ═══════════════════════════════════════════════════════════════
-           CVTheme — 10 themes. Sets CSS variables on :root, no !important,
-           no injected stylesheet. Everything downstream reads var(--cv-*).
+           CVTheme — 10 themes
            ═══════════════════════════════════════════════════════════════ */
         (function (g) {
             var THEMES = {
@@ -2343,6 +2341,163 @@
         const auth = CVAuth(sb);
         const OWNER_NAME = 'yassinyassinfree';
 
+        // ═══════════════════════════════════════════════════════════
+        // STUDY ARCADE integration
+        // ═══════════════════════════════════════════════════════════
+        const ARCADE_URL = 'https://forms-production-606b.up.railway.app';
+        const ARCADE_API = ARCADE_URL;
+
+        // Opens Study Arcade with a signed SSO token
+        async function openStudyArcade(site) {
+            site = site || 'ixl';
+            try {
+                var res = await fetch('sign.php?site=' + encodeURIComponent(site) + '&json=1');
+                if (!res.ok) {
+                    var err = await res.json().catch(() => ({}));
+                    showToast('Could not open arcade: ' + (err.error || res.status), true);
+                    return;
+                }
+                var data = await res.json();
+                if (!data.url) {
+                    showToast('SSO failed — no URL', true);
+                    return;
+                }
+                window.open(data.url, '_blank');
+            } catch (e) {
+                showToast('SSO failed: ' + e.message, true);
+            }
+        }
+
+        // Gets a session token for the arcade so we can call its API
+        async function getArcadeToken() {
+            var cached = sessionStorage.getItem('cv_arcade_token');
+            var cachedExp = parseInt(sessionStorage.getItem('cv_arcade_token_exp') || '0', 10);
+            if (cached && cachedExp > Date.now() + 60000) return cached;
+
+            try {
+                var res = await fetch('sign.php?site=ixl&json=1');
+                if (!res.ok) return null;
+                var data = await res.json();
+                if (!data.url) return null;
+
+                var url = new URL(data.url);
+                var t = url.searchParams.get('t');
+                var s = url.searchParams.get('s');
+
+                var arcadeRes = await fetch(ARCADE_API + '/enter?t=' + encodeURIComponent(t) + '&s=' + encodeURIComponent(s) + '&json=1');
+                if (!arcadeRes.ok) return null;
+                var arcadeData = await arcadeRes.json();
+                if (!arcadeData.token) return null;
+
+                sessionStorage.setItem('cv_arcade_token', arcadeData.token);
+                sessionStorage.setItem('cv_arcade_token_exp', String(Date.now() + 3600000));
+                return arcadeData.token;
+            } catch (e) {
+                console.warn('getArcadeToken failed:', e);
+                return null;
+            }
+        }
+
+        async function arcadeApi(path, method, body) {
+            var token = await getArcadeToken();
+            if (!token) {
+                showToast('Could not authenticate with Study Arcade', true);
+                return null;
+            }
+            try {
+                var opts = {
+                    method: method || 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-IXL-Token': token
+                    }
+                };
+                if (body) opts.body = JSON.stringify(body);
+                var res = await fetch(ARCADE_API + path, opts);
+                if (!res.ok) {
+                    var err = await res.json().catch(() => ({}));
+                    showToast('Arcade: ' + (err.error || res.status), true);
+                    return null;
+                }
+                return await res.json();
+            } catch (e) {
+                showToast('Network error: ' + e.message, true);
+                return null;
+            }
+        }
+
+        async function saAddTime(username, hours) {
+            if (!isOwner()) return;
+            var res = await arcadeApi('/api/users/' + encodeURIComponent(username) + '/add-time', 'POST', {
+                hours: hours, note: 'Added by CyberVault admin'
+            });
+            if (res && res.ok) {
+                showToast('+' + hours + 'h added to ' + username);
+                loadAdminUserList();
+            }
+        }
+
+        async function saEditApps(username) {
+            if (!isOwner()) return;
+            var current = prompt(
+                'Apps for ' + username + '\n\nEnter comma-separated:\nixl, blooket, wayground, kahoot, forms, unblock, humanize, kahoot_cheat\nOr "*" for all.',
+                'ixl,blooket'
+            );
+            if (current == null) return;
+            var apps = current.split(',').map(s => s.trim()).filter(Boolean);
+            var res = await arcadeApi('/api/users/' + encodeURIComponent(username) + '/apps', 'POST', { apps: apps });
+            if (res && res.ok) {
+                showToast('Apps updated for ' + username);
+                loadAdminUserList();
+            }
+        }
+
+        async function saSetRole(username, role) {
+            if (!isOwner()) return;
+            if (!confirm('Set ' + username + ' to ' + role.toUpperCase() + '?')) return;
+            var res = await arcadeApi('/api/users/' + encodeURIComponent(username) + '/role', 'POST', { role: role });
+            if (res && res.ok) {
+                showToast(username + ' → ' + role.toUpperCase());
+                loadAdminUserList();
+            }
+        }
+
+        async function saBan(username, ban) {
+            if (!isOwner()) return;
+            var reason = ban ? prompt('Ban reason for ' + username + ':') : '';
+            if (ban && reason == null) return;
+            try {
+                var res = await sb.from('profiles').update({
+                    banned: !!ban,
+                    ban_reason: ban ? (reason || 'Owner action') : null,
+                    updated_at: new Date().toISOString()
+                }).ilike('username', username);
+                if (res.error) throw res.error;
+                showToast(username + (ban ? ' banned' : ' unbanned'));
+                loadAdminUserList();
+            } catch (e) {
+                showToast('Failed: ' + e.message, true);
+            }
+        }
+
+        async function saDelete(username) {
+            if (!isOwner()) return;
+            if (!confirm('Soft-delete ' + username + '? They lose all access.')) return;
+            try {
+                var res = await sb.from('profiles').update({
+                    role: 'deleted',
+                    banned: true,
+                    expires_at: new Date(0).toISOString(),
+                    updated_at: new Date().toISOString()
+                }).ilike('username', username);
+                if (res.error) throw res.error;
+                showToast(username + ' deleted');
+                loadAdminUserList();
+            } catch (e) {
+                showToast('Failed: ' + e.message, true);
+            }
+        }
+
         // escapeHtml — used every place user data goes into innerHTML
         function escapeHtmlSafe(s) {
             return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -2375,7 +2530,6 @@
         function loadFeatures() { try { var raw = localStorage.getItem('cybervault_features'); if (raw) return Object.assign({}, FEATURE_DEFAULTS, JSON.parse(raw)) } catch (e) { } return Object.assign({}, FEATURE_DEFAULTS) }
         function saveFeatures(f) { try { localStorage.setItem('cybervault_features', JSON.stringify(f)) } catch (e) { } saveSiteSetting('features', f) }
         async function saveSiteSetting(key, value) {
-            // site_settings RLS: owner writes globals, users write their own user_config_* / user_vault_* keys
             try { await sb.from('site_settings').upsert({ key: key, value: value, updated_at: new Date().toISOString(), updated_by: (currentUser && currentUser.username) || null }, { onConflict: 'key' }) } catch (e) { }
         }
         async function loadSiteSettingsFromSupabase() {
@@ -2671,7 +2825,7 @@
             } catch (e) { try { localStorage.removeItem(SESSION_KEY) } catch (e2) { } }
         })();
 
-        // Config storage — local only. Nothing user-config goes to Supabase any more.
+        // Config storage — local only.
         function configKey(username) { return 'cybervault_config_' + username }
         function loadConfig(u) { try { var raw = localStorage.getItem(configKey(u)); if (!raw) return defaultConfig(); return Object.assign(defaultConfig(), JSON.parse(raw)) } catch (e) { return defaultConfig() } }
         function defaultConfig() { return { visibleSystem: SYSTEM_APPS.map(a => a.id), customs: {}, folderShortcut: 'Control+Shift+E', folderPassword: '', order: null, removedSystem: [] } }
@@ -2785,6 +2939,7 @@
             showToast('Opening ' + (app.label || act || 'app') + '…');
         }
 
+        // ═══ FILE FOLDER ═══
         function openFilesFolder() {
             if (currentUser) {
                 var cfg = loadConfig(currentUser.username);
@@ -2945,7 +3100,6 @@
             if (ttl) ttl.textContent = String(title || 'APP').toUpperCase();
             try { frame.removeAttribute('srcdoc') } catch (e) { }
             try { frame.removeAttribute('src') } catch (e) { }
-            // Only same-origin, non-user paths get allow-same-origin. Everything else is fully sandboxed.
             var isTrustedPath = filePath && /^[a-z0-9_\-]+\.html?$/i.test(filePath) && !/\.\./.test(filePath);
             var sandbox = isTrustedPath ? 'allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads allow-presentation' : 'allow-scripts allow-forms allow-modals allow-popups allow-downloads';
             if (filePath) { frame.setAttribute('sandbox', sandbox); frame.src = filePath }
@@ -3128,7 +3282,7 @@
         }
         function endDrag() { finishPointerDrag() }
 
-        // Admin
+        // ═══ ADMIN PANEL ═══
         async function openAdminPanel() {
             document.getElementById('adminPanel').classList.add('active');
             var ks = document.getElementById('ownerKnowledgeSection'), oc = document.getElementById('ownerControlSection');
@@ -3137,40 +3291,89 @@
             if (isOwner()) { try { refreshKnowledgeList() } catch (e) { } try { renderFeatureToggles() } catch (e) { } try { renderMsgOutbox() } catch (e) { } }
             await loadAdminUserList();
         }
+
         async function loadAdminUserList() {
-            const list = document.getElementById('adminUserList'); if (!list) return;
+            const list = document.getElementById('adminUserList');
+            if (!list) return;
             list.innerHTML = '<div style="color:var(--cv-muted);padding:10px">Loading…</div>';
+
             var data = null, lastErr = null;
-            try { var res = await sb.from('profiles').select('*').order('username'); if (res.error) throw res.error; data = res.data || [] } catch (e) { lastErr = e }
+            try {
+                var res = await sb.from('profiles').select('*').order('created_at', { ascending: false }).limit(200);
+                if (res.error) throw res.error;
+                data = res.data || [];
+            } catch (e) {
+                lastErr = e;
+            }
+
             if (lastErr && !data) {
-                list.innerHTML = '<div style="color:var(--cv-danger);padding:10px"><b>Failed.</b><br><span style="font-size:12px">' + escapeHtmlSafe(lastErr.message || lastErr) + '</span></div>';
+                list.innerHTML = '<div style="color:var(--cv-danger);padding:10px"><b>Failed.</b><br><span style="font-size:12px">' + escapeHtmlSafe(lastErr.message || String(lastErr)) + '</span></div>';
                 return;
             }
-            if (!data.length) { list.innerHTML = '<div style="color:#ffd700;padding:10px">No profiles yet.</div>'; return }
-            list.innerHTML = '<div style="font-size:12px;opacity:.7;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>' + data.length + ' profile(s)</span><button type="button" class="btn btn-sm btn-ghost" onclick="loadAdminUserList()">↻ REFRESH</button></div>' +
-                data.map(function (u) {
-                    var uname = String(u.username || '');
-                    var safeUname = escapeHtmlSafe(uname);
-                    var attrUname = uname.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-                    var isOwn = uname === OWNER_NAME || u.role === 'owner';
-                    var rank = isOwn ? 'OWNER' : (u.role === 'admin' ? 'ADMIN' : (u.role === 'advertiser' ? 'ADVERTISER' : 'MEMBER'));
-                    var badge = u.banned ? ' <span style="color:var(--cv-danger);font-size:11px">· BANNED</span>' : '';
-                    var actions = '<div class="admin-actions">';
-                    actions += '<button class="btn-cust" type="button" onclick="openCustomize(\'' + attrUname + '\')">CUSTOMIZE</button>';
-                    if (isOwner()) {
-                        actions += '<button type="button" onclick="document.getElementById(\'vaultUserQuery\').value=\'' + attrUname + '\';ownerInspectUser();" style="border-color:var(--cv-accent);color:var(--cv-accent)">VAULT</button>';
-                        if (!isOwn) {
-                            actions += '<button type="button" onclick="setRole(\'' + attrUname + '\',\'admin\')">ADMIN</button>';
-                            actions += '<button type="button" onclick="setRole(\'' + attrUname + '\',\'advertiser\')">ADS</button>';
-                            actions += '<button type="button" onclick="setRole(\'' + attrUname + '\',\'user\')">USER</button>';
-                            actions += '<button type="button" onclick="toggleBan(\'' + attrUname + '\',' + (!u.banned) + ')" style="border-color:var(--cv-danger);color:var(--cv-danger)">' + (u.banned ? 'UNBAN' : 'BAN') + '</button>';
-                            actions += '<button type="button" onclick="deleteProfile(\'' + attrUname + '\')" style="border-color:var(--cv-danger);color:var(--cv-danger)">Delete</button>';
-                        } else actions += '<span style="font-size:12px;opacity:.55">Protected</span>';
+            if (!data.length) {
+                list.innerHTML = '<div style="color:#ffd700;padding:10px">No users yet.</div>';
+                return;
+            }
+
+            var totalUsers = data.length;
+            var activeCount = data.filter(u => u.expires_at && new Date(u.expires_at).getTime() > Date.now()).length;
+            var expiredCount = data.filter(u => !u.expires_at || new Date(u.expires_at).getTime() <= Date.now()).length;
+
+            var html = '<div style="display:flex;gap:12px;font-size:12px;opacity:0.8;margin-bottom:8px;flex-wrap:wrap;">' +
+                '<span>👥 ' + totalUsers + ' total</span>' +
+                '<span style="color:var(--cv-text)">✅ ' + activeCount + ' active</span>' +
+                '<span style="color:var(--cv-danger)">�⌛ ' + expiredCount + ' expired</span>' +
+                '<button type="button" class="btn btn-sm btn-ghost" style="margin-left:auto" onclick="loadAdminUserList()">↻ REFRESH</button>' +
+                '</div>';
+
+            html += data.map(function (u) {
+                var uname = String(u.username || '');
+                var safeUname = escapeHtmlSafe(uname);
+                var attrUname = uname.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                var isOwn = uname.toLowerCase() === 'yassinyassinfree' || u.role === 'owner';
+                var rank = isOwn ? 'OWNER' : (u.role === 'admin' ? 'ADMIN' : (u.role === 'advertiser' ? 'ADVERTISER' : 'MEMBER'));
+                var rankColor = isOwn ? '#ffcc00' : (u.role === 'admin' ? 'var(--cv-danger)' : (u.role === 'advertiser' ? 'var(--cv-accent)' : 'var(--cv-muted)'));
+                var timeStr = '—'; var timeColor = 'var(--cv-muted)';
+                if (isOwn) { timeStr = 'never expires'; timeColor = '#ffcc00'; }
+                else if (!u.expires_at) { timeStr = 'no time set'; timeColor = '#667'; }
+                else {
+                    var ms = new Date(u.expires_at).getTime() - Date.now();
+                    if (ms <= 0) { timeStr = 'EXPIRED'; timeColor = 'var(--cv-danger)'; }
+                    else { var days = Math.floor(ms / 86400000); var hours = Math.floor((ms % 86400000) / 3600000); timeStr = days > 0 ? (days + 'd ' + hours + 'h') : (hours + 'h'); timeColor = ms < 86400000 ? '#ffcc00' : 'var(--cv-text)'; }
+                }
+                var apps = u.apps;
+                if (typeof apps === 'string') { try { apps = JSON.parse(apps); } catch (e) { apps = []; } }
+                if (!Array.isArray(apps)) apps = [];
+                var appStr = apps.includes('*') ? 'ALL' : (apps.length ? apps.slice(0, 4).join(', ') : 'none');
+                var bannedTag = u.banned ? ' <span style="color:var(--cv-danger);font-size:11px">· BANNED</span>' : '';
+                var actions = '<div class="admin-actions" style="flex-wrap:wrap;">';
+                if (isOwner()) {
+                    actions += '<button type="button" onclick="saAddTime(\'' + attrUname + '\',1)" style="border-color:#00ff41;color:#00ff41">+1h</button>';
+                    actions += '<button type="button" onclick="saAddTime(\'' + attrUname + '\',24)" style="border-color:#00ff41;color:#00ff41">+1d</button>';
+                    actions += '<button type="button" onclick="saAddTime(\'' + attrUname + '\',168)" style="border-color:#00ff41;color:#00ff41">+7d</button>';
+                    actions += '<button type="button" onclick="saEditApps(\'' + attrUname + '\')" style="border-color:var(--cv-accent);color:var(--cv-accent)">APPS</button>';
+                    if (!isOwn) {
+                        actions += '<button type="button" onclick="saSetRole(\'' + attrUname + '\',\'admin\')">ADMIN</button>';
+                        actions += '<button type="button" onclick="saSetRole(\'' + attrUname + '\',\'user\')">USER</button>';
+                        actions += '<button type="button" onclick="saBan(\'' + attrUname + '\',' + (!u.banned) + ')" style="border-color:var(--cv-danger);color:var(--cv-danger)">' + (u.banned ? 'UNBAN' : 'BAN') + '</button>';
+                        actions += '<button type="button" onclick="saDelete(\'' + attrUname + '\')" style="border-color:var(--cv-danger);color:var(--cv-danger)">DEL</button>';
                     }
-                    actions += '</div>';
-                    return '<div class="admin-user-row"><div><strong>' + safeUname + '</strong><span class="rank"> · ' + rank + '</span>' + badge + '</div>' + actions + '</div>';
-                }).join('');
+                }
+                actions += '</div>';
+                return '<div class="admin-user-row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--cv-border)">' +
+                    '<div style="flex:1;min-width:180px;">' +
+                    '<strong>' + safeUname + '</strong>' +
+                    '<span style="color:' + rankColor + ';font-size:11px;margin-left:8px;letter-spacing:1px;">' + rank + '</span>' +
+                    bannedTag +
+                    '<div style="font-size:11px;color:var(--cv-muted);margin-top:2px;">' +
+                    '<span style="color:' + timeColor + '">⏱ ' + timeStr + '</span>' +
+                    ' · 🎯 ' + escapeHtmlSafe(appStr) +
+                    '</div></div>' + actions + '</div>';
+            }).join('');
+
+            list.innerHTML = html;
         }
+
         async function setRole(username, role) {
             if (!isOwner()) return;
             if (!confirm('Set ' + username + ' to ' + role.toUpperCase() + '?')) return;
@@ -3314,7 +3517,7 @@
         }
         function cycleTheme() { openThemePicker() }
 
-        /* ═══ Face ID — server-verified via face-verify Edge Function ═══ */
+        /* ═══ Face ID ═══ */
         var FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
         var faceModelsReady = false, faceEnrollStream = null, faceLoginStream = null, faceSamples = [];
         var faceSteps = ['Look straight at the camera — fill the oval', 'Turn slightly LEFT', 'Turn slightly RIGHT', 'Tilt chin slightly UP', 'Neutral expression'];
@@ -3342,7 +3545,6 @@
         }
         function updateFaceIdStatus() {
             var el = document.getElementById('faceIdStatus'); if (!el || !currentUser) return;
-            // Check via server — the browser never reads the encrypted template
             sb.functions.invoke('face-verify', { body: { action: 'status' } }).then(function (r) {
                 if (r.data && r.data.enrolled) { el.textContent = 'Status: Face ID ON · ' + r.data.samples + ' scans'; el.style.color = 'var(--cv-text)' }
                 else { el.textContent = 'Status: Face ID not set up'; el.style.color = 'var(--cv-muted)' }
@@ -3465,7 +3667,6 @@
         }
         document.getElementById('faceLoginBtn').onclick = function () { startFaceLogin() };
 
-        // Motion helpers
         function cvZoomFrom(card, done) {
             if (!card || cvReducedMotion() || !card.animate) { if (done) done(); return null }
             var r = card.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
@@ -3532,7 +3733,7 @@
         }
         async function hubRejectFriend(fromUser, reqId) {
             try {
-                if (reqId && String(reqId).indexOf('local_') !== '0' && String(reqId).indexOf('local_') !== 0) await sb.from('friend_requests').update({ status: 'rejected' }).eq('id', reqId);
+                if (reqId && String(reqId).indexOf('local_') !== 0) await sb.from('friend_requests').update({ status: 'rejected' }).eq('id', reqId);
                 var inbox = JSON.parse(localStorage.getItem('cv_friend_in_' + currentUser.username) || '[]').filter(u => u !== fromUser);
                 localStorage.setItem('cv_friend_in_' + currentUser.username, JSON.stringify(inbox));
                 showToast('Declined'); refreshFriendsHub();
@@ -4113,6 +4314,8 @@
             try { await auth.signOut() } catch (e) { }
             try { localStorage.removeItem(SESSION_KEY) } catch (e) { }
             try { sessionStorage.removeItem('cybervault_uc_bypass') } catch (e) { }
+            try { sessionStorage.removeItem('cv_arcade_token') } catch (e) { }
+            try { sessionStorage.removeItem('cv_arcade_token_exp') } catch (e) { }
             currentUser = null; location.reload();
         };
 
@@ -4127,8 +4330,24 @@
         window.addEventListener('storage', function (ev) { if (ev.key === 'cybervault_features') applyFeatureGates() });
 
         // expose globals
-        Object.assign(window, { openAdminPanel, loadAdminUserList, setRole, toggleBan, deleteProfile, ownerInspectUser, ownerSendReset, showToast, closeAll, toggleNotifPanel, clearNotifications, cycleTheme, openThemeSettings, openCustomize, addCustomForTarget, confirmAddCustom, handleCustFilePick, removeCustomFromTarget, saveCustomize, openFileNavigator, navOpenFile, openGamesHub, openLinksSounds, closeLinksSounds, showLsTab, addVaultLink, addVaultSound, delVaultItem, playVaultSound, playBeep, playCheer, playWhistle, openPassShop, closePassShop, applyPassPromo, adminAddPassProduct, adminDecidePass, closePassViewer, openPointsHub, openMessagesInbox, openFriendsHub, refreshFriendsHub, toggleFeature, saveUCMessage, enableAllFeatures, lockdownMode, sendSiteMessage, clearSiteMessages, setAnnouncement, openFaceEnroll, captureFaceSample, cancelFaceEnroll, clearFaceId, startFaceLogin, stopFaceLogin, updateFaceIdStatus, uploadKnowledge, refreshKnowledgeList, filterKnowList, deleteKnowledge, refreshFeedbackAdmin, clearFeedbackAdmin, refreshEchoAccuracy, saveApiVault, loadApiVaultUI, saveEchoPolicy, loadEchoPolicyBox, installPWA, closeAppShell, reloadAppShell, enterEditMode, exitEditMode, reinstallSystemApps, moveAppById, removeAppById, openFilesFolderFromSettings, userUploadToVault, userUploadToVaultFromFolder, saveMyFolderPassword, openFilesFolderAfterUnlock, unbanFromForm, refreshViolationLog });
-
+        Object.assign(window, {
+            openStudyArcade, getArcadeToken, arcadeApi, saAddTime, saEditApps, saSetRole, saBan, saDelete,
+            openAdminPanel, loadAdminUserList, setRole, toggleBan, deleteProfile, ownerInspectUser, ownerSendReset,
+            showToast, closeAll, toggleNotifPanel, clearNotifications, cycleTheme, openThemeSettings,
+            openCustomize, addCustomForTarget, confirmAddCustom, handleCustFilePick, removeCustomFromTarget,
+            saveCustomize, openFileNavigator, navOpenFile, openGamesHub, openLinksSounds, closeLinksSounds,
+            showLsTab, addVaultLink, addVaultSound, delVaultItem, playVaultSound, playBeep, playCheer, playWhistle,
+            openPassShop, closePassShop, applyPassPromo, adminAddPassProduct, adminDecidePass, closePassViewer,
+            openPointsHub, openMessagesInbox, openFriendsHub, refreshFriendsHub, toggleFeature, saveUCMessage,
+            enableAllFeatures, lockdownMode, sendSiteMessage, clearSiteMessages, setAnnouncement,
+            openFaceEnroll, captureFaceSample, cancelFaceEnroll, clearFaceId, startFaceLogin, stopFaceLogin,
+            updateFaceIdStatus, uploadKnowledge, refreshKnowledgeList, filterKnowList, deleteKnowledge,
+            refreshFeedbackAdmin, clearFeedbackAdmin, refreshEchoAccuracy, saveApiVault, loadApiVaultUI,
+            saveEchoPolicy, loadEchoPolicyBox, installPWA, closeAppShell, reloadAppShell, enterEditMode,
+            exitEditMode, reinstallSystemApps, moveAppById, removeAppById, openFilesFolderFromSettings,
+            userUploadToVault, userUploadToVaultFromFolder, saveMyFolderPassword, openFilesFolderAfterUnlock,
+            unbanFromForm, refreshViolationLog
+        });
     </script>
 </body>
 
