@@ -1,0 +1,8 @@
+DirectoryIndex index.html
+Options -Indexes
+
+RewriteEngine On
+RewriteRule ^play/?$ soccer.html [L]
+RewriteRule ^hub/?$ vault_hub.html [L]
+RewriteRule ^echo/?$ echo_ai.html [L]
+RewriteRule ^talk/?$ chat.html [L]

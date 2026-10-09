@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" href="./logo.png?v=101" />
+  <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
+  <link rel="apple-touch-icon" href="./logo.png?v=101" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CyberVault · Football Paper</title>
+  <style>
+    :root {
+      --ink: #1a140c;
+      --paper: #f3e6c8;
+      --rule: #c9b48a;
+      --g: #0b3d1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #1a140c;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    a.back {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      color: #f3e6c8;
+      text-decoration: none;
+      font-family: Segoe UI, sans-serif;
+      font-size: 12px;
+      z-index: 5;
+    }
+
+    .sheet {
+      max-width: 980px;
+      margin: 36px auto 40px;
+      background: var(--paper);
+      border: 8px solid #2a2116;
+      box-shadow: 0 20px 50px #000;
+    }
+
+    header {
+      text-align: center;
+      padding: 22px 16px 10px;
+      border-bottom: 3px double var(--ink);
+    }
+
+    header .mast {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 6vw, 48px);
+      letter-spacing: 1px;
+    }
+
+    header .date {
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 10px;
+      border-bottom: 1px solid var(--rule);
+      font-family: Segoe UI, sans-serif;
+    }
+
+    select,
+    button {
+      font-family: Segoe UI, sans-serif;
+      padding: 8px 10px;
+      border: 1px solid var(--ink);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: #0b3d1c;
+      color: #f3e6c8;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+    }
+
+    .tab {
+      border: 1px solid var(--ink);
+      background: transparent;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .tab.on {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .pane {
+      display: none;
+      padding: 14px;
+    }
+
+    .pane.on {
+      display: block;
+      animation: paneIn .28s ease;
+    }
+
+    @keyframes paneIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .story {
+      opacity: 0;
+      animation: cardIn .35s ease forwards;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .match {
+      transition: background-color .15s ease;
+    }
+
+    .match:hover {
+      background-color: rgba(11, 61, 28, 0.06);
+    }
+
+    #quizA button {
+      transition: transform .12s ease, background-color .15s ease, border-color .15s ease;
+    }
+
+    #quizA button:active {
+      transform: scale(.96);
+    }
+
+    #quizA button.correct {
+      background: #0b3d1c;
+      color: #f3e6c8;
+      border-color: #0b3d1c;
+    }
+
+    #quizA button.wrong {
+      background: #6b1414;
+      color: #f3e6c8;
+      border-color: #6b1414;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .story {
+      background: #fffaf0;
+      border: 1px solid var(--rule);
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .story img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #ddd;
+      display: block;
+    }
+
+    .story .cap {
+      padding: 10px 12px 14px;
+    }
+
+    .story h3 {
+      font-size: 18px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .story p {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .story a {
+      color: #0b3d1c;
+      font-size: 12px;
+      font-family: Segoe UI, sans-serif;
+    }
+
+    .match {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      border-bottom: 1px dashed var(--rule);
+      padding: 8px 0;
+      font-family: Segoe UI, sans-serif;
+      font-size: 14px;
+    }
+
+    .match img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .muted {
+      opacity: .7;
+      font-size: 12px;
+    }
+
+    .lead {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+    }
+
+    .lead img {
+      height: 240px;
+    }
+
+    @media (max-width:700px) {
+      .lead {
+        grid-template-columns: 1fr;
+      }
+
+      .lead img {
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="back" href="index.html">← VAULT OS</a>
+  <div class="sheet">
+    <header>
+      <div class="mast">The Vault Athletic · Evening edition</div>
+      <h1>FOOTBALL PAPER</h1>
+      <div class="date" id="paperDate"></div>
+    </header>
+    <div class="tools">
+      <select id="league">
+        <option value="eng.1">Premier League</option>
+        <option value="esp.1">LaLiga</option>
+        <option value="ita.1">Serie A</option>
+        <option value="ger.1">Bundesliga</option>
+        <option value="fra.1">Ligue 1</option>
+        <option value="uefa.champions">Champions League</option>
+        <option value="uefa.europa">Europa League</option>
+        <option value="fifa.world">World Cup</option>
+      </select>
+      <button class="primary" type="button" id="btnGo">PRINT EDITION</button>
+      <button type="button" id="btnAll">WORLD DESK</button>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="news">Paper</button>
+      <button class="tab" data-tab="quiz">Quiz</button>
+    </nav>
+    <section class="pane on" id="pane-news">
+      <h2 style="font-size:14px;letter-spacing:2px;margin-bottom:8px;">SCOREBOARD</h2>
+      <div id="matches" class="muted">Loading…</div>
+      <h2 style="font-size:14px;letter-spacing:2px;margin:16px 0 8px;">FRONT PAGE</h2>
+      <div id="headlines" class="grid"></div>
+    </section>
+    <section class="pane" id="pane-quiz">
+      <div id="quizQ" style="font-size:20px;margin:8px 0;"></div>
+      <div id="quizA" class="tools"></div>
+      <p class="muted" id="quizMeta"></p>
+    </section>
+  </div>
+  <script>
+    (function () {
+      document.getElementById('paperDate').textContent = new Date().toLocaleString();
+      document.querySelectorAll('.tab').forEach(function (t) {
+        t.onclick = function () {
+          document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+          document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('on'); });
+          t.classList.add('on');
+          document.getElementById('pane-' + t.dataset.tab).classList.add('on');
+        };
+      });
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"]/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+        });
+      }
+      function imgOf(art) {
+        var imgs = (art && art.images) || [];
+        if (!imgs.length) return '';
+        imgs = imgs.slice().sort(function (a, b) { return (b.width || 0) - (a.width || 0); });
+        return imgs[0].url || '';
+      }
+      function saveDesk(pack) {
+        try { localStorage.setItem('soccer_desk_v1', JSON.stringify(pack)); } catch (e) { }
+        try { localStorage.setItem('echo_soccer_clip', pack.text || ''); } catch (e) { }
+      }
+
+      async function fetchScore(id) {
+        var res = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + id + '/scoreboard');
+        return res.json();
+      }
+      async function fetchNews(id) {
+        var res = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + id + '/news');
+        return res.json();
+      }
+
+      function renderMatches(j) {
+        var evs = (j && j.events) || [];
+        var box = document.getElementById('matches');
+        if (!evs.length) { box.innerHTML = '<p class="muted">No fixtures on this board right now.</p>'; return; }
+        box.innerHTML = evs.map(function (ev) {
+          var c = (ev.competitions && ev.competitions[0]) || {};
+          var tms = c.competitors || [];
+          var bits = tms.map(function (t) {
+            var logo = (t.team && t.team.logo) || '';
+            var name = (t.team && (t.team.shortDisplayName || t.team.displayName)) || '?';
+            var sc = (t.score === '' || t.score == null) ? '-' : t.score;
+            var win = t.winner ? ' <b>W</b>' : '';
+            return '<span>' + (logo ? '<img src="' + esc(logo) + '" alt=""> ' : '') + esc(name) + ' ' + esc(sc) + win + '</span>';
+          }).join('<span> vs </span>');
+          var st = (ev.status && ev.status.type && ev.status.type.detail) || '';
+          var when = ev.date ? new Date(ev.date).toLocaleString() : '';
+          return '<div class="match"><div>' + bits + '</div><div class="muted">' + esc(st) + '<br>' + esc(when) + '</div></div>';
+        }).join('');
+      }
+
+      function renderPaper(articles) {
+        var box = document.getElementById('headlines');
+        if (!articles.length) { box.innerHTML = '<p class="muted">No photos/headlines on this desk.</p>'; return; }
+        box.innerHTML = articles.map(function (a, i) {
+          var src = imgOf(a);
+          var href = (a.links && a.links.web && a.links.web.href) || '';
+          var cls = i === 0 ? 'story lead' : 'story';
+          var delay = Math.min(i, 8) * 0.05;
+          return '<article class="' + cls + '" style="animation-delay:' + delay + 's">' +
+            (src ? '<img src="' + esc(src) + '" alt="">' : '<img alt="" style="background:#ccc">') +
+            '<div class="cap"><h3>' + esc(a.headline || a.title || '') + '</h3>' +
+            '<p>' + esc(a.description || '') + '</p>' +
+            (href ? '<p><a href="' + esc(href) + '" target="_blank" rel="noopener">Continue in paper →</a></p>' : '') +
+            '</div></article>';
+        }).join('');
+      }
+
+      async function loadOne() {
+        var id = document.getElementById('league').value;
+        document.getElementById('matches').textContent = 'Setting type…';
+        document.getElementById('headlines').textContent = 'Developing photos…';
+        var scores = {}, news = {};
+        try { scores = await fetchScore(id); } catch (e) { scores = {}; }
+        try { news = await fetchNews(id); } catch (e) { news = {}; }
+        renderMatches(scores);
+        var arts = news.articles || [];
+        renderPaper(arts);
+        var text = arts.map(function (a) {
+          return (a.headline || '') + '\n' + (a.description || '');
+        }).join('\n\n');
+        saveDesk({ league: id, at: new Date().toISOString(), text: text, count: arts.length });
+      }
+
+      async function loadWorld() {
+        var ids = ['eng.1', 'esp.1', 'ita.1', 'uefa.champions', 'fifa.world'];
+        var all = [];
+        document.getElementById('headlines').textContent = 'World desk assembling…';
+        for (var i = 0; i < ids.length; i++) {
+          try {
+            var n = await fetchNews(ids[i]);
+            (n.articles || []).forEach(function (a) { all.push(a); });
+          } catch (e) { }
+        }
+        var seen = {};
+        all = all.filter(function (a) {
+          var k = a.headline || a.id;
+          if (seen[k]) return false;
+          seen[k] = 1;
+          return true;
+        });
+        renderPaper(all.slice(0, 16));
+        try { renderMatches(await fetchScore(document.getElementById('league').value)); } catch (e) { }
+        saveDesk({ league: 'world', at: new Date().toISOString(), text: all.map(function (a) { return (a.headline || '') + '\n' + (a.description || ''); }).join('\n\n'), count: all.length });
+      }
+
+      document.getElementById('btnGo').onclick = loadOne;
+      document.getElementById('btnAll').onclick = loadWorld;
+      loadOne();
+
+      var QUIZ = [
+        { q: 'How many players start for one side?', a: ['11', '10', '9'], i: 0 },
+        { q: 'World Cup cycle is…', a: ['4 years', '2 years', 'every summer'], i: 0 },
+        { q: '2022 World Cup winners?', a: ['Argentina', 'France', 'Brazil'], i: 0 },
+        { q: 'A red card means…', a: ['Sent off', 'Booking only', 'Penalty only'], i: 0 }
+      ];
+      var qi = 0, qs = 0;
+      function paintQuiz() {
+        var item = QUIZ[qi % QUIZ.length];
+        document.getElementById('quizQ').textContent = item.q;
+        document.getElementById('quizMeta').textContent = 'Fun score ' + qs;
+        var box = document.getElementById('quizA');
+        box.innerHTML = '';
+        item.a.forEach(function (txt, idx) {
+          var b = document.createElement('button');
+          b.textContent = txt;
+          b.onclick = function () {
+            var right = idx === item.i;
+            if (right) qs += 10;
+            document.getElementById('quizMeta').textContent = (right ? 'Correct! ' : 'Not quite — ') + 'Fun score ' + qs;
+            Array.prototype.forEach.call(box.children, function (btn, i2) {
+              btn.disabled = true;
+              if (i2 === item.i) btn.classList.add('correct');
+              else if (i2 === idx) btn.classList.add('wrong');
+            });
+            qi++;
+            setTimeout(paintQuiz, 900);
+          };
+          box.appendChild(b);
+        });
+      }
+      paintQuiz();
+    })();
+  </script>
+</body>

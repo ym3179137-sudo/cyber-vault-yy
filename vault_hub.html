@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link rel="icon" type="image/png" href="./logo.png?v=101" />
+  <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
+  <link rel="apple-touch-icon" href="./logo.png?v=101" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CyberVault · Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #02040a;
+      --line: rgba(0, 255, 200, 0.22);
+      --c: #00ffd0;
+      --m: #ff2bd6;
+      --y: #ffe566;
+      --glass: rgba(6, 12, 24, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      color: #e8fff8;
+      font-family: 'Share Tech Mono', ui-monospace, monospace;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(255, 43, 214, 0.18), transparent 50%),
+        radial-gradient(900px 400px at 110% 0%, rgba(0, 255, 208, 0.16), transparent 45%),
+        linear-gradient(180deg, #050814 0%, #02040a 60%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 208, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 208, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      animation: drift 28s linear infinite;
+    }
+
+    @keyframes drift {
+      to {
+        background-position: 42px 42px;
+      }
+    }
+
+    a.back {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 20;
+      color: var(--c);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      padding: 56px 16px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-family: Orbitron, sans-serif;
+      font-size: clamp(22px, 4vw, 40px);
+      letter-spacing: 6px;
+      background: linear-gradient(90deg, #00ffd0, #fff, #ff2bd6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 40px rgba(0, 255, 208, 0.25);
+    }
+
+    header p {
+      opacity: 0.7;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .tabs {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 8px 12px 0;
+    }
+
+    .tab {
+      font-family: Orbitron, sans-serif;
+      background: var(--glass);
+      border: 1px solid var(--line);
+      color: var(--c);
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-size: 11px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 255, 208, 0.2);
+    }
+
+    .tab.on {
+      background: linear-gradient(90deg, #00ffd0, #7dffe8);
+      color: #04110e;
+      box-shadow: 0 0 24px rgba(0, 255, 208, 0.35);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 14px 60px;
+    }
+
+    .pane {
+      display: none;
+    }
+
+    .pane.on {
+      display: block;
+      animation: in 0.35s ease;
+    }
+
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 128px;
+      background:
+        linear-gradient(180deg, rgba(0, 255, 208, 0.08), rgba(255, 43, 214, 0.05)),
+        #071018;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(.2, .8, .2, 1), box-shadow 0.28s ease, border-color 0.2s;
+      animation: rise 0.5s ease both;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+      transform: translateX(-120%);
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      animation: sheen 0.7s ease;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(.98);
+      }
+    }
+
+    @keyframes sheen {
+      to {
+        transform: translateX(120%);
+      }
+    }
+
+    .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: #00ffd0;
+      box-shadow: 0 12px 30px rgba(0, 255, 208, 0.15);
+    }
+
+    .card .ic {
+      font-size: 28px;
+    }
+
+    .card .nm {
+      font-family: Orbitron, sans-serif;
+      font-size: 13px;
+      margin-top: 10px;
+      letter-spacing: 1px;
+    }
+
+    .card .meta {
+      font-size: 11px;
+      opacity: 0.65;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .card .del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #ff4d6d;
+      color: #ff8aa0;
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      background: #05080f;
+      color: #e8fff8;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      margin-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.btn {
+      font-family: Orbitron, sans-serif;
+      background: transparent;
+      color: var(--c);
+      border: 1px solid var(--c);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      font-size: 11px;
+    }
+
+    button.btn.prim {
+      background: linear-gradient(90deg, #00ffd0, #7dffe8);
+      color: #04110e;
+      border: none;
+      font-weight: 800;
+    }
+
+    /* ── sound playback states ─────────────────────────── */
+    button.btn.playing {
+      border-color: var(--m);
+      color: var(--m);
+      box-shadow: 0 0 16px rgba(255, 43, 214, 0.28);
+    }
+
+    button.btn.stop-btn {
+      border-color: #ff4d6d;
+      color: #ff8aa0;
+    }
+
+    button.btn.stop-btn:hover {
+      background: rgba(255, 77, 109, 0.12);
+      box-shadow: 0 0 16px rgba(255, 77, 109, 0.25);
+    }
+
+    .status {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 6px;
+    }
+
+    .sound-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: rgba(0, 0, 0, 0.25);
+    }
+
+    .codebox {
+      white-space: pre-wrap;
+      background: #02060a;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      max-height: 160px;
+      overflow: auto;
+      margin-top: 8px;
+    }
+
+    .owner-only {
+      display: none;
+    }
+
+    body.is-owner .owner-only,
+    body.can-edit-hub .owner-only {
+      display: block;
+    }
+
+    .codes-gate {
+      display: none !important;
+    }
+
+    body.codes-unlocked .codes-gate {
+      display: inline-flex !important;
+    }
+
+    body.codes-unlocked #pane-codes.pane.on {
+      display: block;
+    }
+
+    /* ── AI filer ─────────────────────────────────────── */
+    #aiOut .glass {
+      border-color: rgba(0, 255, 208, 0.35);
+    }
+
+    #aiOut select {
+      width: auto;
+      margin: 0;
+    }
+
+    .scout-row input {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .scout-out {
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: var(--muted, #9fb0c3);
+      margin-top: 8px;
+      min-height: 0;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity .25s ease, max-height .3s ease;
+    }
+
+    .scout-out.show {
+      opacity: 1;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scout-out {
+        transition: none;
+      }
+    }
+
+    .ai-tag {
+      font-size: 10px;
+      letter-spacing: 1px;
+      opacity: 0.6;
+      text-transform: uppercase;
+    }
+
+    .ai-chip {
+      cursor: pointer;
+      border: 1px dashed var(--line);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .ai-chip:hover {
+      opacity: 1;
+      border-color: var(--c);
+    }
+  </style>
+</head>
+
+<body>
+  <a class="back" href="index.html">← VAULT OS</a>
+  <header>
+    <h1>VAULT HUB</h1>
+    <p>Games · codes · links · sounds — one page, saved to the cloud</p>
+  </header>
+  <nav class="tabs">
+    <button class="tab on" data-tab="games">🎮 GAMES</button>
+    <button class="tab codes-gate" data-tab="codes">🔐 CODES</button>
+    <button class="tab" data-tab="links">🔗 LINKS</button>
+    <button class="tab" data-tab="sounds">🔊 SOUNDS</button>
+    <button class="tab" data-tab="ai">🤖 AI FILER</button>
+  </nav>
+  <main>
+    <section class="pane on" id="pane-games">
+      <div class="glass">
+        <p class="status">9999+ games live on these portals. Open a portal or load catalogs into this list.</p>
+        <div class="grid" id="portalGrid"></div>
+        <div class="row" style="margin-top:12px;">
+          <input id="gSearch" placeholder="Search loaded games…" style="flex:1;" />
+          <button class="btn prim" type="button" id="btnLoadPoki">LOAD POKI CATALOG</button>
+          <button class="btn" type="button" id="btnLoadShooters">LOAD 1000+ SHOOTERS</button>
+        </div>
+        <p class="status" id="gCount">0 extra games loaded</p>
+        <div class="row scout-row" style="margin-top:10px;">
+          <input id="aiAskGames" placeholder="Ask ECHO to find a game… e.g. 'car parking'" />
+          <button class="btn prim" type="button" id="btnAiGames">🤖 FIND GAMES</button>
+        </div>
+        <div class="scout-out" id="aiOutGames"></div>
+      </div>
+      <div class="glass owner-only">
+        <p class="status">Owner extras — one URL per line. Auto-named. Optional: Name | url</p>
+        <textarea id="gBulk" rows="3" placeholder="soccer.html&#10;https://poki.com/en/g/soccer-skills"></textarea>
+        <div class="row">
+          <input id="gIcon" placeholder="🎮" style="width:80px;" />
+          <button class="btn prim" type="button" id="btnAddGame">ADD GAMES</button>
+          <button class="btn" type="button" id="btnDelGames">DELETE ALL GAMES</button>
+        </div>
+      </div>
+      <div class="grid" id="gamesGrid"></div>
+    </section>
+
+    <section class="pane" id="pane-codes">
+      <div class="glass owner-only">
+        <input id="cTitle" placeholder="Snippet name" />
+        <input id="cHint" placeholder="Purpose / hint" />
+        <textarea id="cBody" rows="5" placeholder="Paste code…"></textarea>
+        <button class="btn prim" type="button" id="btnAddCode">SAVE CODE</button>
+        <button class="btn" type="button" id="btnDelCodes">DELETE ALL CODES</button>
+      </div>
+      <div id="codesList"></div>
+    </section>
+
+    <section class="pane" id="pane-links">
+      <div class="glass">
+        <p class="status">Looking for something specific? Ask ECHO to scout public pages for it.</p>
+        <div class="row scout-row">
+          <input id="aiAsk" placeholder="Ask ECHO to find a link… e.g. 'periodic table'" />
+          <button class="btn prim" type="button" id="btnAiScout">🤖 FIND LINKS</button>
+        </div>
+        <div class="scout-out" id="linkAiOut"></div>
+      </div>
+      <div class="glass owner-only">
+        <p class="status">Name + URL, optional category (school, human, games…). Or many lines: Name | https://…</p>
+        <input id="lName" placeholder="Open name e.g. Classroom" />
+        <input id="lUrl" placeholder="https://…" />
+        <input id="lCat" placeholder="Category e.g. human" />
+        <textarea id="lBulk" rows="4"
+          placeholder="https://classroom.google.com&#10;YouTube School | https://youtube.com"></textarea>
+        <button class="btn prim" type="button" id="btnAddLink">ADD LINKS</button>
+        <button class="btn" type="button" id="btnCleanLinks">CLEAN JUNK</button>
+        <button class="btn" type="button" id="btnCheckLinks">CHECK LIVE</button>
+        <button class="btn" type="button" id="btnDelLinks">DELETE ALL LINKS</button>
+        <p class="status" id="linkCare">Cards show names only. CLEAN drops lines that are not real http links. CHECK
+          flags dead ones. This is not a school unblocker.</p>
+      </div>
+      <div class="grid" id="linksGrid"></div>
+    </section>
+
+    <section class="pane" id="pane-sounds">
+      <div class="glass">
+        <div class="row scout-row" style="margin-bottom:10px;">
+          <input id="aiAskSounds" placeholder="Ask ECHO to find a sound… e.g. 'airhorn'" />
+          <button class="btn prim" type="button" id="btnAiSounds">🤖 FIND SOUNDS</button>
+        </div>
+        <div class="scout-out" id="aiOutSounds"></div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn" type="button" onclick="beep(440,0.15)">BEEP</button>
+          <button class="btn" type="button" onclick="beep(880,0.12)">HIGH</button>
+          <button class="btn" type="button" onclick="beep(220,0.22)">LOW</button>
+          <button class="btn" type="button" onclick="cheer()">CHEER</button>
+          <button class="btn" type="button" onclick="whistle()">WHISTLE</button>
+          <button class="btn stop-btn" type="button" id="btnStopSound">⏹ STOP ALL SOUND</button>
+        </div>
+        <div class="owner-only">
+          <div class="row">
+            <input id="sTitle" placeholder="Sound name (auto from file)" style="flex:1;" />
+            <input id="sUrl" placeholder="or paste https://…/file.mp3" style="flex:2;" />
+          </div>
+          <div class="row">
+            <input id="sFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple />
+            <button class="btn prim" type="button" id="btnAddSound">ADD / UPLOAD</button>
+            <button class="btn" type="button" id="btnDelSounds">DELETE ALL SOUNDS</button>
+          </div>
+          <p class="status">Upload mp3 / wav / ogg from your device. Keep files small (under ~1.5MB each) so they save
+            to the cloud.</p>
+        </div>
+      </div>
+      <div id="soundsList"></div>
+    </section>
+
+    <!-- ══════════════ AI FILER PANE ══════════════ -->
+    <section class="pane" id="pane-ai">
+      <div class="glass">
+        <p class="status">
+          Paste anything — a raw link, a link plus a description, a name, a whole messy list, or a chunk of code.
+          The AI reads it, names it, tags it, chooses the shelf (games / links / sounds / codes) and queues it for you.
+        </p>
+        <textarea id="aiInput" rows="5"
+          placeholder="https://classroom.google.com  my school classes&#10;add this game Slope https://poki.com/en/g/slope&#10;boom sound https://example.com/boom.mp3&#10;&#10;…or just dump a whole list of links on separate lines."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn prim" type="button" id="aiRun">🤖 ASK AI TO FILE IT</button>
+          <button class="btn" type="button" id="aiSaveAll" disabled>SAVE ALL TO VAULT</button>
+          <button class="btn" type="button" id="aiClear">CLEAR</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="aiKey" placeholder="Groq API key (optional — makes naming smarter)" style="flex:1;margin:0;" />
+          <button class="btn" type="button" id="aiKeySave">SAVE KEY</button>
+        </div>
+        <p class="status" id="aiStatus">No key? It still works with the offline parser — it just names things less
+          cleverly.</p>
+      </div>
+      <div id="aiOut"></div>
+    </section>
+
+    <p class="status" id="hubStatus">Connecting…</p>
+  </main>
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+      const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+      const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const OWNER = 'yassinyassinfree';
+      const KEY = 'vault_hub_v1';
+
+      const DEFAULTS = {
+        games: [
+          { id: 1, title: 'Manager Mode', url: 'soccer.html', icon: '⚽' },
+          { id: 2, title: 'Arcade Soccer', url: 'soccer_arcade.html', icon: '🕹️' }
+        ],
+        codes: [],
+        links: [],
+        sounds: []
+      };
+
+      let data = JSON.parse(JSON.stringify(DEFAULTS));
+      let owner = false;
+
+      function sessionUser() {
+        try {
+          var s = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
+          return s && s.username ? s.username : '';
+        } catch (e) { return ''; }
+      }
+      owner = sessionUser() === OWNER;
+      try {
+        var ses = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
+        if (ses && (ses.isOwner || ses.admin || ses.username === OWNER)) owner = true;
+      } catch (e) { }
+      if (owner) document.body.classList.add('is-owner');
+      document.body.classList.add('can-edit-hub');
+
+      function codesUnlocked() {
+        return sessionStorage.getItem('cybervault_codes_ok') === '1';
+      }
+      function applyCodesLock() {
+        if (codesUnlocked()) document.body.classList.add('codes-unlocked');
+        else document.body.classList.remove('codes-unlocked');
+      }
+      function tryUnlockCodes() {
+        var pw = prompt('CODES vault password:');
+        if (pw == null) return;
+        if (pw === 'cyber-2027') {
+          sessionStorage.setItem('cybervault_codes_ok', '1');
+          applyCodesLock();
+          document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+          document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('on'); });
+          var tab = document.querySelector('[data-tab="codes"]');
+          if (tab) tab.classList.add('on');
+          document.getElementById('pane-codes').classList.add('on');
+          setStatus('Codes unlocked');
+        } else {
+          alert('Wrong password');
+        }
+      }
+      applyCodesLock();
+      window.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'X' || e.key === 'x')) {
+          e.preventDefault();
+          tryUnlockCodes();
+        }
+      });
+
+      function setStatus(t) {
+        var el = document.getElementById('hubStatus');
+        if (el) el.textContent = t;
+      }
+
+      async function loadCloud() {
+        setStatus('Loading hub…');
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) data = Object.assign({}, DEFAULTS, JSON.parse(raw));
+        } catch (e) { }
+        try {
+          var res = await sb.from('site_settings').select('key,value').eq('key', KEY).maybeSingle();
+          if (res.error) throw res.error;
+          if (res.data && res.data.value) {
+            var v = res.data.value;
+            if (typeof v === 'string') v = JSON.parse(v);
+            data = Object.assign({}, DEFAULTS, v);
+            try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (x) { }
+            /* quiet load */
+          } else {
+            setStatus('No cloud row yet — using this device. Owner add + save creates it.');
+          }
+        } catch (e) {
+          setStatus('Supabase error: ' + ((e && e.message) || 'offline') + ' — using this device');
+        }
+        renderAll();
+      }
+
+      async function saveCloud() {
+        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (x) { }
+        if (!owner) { return; }
+        try {
+          var res = await sb.from('site_settings').upsert(
+            { key: KEY, value: data, updated_at: new Date().toISOString() },
+            { onConflict: 'key' }
+          );
+          if (res.error) throw res.error;
+          setStatus('Saved to Supabase');
+        } catch (e) {
+          setStatus('Supabase blocked: ' + ((e && e.message) || 'use local only') + ' — items still saved in this browser');
+        }
+      }
+
+      document.querySelectorAll('.tab').forEach(function (t) {
+        t.onclick = function () {
+          document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+          document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('on'); });
+          t.classList.add('on');
+          document.getElementById('pane-' + t.getAttribute('data-tab')).classList.add('on');
+        };
+      });
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+
+      var extraGames = [];
+      var PORTALS = [
+        { title: 'CrazyGames ALL', url: 'https://www.crazygames.com/', icon: '🟣', meta: '4500+ games' },
+        { title: 'CrazyGames Shooting', url: 'https://www.crazygames.com/c/shooting', icon: '🔫', meta: '1000+ shooters' },
+        { title: 'CrazyGames Action', url: 'https://www.crazygames.com/c/action', icon: '💥', meta: 'action catalog' },
+        { title: 'CrazyGames .io', url: 'https://www.crazygames.com/c/io', icon: '🌐', meta: 'io multiplayer' },
+        { title: 'Poki ALL', url: 'https://poki.com/en', icon: '🟦', meta: '1500+ HTML5' },
+        { title: 'Poki Shooting', url: 'https://poki.com/en/shooting', icon: '🎯', meta: 'shooters' },
+        { title: 'Poki Action', url: 'https://poki.com/en/action', icon: '⚡', meta: 'action' },
+        { title: 'Poki Multiplayer', url: 'https://poki.com/en/multiplayer', icon: '👥', meta: 'online' },
+        { title: 'Y8 Games', url: 'https://www.y8.com/', icon: '🟡', meta: 'huge arcade library' },
+        { title: 'GamePix', url: 'https://www.gamepix.com/', icon: '🟠', meta: 'browser games' },
+        { title: 'Armor Games', url: 'https://armorgames.com/', icon: '🛡️', meta: 'classics' },
+        { title: 'Kongregate', url: 'https://www.kongregate.com/games', icon: '⭐', meta: 'thousands' }
+      ];
+      var SHOOTER_SLUGS = [
+        'time-shooter-2', 'time-shooter-3-swat', 'kour-io', 'krunker-io', 'shell-shockers', '1v1-lol', 'bullet-force',
+        'combat-reloaded', 'getaway-shootout', 'rooftop-snipers', 'rooftop-snipers-2', 'masked-forces', 'masked-forces-2',
+        'masked-forces-3', 'crazy-shooter', 'pixel-shooter', 'gun-blood', 'gun-mayhem', 'gun-mayhem-2', 'gun-mayhem-redux',
+        'stick-duel-battle', 'stick-duel-revenge', 'funny-shooter-2', 'superhot', 'super-hot', 'aim-hero', 'aim-trainer',
+        'sniper-clash-3d', 'sniper-shot', 'camo-sniper', 'bodycamera-shooter', 'warfare-1942', 'warfare-1917', 'battalion-commander',
+        'tank-wars', 'call-of-tanks', 'tanko-io', 'shell-arena', 'combat-online', 'special-strike', 'special-ops', 'counter-force',
+        'critical-strike', 'critical-strike-2', 'pixel-warfare', 'pixel-gun-3d', 'blocky-guns', 'block-post', 'combat-pixel',
+        'zombs-royale', 'surviv-io', 'zombsio', 'diep-io', 'arras-io', 'splix-io', 'mope-io', 'starve-io', 'devast-io', 'ev-io',
+        'venge-io', 'lolshot-io', 'narrow-one', 'kirka-io', 'voxiom-io', 'miniblox', 'bloxd-io', 'craftnite', 'craftnite-io',
+        'smash-karts', 'rocket-soccer-derby', 'drive-mad', 'madalin-stunt-cars-2', 'madalin-stunt-cars-3',
+        'paper-io-2', 'hole-io', 'skribbl', 'slither-io', 'agar-io', 'deeeep-io', 'wormate', 'wormhunt',
+        'funny-battle-simulator', 'stickman-army-the-resistance', 'stickman-army-team-battle', 'stick-war', 'stick-war-legacy',
+        'age-of-war', 'age-of-war-2', 'battalion-commander-1917', 'warfare-1944', 'world-war-2-strategy',
+        'raze', 'raze-2', 'raze-3', 'strike-force-heroes', 'strike-force-heroes-2', 'strike-force-heroes-3',
+        'boxhead-2play', 'boxhead-the-zombies', 'last-stand-union-city', 'last-stand-dead-zone', 'dead-land-survival',
+        'zombie-derby', 'zombie-shooter', 'idle-zombie-wave', 'world-z-defense', 'plants-vs-zombies-style',
+        'bubble-shooter', 'bubble-shooter-classic', 'bubble-hit', 'bubbleshooter', 'arkadium-bubble-shooter',
+        'duck-hunt', 'chicken-shoot', 'hunter-assassin', 'assassin-origin', 'ninja-assassin', 'shadow-fight',
+        'gunspin', 'flip-gunner', 'cannon-strike', 'cannon-balls', 'bow-master', 'archery-world-tour',
+        'fruit-ninja-style', 'slice-it', 'happy-wheels', 'learn-to-fly', 'learn-to-fly-2', 'learn-to-fly-3',
+        'run-3', 'slope', 'tunnel-rush', 'stack-ball', 'helix-jump', 'crossy-road', 'temple-run-2',
+        'subway-surfers', 'color-switch', 'geometry-dash', 'geometry-neon-dash', 'dash-run',
+        'moto-x3m', 'moto-x3m-2', 'moto-x3m-3', 'moto-x3m-4-winter', 'moto-x3m-5-pool-party', 'moto-x3m-spooky-land',
+        'bike-mania', 'stunt-dirt-bike', 'traffic-rider', 'racing-limits', 'madalin-cars-multiplayer',
+        'earn-to-die', 'earn-to-die-2', 'earn-to-die-2012', 'death-chase', 'highway-racer',
+        'basket-random', 'soccer-random', 'boxing-random', 'volley-random', 'basketbros', 'basketball-stars',
+        'soccer-skills', 'penalty-shooters-2', 'head-soccer', 'football-legends', 'goal-gang',
+        'chess', 'master-chess', 'ludo-hero', '8-ball-pool', '8-ball-billiards-classic', 'mini-golf-club',
+        'pacman', 'snake', 'snake-io', 'tetris', 'sudoku', 'mahjong-connect', 'solitaire-klondike',
+        'cut-the-rope', 'cut-the-rope-2', 'angry-birds-style', 'bad-piggies', 'fireboy-and-watergirl',
+        'fireboy-and-watergirl-2', 'fireboy-and-watergirl-3', 'fireboy-and-watergirl-4', 'fireboy-and-watergirl-5',
+        'fireboy-and-watergirl-6', 'the-impossible-quiz', 'there-is-no-game', 'little-alchemy-2',
+        'happy-room', 'people-playground-lite', 'ragdoll-archers', 'stickman-hook', 'swing-copters',
+        'flappy-bird', 'doodle-jump', 'jetpack-joyride', 'hill-climb-racing', 'hill-climb-racing-2'
+      ];
+
+      function slugTitle(slug) {
+        return String(slug).replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      }
+      function renderPortals() {
+        var el = document.getElementById('portalGrid');
+        if (!el) return;
+        el.innerHTML = PORTALS.map(function (p) {
+          return '<div class="card" data-open="' + esc(p.url) + '"><div class="ic">' + p.icon + '</div><div class="nm">' +
+            esc(p.title) + '</div><div class="meta">' + esc(p.meta) + '</div></div>';
+        }).join('');
+      }
+      function allVisibleGames() {
+        var q = ((document.getElementById('gSearch') || {}).value || '').toLowerCase();
+        var list = (data.games || []).concat(extraGames);
+        if (!q) return list.slice(0, 240);
+        return list.filter(function (g) {
+          return (g.title + ' ' + g.url).toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 240);
+      }
+      function renderGames() {
+        renderPortals();
+        var g = document.getElementById('gamesGrid');
+        var list = allVisibleGames();
+        var total = (data.games || []).length + extraGames.length;
+        var cnt = document.getElementById('gCount');
+        if (cnt) cnt.textContent = total + ' games in list · showing ' + list.length + ' (search to filter). Portals above = 9999+ more.';
+        g.innerHTML = list.map(function (item) {
+          var canDel = owner && item._src !== 'catalog';
+          return '<div class="card" data-open="' + esc(item.url) + '">' +
+            (canDel ? '<button class="del" data-del="games" data-id="' + item.id + '">✕</button>' : '') +
+            '<div class="ic">' + (item.icon || '🎮') + '</div>' +
+            '<div class="nm">' + esc(item.title) + '</div>' +
+            '<div class="meta">' + esc(item.url) + '</div></div>';
+        }).join('') || '<p class="status">Use a portal card or load a catalog.</p>';
+      }
+      function renderLinks() {
+        var g = document.getElementById('linksGrid');
+        g.innerHTML = (data.links || []).map(function (item) {
+          return '<div class="card" data-open="' + esc(item.url) + '">' +
+            '<button class="del" data-del="links" data-id="' + item.id + '">✕</button>' +
+            '<button class="del" data-edit-link="' + item.id + '" style="right:36px">✎</button>' +
+            '<div class="ic">🔗</div><div class="nm">' + esc(item.title) + '</div>' +
+            '<div class="meta">' + esc(item.cat || 'links') + ' · ' + (item.dead ? 'offline' : 'open') + '</div></div>';
+        }).join('') || '<p class="status">No links yet.</p>';
+      }
+      function renderCodes() {
+        var g = document.getElementById('codesList');
+        g.innerHTML = (data.codes || []).map(function (item) {
+          return '<div class="glass"><div class="row" style="justify-content:space-between;align-items:center;">' +
+            '<b>' + esc(item.title) + '</b>' +
+            (owner ? '<button class="btn" data-del="codes" data-id="' + item.id + '">DELETE</button>' : '') +
+            '</div><div class="meta">' + esc(item.hint || '') + '</div>' +
+            '<pre class="codebox">' + esc(item.body) + '</pre>' +
+            '<button class="btn" data-copy="' + item.id + '">COPY</button></div>';
+        }).join('') || '<div class="glass"><p class="status">No snippets yet.</p></div>';
+      }
+      function renderSounds() {
+        var g = document.getElementById('soundsList');
+        if (!g) return;
+        g.innerHTML = (data.sounds || []).map(function (item) {
+          var playing = currentAudio && currentUrl === item.url;
+          return '<div class="sound-row"><span style="flex:1;">' + esc(item.title) + '</span>' +
+            '<button class="btn' + (playing ? ' playing' : '') + '" data-play="' + esc(item.url) + '">' +
+            (playing ? '⏹ STOP' : '▶ PLAY') + '</button>' +
+            (owner ? '<button class="btn" data-del="sounds" data-id="' + item.id + '">✕</button>' : '') +
+            '</div>';
+        }).join('');
+      }
+      function renderAll() {
+        renderGames(); renderLinks(); renderCodes(); renderSounds();
+      }
+
+      document.body.addEventListener('click', function (e) {
+        var ed = e.target.closest('[data-edit-link]');
+        if (ed) {
+          e.preventDefault(); e.stopPropagation();
+          var eid = ed.getAttribute('data-edit-link');
+          var item = (data.links || []).find(function (x) { return String(x.id) === String(eid); });
+          if (!item) return;
+          var n = prompt('Open name', item.title || '');
+          if (n == null) return;
+          var u = prompt('URL', item.url || '');
+          if (u == null) return;
+          var c = prompt('Category', item.cat || 'links');
+          item.title = (n || item.title).trim();
+          item.url = (u || item.url).trim();
+          item.cat = (c || 'links').trim();
+          renderAll(); saveCloud();
+          return;
+        }
+        var del = e.target.closest('[data-del]');
+        if (del) {
+          var kind = del.getAttribute('data-del');
+          var id = Number(del.getAttribute('data-id'));
+          data[kind] = (data[kind] || []).filter(function (x) { return x.id !== id; });
+          renderAll(); saveCloud();
+          return;
+        }
+        var copy = e.target.closest('[data-copy]');
+        if (copy) {
+          var idc = Number(copy.getAttribute('data-copy'));
+          var sn = (data.codes || []).find(function (x) { return x.id === idc; });
+          if (sn && navigator.clipboard) navigator.clipboard.writeText(sn.body);
+          return;
+        }
+        var play = e.target.closest('[data-play]');
+        if (play) {
+          var purl = play.getAttribute('data-play');
+          /* pressing the same button again = stop */
+          if (currentAudio && currentUrl === purl) { stopSound(); return; }
+          stopSound(true);
+          try {
+            var a = new Audio(purl);
+            currentAudio = a;
+            currentUrl = purl;
+            setPlayingUI(purl);
+            a.addEventListener('ended', function () { if (currentAudio === a) stopSound(true); });
+            a.addEventListener('error', function () {
+              if (currentAudio === a) { stopSound(true); setStatus('Could not play that sound'); }
+            });
+            var pr = a.play();
+            if (pr && pr.catch) {
+              pr.catch(function () {
+                if (currentAudio === a) { stopSound(true); setStatus('Tap PLAY again to allow audio'); }
+              });
+            }
+            setStatus('Playing… press STOP to end it');
+          } catch (err) {
+            stopSound(true);
+            setStatus('Could not play that sound');
+          }
+          return;
+        }
+        var card = e.target.closest('[data-open]');
+        if (card && !e.target.closest('.del')) {
+          var url = card.getAttribute('data-open');
+          if (url) location.href = url;
+        }
+      });
+
+      function nid() { return Date.now(); }
+
+      function autoName(url) {
+        var raw = String(url || '').trim();
+        if (!raw) return 'Untitled';
+        raw = raw.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+        var noQuery = raw.split('?')[0].split('#')[0];
+        var parts = noQuery.split('/').filter(Boolean);
+        var host = parts[0] || noQuery;
+        var last = parts.length > 1 ? parts[parts.length - 1] : '';
+        last = last.replace(/\.(html?|php|aspx|exe)$/i, '').replace(/[-_]+/g, ' ');
+        host = host.replace(/\.(com|net|org|io|gg|co|uk|edu|gov)$/i, '');
+        var name = (last && last.length > 1 ? last : host) || 'Link';
+        name = name.replace(/\+/g, ' ').replace(/\s+/g, ' ').trim();
+        return name.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      }
+      function parseBulk(text) {
+        return String(text || '').split(/\r?\n|,/g).map(function (line) {
+          line = line.trim();
+          if (!line) return null;
+          var title = '', url = line;
+          var pipe = line.indexOf('|');
+          if (pipe !== -1) {
+            title = line.slice(0, pipe).trim();
+            url = line.slice(pipe + 1).trim();
+          }
+          if (!url) return null;
+          if (!/^https?:\/\//i.test(url) && url.indexOf('.') === -1 && url.indexOf('.html') === -1) {
+            /* keep relative html files */
+          } else if (!/^https?:\/\//i.test(url) && !/\.html?$/i.test(url) && url.indexOf('/') === -1) {
+            url = 'https://' + url;
+          } else if (!/^https?:\/\//i.test(url) && /^[\w.-]+\.[a-z]{2,}/i.test(url)) {
+            url = 'https://' + url;
+          }
+          return { title: title || autoName(url), url: url };
+        }).filter(Boolean);
+      }
+
+      function mergeExtra(list) {
+        var seen = {};
+        extraGames.forEach(function (g) { seen[g.url] = true; });
+        list.forEach(function (g) {
+          if (!seen[g.url]) { extraGames.push(g); seen[g.url] = true; }
+        });
+        renderGames();
+      }
+      document.getElementById('btnLoadShooters').onclick = function () {
+        var list = [];
+        SHOOTER_SLUGS.forEach(function (slug) {
+          list.push({ id: 'cg-' + slug, title: slugTitle(slug), url: 'https://www.crazygames.com/game/' + slug, icon: '🔫', _src: 'catalog' });
+          list.push({ id: 'pk-' + slug, title: slugTitle(slug) + ' (Poki)', url: 'https://poki.com/en/g/' + slug, icon: '🎯', _src: 'catalog' });
+        });
+        mergeExtra(list);
+        setStatus('Loaded shooter catalog (' + extraGames.length + ' entries)');
+      };
+      document.getElementById('btnLoadPoki').onclick = async function () {
+        setStatus('Loading Poki catalog…');
+        try {
+          var res = await fetch('https://poki.com/en/sitemaps/games.xml');
+          var xml = await res.text();
+          var slugs = [];
+          xml.replace(/https:\/\/poki\.com\/en\/g\/([a-z0-9-]+)/g, function (_, s) { slugs.push(s); return _; });
+          var list = slugs.map(function (s) {
+            return { id: 'poki-' + s, title: slugTitle(s), url: 'https://poki.com/en/g/' + s, icon: '🟦', _src: 'catalog' };
+          });
+          mergeExtra(list);
+          setStatus('Poki catalog loaded: ' + slugs.length + ' games');
+        } catch (e) {
+          setStatus('Poki fetch blocked by browser — use the Poki ALL portal card instead');
+        }
+      };
+      var gs = document.getElementById('gSearch');
+      if (gs) gs.oninput = function () { renderGames(); };
+
+      function wipeKind(kind, alsoExtra) {
+        if (!owner) return;
+        if (!confirm('Delete ALL ' + kind + '?')) return;
+        data[kind] = [];
+        if (alsoExtra) extraGames = [];
+        renderAll();
+        saveCloud();
+        setStatus('Deleted all ' + kind);
+      }
+      var dg = document.getElementById('btnDelGames');
+      if (dg) dg.onclick = function () { wipeKind('games', true); };
+      var dc = document.getElementById('btnDelCodes');
+      if (dc) dc.onclick = function () { wipeKind('codes'); };
+      var dl = document.getElementById('btnDelLinks');
+      if (dl) dl.onclick = function () { wipeKind('links'); };
+      var ds = document.getElementById('btnDelSounds');
+      if (ds) ds.onclick = function () { wipeKind('sounds'); };
+      document.getElementById('btnAddGame').onclick = function () {
+        var rows = parseBulk(document.getElementById('gBulk').value);
+        if (!rows.length) return;
+        var icon = document.getElementById('gIcon').value.trim() || '🎮';
+        rows.forEach(function (r) {
+          data.games.push({ id: nid() + Math.random(), title: r.title, url: r.url, icon: icon });
+        });
+        document.getElementById('gBulk').value = '';
+        renderAll(); saveCloud();
+        setStatus('Added ' + rows.length + ' game(s)');
+      };
+      function isRealHttp(url) {
+        url = String(url || '').trim();
+        if (!/^https?:\/\/[^\s]+/i.test(url)) return false;
+        if (/\s/.test(url)) return false;
+        return true;
+      }
+      document.getElementById('btnCleanLinks').onclick = function () {
+        if (!owner) return;
+        var before = (data.links || []).length;
+        data.links = (data.links || []).filter(function (x) { return isRealHttp(x.url); });
+        renderAll(); saveCloud();
+        var el = document.getElementById('linkCare');
+        if (el) el.textContent = 'Removed ' + (before - data.links.length) + ' junk lines (words / no http).';
+      };
+      document.getElementById('btnCheckLinks').onclick = async function () {
+        if (!owner) return;
+        var el = document.getElementById('linkCare');
+        var list = data.links || [];
+        var dead = 0;
+        for (var i = 0; i < list.length; i++) {
+          if (!isRealHttp(list[i].url)) { list[i].dead = true; dead++; continue; }
+          try {
+            var ctrl = new AbortController();
+            setTimeout(function () { ctrl.abort(); }, 3500);
+            await fetch(list[i].url, { mode: 'no-cors', signal: ctrl.signal });
+            list[i].dead = false;
+          } catch (e) {
+            list[i].dead = true;
+            dead++;
+          }
+        }
+        data.links = list.filter(function (x) { return !x.dead; });
+        renderAll(); saveCloud();
+        if (el) el.textContent = 'Dropped ' + dead + ' that failed a live check. Browsers cannot see school-blocks, only dead/unreachable.';
+      };
+      document.getElementById('btnAddLink').onclick = function () {
+        var name = (document.getElementById('lName').value || '').trim();
+        var url = (document.getElementById('lUrl').value || '').trim();
+        var cat = (document.getElementById('lCat').value || '').trim() || 'links';
+        var rows = parseBulk(document.getElementById('lBulk').value || '');
+        if (url) rows.unshift({ title: name || autoName(url), url: url });
+        rows = rows.filter(function (r) { return isRealHttp(r.url) || /\.html?$/i.test(r.url); });
+        if (!rows.length) { setStatus('Need a real http(s) link'); return; }
+        rows.forEach(function (r) {
+          data.links.push({ id: nid() + Math.random(), title: r.title || name || autoName(r.url), url: r.url, cat: cat });
+        });
+        document.getElementById('lBulk').value = '';
+        document.getElementById('lName').value = '';
+        document.getElementById('lUrl').value = '';
+        renderAll(); saveCloud();
+      };
+      document.getElementById('btnAddCode').onclick = function () {
+        var title = document.getElementById('cTitle').value.trim();
+        var body = document.getElementById('cBody').value;
+        if (!title || !body) return;
+        data.codes.push({ id: nid(), title: title, hint: document.getElementById('cHint').value.trim(), body: body });
+        document.getElementById('cTitle').value = '';
+        document.getElementById('cHint').value = '';
+        document.getElementById('cBody').value = '';
+        renderAll(); saveCloud();
+      };
+      function fileToData(file) {
+        return new Promise(function (resolve, reject) {
+          if (file.size > 1600000) {
+            reject(new Error(file.name + ' is too large (max ~1.5MB)'));
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+      document.getElementById('btnAddSound').onclick = async function () {
+        var title = document.getElementById('sTitle').value.trim();
+        var url = document.getElementById('sUrl').value.trim();
+        var files = document.getElementById('sFile').files;
+        var added = 0;
+        if (files && files.length) {
+          for (var i = 0; i < files.length; i++) {
+            var f = files[i];
+            try {
+              var dataUrl = await fileToData(f);
+              var nm = title || f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+              nm = nm.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+              data.sounds.push({ id: nid() + i, title: nm, url: dataUrl });
+              added++;
+            } catch (err) {
+              setStatus(err.message || 'Upload failed');
+            }
+          }
+          document.getElementById('sFile').value = '';
+        } else if (url) {
+          var stored = url;
+          try {
+            var blobRes = await fetch(url);
+            if (blobRes.ok) {
+              var blob = await blobRes.blob();
+              var ext = (url.split('?')[0].split('.').pop() || 'ogg').toLowerCase();
+              if (!/^(mp3|wav|ogg|oga|m4a)$/.test(ext)) ext = 'ogg';
+              var fn = 'meme_' + Date.now() + '.' + ext;
+              var up = await sb.storage.from('chat_files').upload(fn, blob, { contentType: blob.type || 'audio/ogg', upsert: true });
+              if (!up.error) {
+                var pub = sb.storage.from('chat_files').getPublicUrl(fn);
+                stored = (pub.data && pub.data.publicUrl) || url;
+              }
+            }
+          } catch (e) { }
+          data.sounds.push({ id: nid(), title: title || autoName(url), url: stored });
+          added++;
+          document.getElementById('sUrl').value = '';
+        }
+        document.getElementById('sTitle').value = '';
+        if (added) {
+          renderAll();
+          saveCloud();
+          setStatus('Added ' + added + ' sound(s)');
+        }
+      };
+
+      /* ══════════════════════════════════════════════════════════════
+         SOUND ENGINE + STOP CONTROLS
+         currentAudio / currentUrl track the one sound that is playing.
+         stopSound() kills it, stopAllSound() also kills beeps + timers.
+         ══════════════════════════════════════════════════════════════ */
+
+      var currentAudio = null;
+      var currentUrl = '';
+      var liveNodes = [];
+      var beepTimers = [];
+
+      function setPlayingUI(url) {
+        var all = document.querySelectorAll('[data-play]');
+        for (var i = 0; i < all.length; i++) {
+          var on = !!url && all[i].getAttribute('data-play') === url;
+          all[i].classList.toggle('playing', on);
+          all[i].textContent = on ? '⏹ STOP' : '▶ PLAY';
+        }
+      }
+
+      function stopSound(quiet) {
+        if (currentAudio) {
+          try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) { }
+          currentAudio = null;
+        }
+        if (currentUrl) {
+          currentUrl = '';
+          setPlayingUI('');
+        }
+        if (!quiet) setStatus('Sound stopped');
+      }
+
+      function stopAllSound(quiet) {
+        stopSound(true);
+        for (var i = 0; i < liveNodes.length; i++) {
+          try { liveNodes[i].stop(); } catch (e) { }
+        }
+        liveNodes = [];
+        for (var j = 0; j < beepTimers.length; j++) clearTimeout(beepTimers[j]);
+        beepTimers = [];
+        if (!quiet) setStatus('All sound stopped');
+      }
+
+      window.stopSound = stopSound;
+      window.stopAllSound = stopAllSound;
+
+      var ctx;
+      function ac() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        return ctx;
+      }
+      function track(node) {
+        liveNodes.push(node);
+        node.onended = function () {
+          var i = liveNodes.indexOf(node);
+          if (i >= 0) liveNodes.splice(i, 1);
+        };
+        return node;
+      }
+      window.beep = function (f, d) {
+        var c = ac(), o = c.createOscillator(), g = c.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        g.gain.value = 0.07; o.connect(g); g.connect(c.destination);
+        track(o);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d);
+        o.stop(c.currentTime + d + 0.02);
+      };
+      window.cheer = function () {
+        beep(523, 0.1);
+        beepTimers.push(setTimeout(function () { beep(659, 0.1); }, 90));
+        beepTimers.push(setTimeout(function () { beep(784, 0.18); }, 180));
+      };
+      window.whistle = function () {
+        var c = ac(), o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(1400, c.currentTime);
+        o.frequency.linearRampToValueAtTime(2200, c.currentTime + 0.25);
+        g.gain.value = 0.05; o.connect(g); g.connect(c.destination);
+        track(o);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.35);
+        o.stop(c.currentTime + 0.38);
+      };
+
+      /* STOP ALL SOUND button */
+      (function bindStop() {
+        var b = document.getElementById('btnStopSound');
+        if (b) b.onclick = function () { stopAllSound(); };
+        /* ESC also stops everything */
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && (currentAudio || liveNodes.length || beepTimers.length)) {
+            stopAllSound();
+          }
+        });
+      })();
+
+      /* ══════════════════════════════════════════════════════════════
+         AI FILER
+         Give it any text (link, link + description, messy list, code)
+         and it names it, tags it, picks the shelf and queues it.
+         Uses a Groq key if one is saved, otherwise an offline parser.
+         ══════════════════════════════════════════════════════════════ */
+
+      var AI_LS = 'echo_settings';
+      var aiQueue = [];
+
+      function aiGetKey() {
+        try { var s = JSON.parse(localStorage.getItem(AI_LS) || '{}'); return s.userApiKey || ''; }
+        catch (e) { return ''; }
+      }
+      function aiSetKey(k) {
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem(AI_LS) || '{}'); } catch (e) { }
+        s.userApiKey = k;
+        try { localStorage.setItem(AI_LS, JSON.stringify(s)); } catch (e) { }
+      }
+      function aiStatus(t) { var el = document.getElementById('aiStatus'); if (el) el.textContent = t; }
+
+      var AI_SYS = [
+        'You are the filing clerk for a personal bookmark page called Vault Hub.',
+        'The user gives messy text: links, names, descriptions, pasted code.',
+        'Split it into separate entries and reply with STRICT JSON only:',
+        '{"items":[{"kind":"links","title":"","url":"","cat":"","icon":"","desc":"","body":""}]}',
+        'kind must be exactly one of: games, links, sounds, codes.',
+        'title: short clean human name, 2 to 5 words, Title Case, no domain name, no file extension.',
+        'url: the full https URL copied exactly from the user text. Empty string for codes.',
+        'cat: one lowercase word such as school, games, music, tools, social, fun, work, code.',
+        'icon: exactly one emoji.',
+        'desc: one short sentence saying what it is.',
+        'body: the raw code text when kind is codes, otherwise an empty string.',
+        'Rules: never invent a URL. If the user text contains no URL, the kind must be codes.',
+        'If the user described the link (for example "my school stuff"), use their own words for the title and desc.',
+        'Otherwise infer a sensible name from the domain and path.',
+        'Audio files (.mp3 .wav .ogg .m4a) or sound / meme / sfx talk = sounds.',
+        'Game sites (poki, crazygames, y8, gamepix, armorgames, kongregate, itch.io) or words like game, play, arcade = games.',
+        'Everything else = links. Reply with JSON only. No markdown, no explanation.'
+      ].join(' ');
+
+      var AI_AUDIO_RE = /\.(mp3|wav|ogg|oga|m4a|aac|flac)(\?|#|$)/i;
+      var AI_GAME_HOSTS = /(poki\.com|crazygames\.com|y8\.com|gamepix\.com|armorgames\.com|kongregate\.com|newgrounds\.com|miniclip\.com|silvergames\.com|addictinggames\.com|friv\.com|itch\.io|html5games\.com|gamesgames\.com)/i;
+
+      function aiCleanTitle(s) {
+        s = String(s || '').replace(/^[\s\-–—:•*>|]+|[\s\-–—:•|]+$/g, '');
+        s = s.replace(/^(add|save|file|put|this|that|the|a|an|my|please|link|url|bookmark|remember)\s+/gi, '');
+        s = s.replace(/\s+/g, ' ').trim();
+        if (!s) return '';
+        if (s.length > 60) s = s.slice(0, 57).trim() + '…';
+        return s.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      }
+
+      function aiClassify(url, title, rest) {
+        if (AI_AUDIO_RE.test(url) || /sound|audio|meme|sfx|music|song/i.test(rest || '')) {
+          return { kind: 'sounds', title: title, url: url, cat: 'sound', icon: '🔊', desc: rest || 'Sound file', body: '' };
+        }
+        if (AI_GAME_HOSTS.test(url) || /\b(game|games|play|arcade|shooter)\b/i.test(rest || '')) {
+          return { kind: 'games', title: title, url: url, cat: 'games', icon: '🎮', desc: rest || 'Game', body: '' };
+        }
+        return { kind: 'links', title: title, url: url, cat: 'links', icon: '🔗', desc: rest || 'Link', body: '' };
+      }
+
+      function aiLocalParse(text) {
+        var raw = String(text || '');
+        var lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        var items = [];
+        var seen = {};
+        function add(it) {
+          var k = (it.url || '') + '|' + it.title;
+          if (seen[k]) return;
+          seen[k] = 1;
+          items.push(it);
+        }
+
+        lines.forEach(function (line) {
+          var urls = line.match(/https?:\/\/[^\s<>"')]+/gi) || [];
+          if (!urls.length) {
+            var bare = line.match(/(?:^|\s)((?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|co|uk|dev|app|tv|me|edu|gov|xyz)(?:\/[^\s]*)?)/i);
+            if (bare) urls.push('https://' + bare[1]);
+          }
+          if (!urls.length) return;
+          var rest = line
+            .replace(/https?:\/\/[^\s<>"')]+/gi, ' ')
+            .replace(/[|,\-–—]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          urls.forEach(function (u) {
+            var title = aiCleanTitle(rest) || autoName(u);
+            add(aiClassify(u, title, rest));
+          });
+        });
+
+        if (!items.length) {
+          var codeish = /\{[\s\S]*\}|function\s|=>|<\/?[a-z][\s\S]*>/i.test(raw);
+          if (codeish) {
+            items.push({
+              kind: 'codes',
+              title: aiCleanTitle(lines[0]) || 'Snippet',
+              url: '',
+              cat: 'code',
+              icon: '🔐',
+              desc: 'Pasted snippet',
+              body: raw
+            });
+          }
+        }
+        return items;
+      }
+
+      function aiNorm(it) {
+        var kinds = ['games', 'links', 'sounds', 'codes'];
+        var kind = kinds.indexOf(it.kind) >= 0 ? it.kind : 'links';
+        var url = String(it.url || '').trim();
+        return {
+          kind: kind,
+          title: String(it.title || '').trim() || (url ? autoName(url) : 'Untitled'),
+          url: url,
+          cat: String(it.cat || (kind === 'games' ? 'games' : kind === 'sounds' ? 'sound' : 'links')).trim(),
+          icon: String(it.icon || (kind === 'games' ? '🎮' : kind === 'sounds' ? '🔊' : kind === 'codes' ? '🔐' : '🔗')).trim(),
+          desc: String(it.desc || it.description || it.hint || '').trim(),
+          body: String(it.body || it.code || '').trim()
+        };
+      }
+
+      async function aiAsk(text) {
+        var key = aiGetKey();
+        if (!key) return { source: 'local', items: aiLocalParse(text) };
+        try {
+          var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+            body: JSON.stringify({
+              model: 'llama-3.1-8b-instant',
+              temperature: 0.2,
+              response_format: { type: 'json_object' },
+              messages: [
+                { role: 'system', content: AI_SYS },
+                { role: 'user', content: text }
+              ]
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var j = await res.json();
+          var txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+          var m = txt.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+          if (!m) throw new Error('no JSON in reply');
+          var parsed = JSON.parse(m[0]);
+          var arr = Array.isArray(parsed) ? parsed : (parsed.items || parsed.results || parsed.data || []);
+          if (!arr.length) throw new Error('empty result');
+          return { source: 'ai', items: arr };
+        } catch (e) {
+          return { source: 'local', items: aiLocalParse(text), err: e.message };
+        }
+      }
+
+      function renderAiQueue() {
+        var out = document.getElementById('aiOut');
+        var saveBtn = document.getElementById('aiSaveAll');
+        if (!out) return;
+        if (!aiQueue.length) {
+          out.innerHTML = '<div class="glass"><p class="status">Nothing queued yet — paste something above and hit ASK AI TO FILE IT.</p></div>';
+          if (saveBtn) saveBtn.disabled = true;
+          return;
+        }
+        if (saveBtn) saveBtn.disabled = false;
+        out.innerHTML = aiQueue.map(function (it, i) {
+          var opts = ['links', 'games', 'sounds', 'codes'].map(function (k) {
+            return '<option value="' + k + '"' + (it.kind === k ? ' selected' : '') + '>' + k.toUpperCase() + '</option>';
+          }).join('');
+          return '<div class="glass" data-qi="' + i + '">' +
+            '<div class="row" style="align-items:center;">' +
+            '<select data-qf="kind">' + opts + '</select>' +
+            '<input data-qf="icon" value="' + esc(it.icon) + '" style="width:64px;margin:0;text-align:center;" />' +
+            '<input data-qf="title" value="' + esc(it.title) + '" placeholder="Name" style="flex:1;margin:0;min-width:140px;" />' +
+            '<button class="btn" type="button" data-qdrop="' + i + '">✕</button>' +
+            '</div>' +
+            '<div class="row" style="margin-top:8px;">' +
+            '<input data-qf="url" value="' + esc(it.url) + '" placeholder="https://…" style="flex:2;margin:0;min-width:180px;"' +
+            (it.kind === 'codes' ? ' disabled' : '') + ' />' +
+            '<input data-qf="cat" value="' + esc(it.cat) + '" placeholder="category" style="flex:1;margin:0;min-width:100px;" />' +
+            '</div>' +
+            (it.kind === 'codes'
+              ? '<pre class="codebox">' + esc((it.body || '').slice(0, 400)) + '</pre>'
+              : '') +
+            '<p class="status">' + esc(it.desc || '') + '</p>' +
+            '</div>';
+        }).join('');
+      }
+
+      function saveAiQueue() {
+        if (!aiQueue.length) return;
+        data.games = data.games || [];
+        data.links = data.links || [];
+        data.sounds = data.sounds || [];
+        data.codes = data.codes || [];
+        var n = 0;
+        aiQueue.forEach(function (it, i) {
+          var id = Date.now() + i + Math.random();
+          if (it.kind === 'codes') {
+            if (!it.body) return;
+            data.codes.push({ id: id, title: it.title || 'Snippet', hint: it.desc || it.cat || '', body: it.body });
+          } else if (it.kind === 'games') {
+            if (!it.url) return;
+            data.games.push({ id: id, title: it.title || autoName(it.url), url: it.url, icon: it.icon || '🎮' });
+          } else if (it.kind === 'sounds') {
+            if (!it.url) return;
+            data.sounds.push({ id: id, title: it.title || autoName(it.url), url: it.url });
+          } else {
+            if (!it.url) return;
+            data.links.push({ id: id, title: it.title || autoName(it.url), url: it.url, cat: it.cat || 'links' });
+          }
+          n++;
+        });
+        aiQueue = [];
+        renderAll();
+        saveCloud();
+        renderAiQueue();
+        aiStatus('Filed ' + n + ' item(s) into the vault.');
+      }
+
+      async function runAiFiler() {
+        var input = document.getElementById('aiInput');
+        var runBtn = document.getElementById('aiRun');
+        var text = (input && input.value || '').trim();
+        if (!text) { aiStatus('Type or paste something first.'); return; }
+        aiStatus('Reading it…');
+        if (runBtn) runBtn.disabled = true;
+        var res = await aiAsk(text);
+        aiQueue = (res.items || []).map(aiNorm).filter(function (it) {
+          return it.kind === 'codes' ? !!it.body : !!it.url;
+        });
+        renderAiQueue();
+        if (runBtn) runBtn.disabled = false;
+        if (!aiQueue.length) {
+          aiStatus('Could not find a link or code in that text.');
+          return;
+        }
+        if (res.source === 'ai') {
+          aiStatus('AI sorted ' + aiQueue.length + ' item(s). Check the shelves below, then SAVE ALL TO VAULT.');
+        } else {
+          aiStatus('Offline parser found ' + aiQueue.length + ' item(s)' +
+            (res.err ? ' (AI said: ' + res.err + ')' : ' — add a Groq API key for smarter naming') +
+            '. Then SAVE ALL TO VAULT.');
+        }
+      }
+
+      (function bindAi() {
+        var runBtn = document.getElementById('aiRun');
+        var saveBtn = document.getElementById('aiSaveAll');
+        var clearBtn = document.getElementById('aiClear');
+        var keyInput = document.getElementById('aiKey');
+        var keySave = document.getElementById('aiKeySave');
+        var out = document.getElementById('aiOut');
+        if (!out) return;
+
+        if (keyInput) keyInput.value = aiGetKey();
+
+        if (runBtn) runBtn.onclick = runAiFiler;
+        if (saveBtn) saveBtn.onclick = saveAiQueue;
+        if (clearBtn) clearBtn.onclick = function () {
+          var input = document.getElementById('aiInput');
+          if (input) input.value = '';
+          aiQueue = [];
+          renderAiQueue();
+          aiStatus('Cleared.');
+        };
+        if (keySave) keySave.onclick = function () {
+          aiSetKey((keyInput.value || '').trim());
+          aiStatus(keyInput.value.trim() ? 'Key saved on this device.' : 'Key removed — using offline parser.');
+        };
+
+        out.addEventListener('input', function (e) {
+          var f = e.target.getAttribute('data-qf');
+          if (!f) return;
+          var card = e.target.closest('[data-qi]');
+          if (!card) return;
+          var i = Number(card.getAttribute('data-qi'));
+          if (!aiQueue[i]) return;
+          aiQueue[i][f] = e.target.value;
+        });
+
+        out.addEventListener('change', function (e) {
+          var f = e.target.getAttribute('data-qf');
+          if (f !== 'kind') return;
+          var card = e.target.closest('[data-qi]');
+          if (!card) return;
+          var i = Number(card.getAttribute('data-qi'));
+          if (!aiQueue[i]) return;
+          aiQueue[i].kind = e.target.value;
+          var urlInput = card.querySelector('[data-qf="url"]');
+          if (urlInput) urlInput.disabled = (e.target.value === 'codes');
+        });
+
+        out.addEventListener('click', function (e) {
+          var d = e.target.closest('[data-qdrop]');
+          if (!d) return;
+          aiQueue.splice(Number(d.getAttribute('data-qdrop')), 1);
+          renderAiQueue();
+        });
+
+        renderAiQueue();
+      })();
+
+      function echoKey() {
+        try {
+          var s = JSON.parse(localStorage.getItem('echo_settings') || '{}');
+          if (s.userApiKey) return s.userApiKey;
+        } catch (e) { }
+        return '';
+      }
+      var PUBLIC_GAMES = [
+        { title: 'Poki Games', url: 'https://poki.com' },
+        { title: 'CrazyGames', url: 'https://www.crazygames.com' },
+        { title: 'Poki Shooting', url: 'https://poki.com/en/shooting' },
+        { title: 'CrazyGames IO', url: 'https://www.crazygames.com/t/io' },
+        { title: 'CrazyGames Soccer', url: 'https://www.crazygames.com/t/soccer' },
+        { title: 'Poki Soccer', url: 'https://poki.com/en/sports' },
+        { title: 'Archived Flash games', url: 'https://archive.org/details/softwarelibrary_flash_games' }
+      ];
+      var PUBLIC_SOUNDS = [
+        { title: 'Beep short', url: 'https://actions.google.com/sounds/v1/alarms/beep_short.ogg' },
+        { title: 'Crowd cheer', url: 'https://actions.google.com/sounds/v1/sports/crowd_cheer.ogg' },
+        { title: 'Sports whistle', url: 'https://actions.google.com/sounds/v1/sports/sports_whistle.ogg' },
+        { title: 'Cartoon pop', url: 'https://actions.google.com/sounds/v1/cartoon/pop.ogg' },
+        { title: 'Game success', url: 'https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg' },
+        { title: 'Jump', url: 'https://actions.google.com/sounds/v1/cartoon/slide_whistle_to_drum.ogg' },
+        { title: 'Notification', url: 'https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg' },
+        { title: 'Water drop', url: 'https://actions.google.com/sounds/v1/water/water_drip.ogg' }
+      ];
+      function isAudioFile(url) {
+        return /\.(mp3|wav|ogg|oga|m4a|aac)(\?|#|$)/i.test(String(url || ''));
+      }
+      async function pingPublic(url) {
+        try {
+          var ctrl = new AbortController();
+          setTimeout(function () { ctrl.abort(); }, 4000);
+          var r = await fetch(url, { method: 'HEAD', mode: 'no-cors', signal: ctrl.signal });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      async function scoutEcho(kind, q, outId) {
+        var out = document.getElementById(outId);
+        if (out) { out.textContent = 'ECHO is looking for public pages…'; out.classList.add('show'); }
+        var pool = kind === 'sounds' ? PUBLIC_SOUNDS : PUBLIC_GAMES;
+        var picked = pool.slice();
+        if (q) {
+          var low = q.toLowerCase();
+          var words = low.split(/\s+/).filter(Boolean);
+          function score(p) {
+            var t = ((p.title || '') + ' ' + (p.url || '')).toLowerCase();
+            var s = 0;
+            words.forEach(function (w) { if (t.indexOf(w) >= 0) s += 3; });
+            if (t.indexOf(low) >= 0) s += 5;
+            return s;
+          }
+          picked = pool.map(function (p) { return { p: p, s: score(p) }; })
+            .filter(function (x) { return x.s > 0; })
+            .sort(function (a, b) { return b.s - a.s; })
+            .map(function (x) { return x.p; });
+          if (!picked.length) picked = [];
+          else picked = picked.slice(0, 4);
+        }
+        var key = echoKey();
+        if (key) {
+          try {
+            var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+              body: JSON.stringify({
+                model: 'llama-3.1-8b-instant',
+                temperature: 0.3,
+                messages: [
+                  {
+                    role: 'system', content: kind === 'sounds'
+                      ? 'Return JSON array of {title,url}. URL MUST be a direct audio file ending in .mp3 .ogg or .wav. Prefer https://actions.google.com/sounds/ or Wikimedia Commons upload.wikimedia.org audio files. No homepages, no unblockers.'
+                      : 'Return JSON array of {title,url} only. Official public sites: poki.com, crazygames.com, archive.org. No unblockers, no school-filter bypass.'
+                  },
+                  { role: 'user', content: (kind === 'sounds' ? 'Direct playable sound FILES for: ' : 'Public browser games for: ') + q }
+                ]
+              })
+            });
+            if (res.ok) {
+              var j = await res.json();
+              var txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+              var m = txt.match(/\[[\s\S]*\]/);
+              if (m) {
+                var arr = JSON.parse(m[0]);
+                if (Array.isArray(arr) && arr.length) picked = arr.concat(picked);
+              }
+            }
+          } catch (e) { }
+        }
+        var lines = [];
+        for (var i = 0; i < picked.length && i < 8; i++) {
+          var item = picked[i];
+          if (!item || !item.url) continue;
+          if (kind === 'sounds' && !isAudioFile(item.url)) continue;
+          var ok = await pingPublic(item.url);
+          lines.push((ok ? '• file ' : '• (may be down) ') + (item.title || autoName(item.url)));
+          if (kind === 'sounds') {
+            if (!data.sounds.some(function (s) { return s.url === item.url; })) {
+              data.sounds.push({ id: nid() + i, title: item.title || autoName(item.url), url: item.url });
+            }
+          } else if (kind === 'games') {
+            if (!data.games.some(function (s) { return s.url === item.url; })) {
+              data.games.push({ id: nid() + i, title: item.title || autoName(item.url), url: item.url, icon: '🎮' });
+            }
+          } else {
+            if (!data.links.some(function (s) { return s.url === item.url; })) {
+              data.links.push({ id: nid() + i, title: item.title || autoName(item.url), url: item.url });
+            }
+          }
+        }
+        renderAll();
+        saveCloud();
+        if (out) out.textContent = lines.join('\n') || (kind === 'sounds' ? 'No file matches that meme. Upload the clip in Sounds (mp3/ogg) — we cannot pull TikTok/YouTube audio.' : 'No public hits.');
+      }
+      ['aiAskGames', 'aiAsk', 'aiAskSounds'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); (document.getElementById(id === 'aiAskGames' ? 'btnAiGames' : id === 'aiAsk' ? 'btnAiScout' : 'btnAiSounds') || {}).click(); }
+        });
+      });
+      var bg = document.getElementById('btnAiGames');
+      if (bg) bg.onclick = function () { scoutEcho('games', document.getElementById('aiAskGames').value, 'aiOutGames'); };
+      var bl = document.getElementById('btnAiScout');
+      if (bl) bl.onclick = function () { scoutEcho('links', document.getElementById('aiAsk').value, 'linkAiOut'); };
+      var bs = document.getElementById('btnAiSounds');
+      if (bs) bs.onclick = function () { scoutEcho('sounds', document.getElementById('aiAskSounds').value, 'aiOutSounds'); };
+
+      loadCloud();
+    })();
+  </script>
+</body>
+
+</html>

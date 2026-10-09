@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚠️ DANGER CODE VAULT ⚠️</title>
+    <!-- CyberVault logo (same folder as this HTML) -->
+    <link rel="icon" type="image/png" href="./logo.png?v=101" />
+    <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
+    <link rel="apple-touch-icon" href="./logo.png?v=101" />
+    ...
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#00ff41" />
+    ...
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ========== YOUR EXISTING STYLES ========== */
+        /* (Keep all the original CSS from your codes.html – unchanged) */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #0a0e27;
+            color: #00ff41;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 65, 0.03) 2px, rgba(0, 255, 65, 0.03) 4px);
+            pointer-events: none;
+            z-index: 1;
+            animation: scanlines 8s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% {
+                transform: translateY(0);
+            }
+
+            100% {
+                transform: translateY(100px);
+            }
+        }
+
+        @keyframes glitch {
+            0% {
+                transform: translate(0);
+            }
+
+            20% {
+                transform: translate(-2px, 2px);
+            }
+
+            40% {
+                transform: translate(-2px, -2px);
+            }
+
+            60% {
+                transform: translate(2px, 2px);
+            }
+
+            80% {
+                transform: translate(2px, -2px);
+            }
+
+            100% {
+                transform: translate(0);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border: 3px solid #ff0040;
+            padding: 30px;
+            background: rgba(255, 0, 64, 0.1);
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.5), inset 0 0 20px rgba(255, 0, 64, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '⚠️ DANGER ZONE ⚠️';
+            position: absolute;
+            top: -5px;
+            left: 0;
+            right: 0;
+            background: #ff0040;
+            color: #000;
+            padding: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #ff0040;
+            text-shadow: 0 0 10px #ff0040, 0 0 20px #ff0040, 0 0 30px #ff0040;
+            margin-top: 20px;
+            animation: glitch 3s infinite;
+            letter-spacing: 5px;
+        }
+
+        .subtitle {
+            color: #00ff41;
+            font-size: 1.2em;
+            margin-top: 10px;
+            text-shadow: 0 0 10px #00ff41;
+        }
+
+        .warning-strip {
+            background: repeating-linear-gradient(45deg, #ffcc00, #ffcc00 20px, #000 20px, #000 40px);
+            height: 10px;
+            margin: 20px 0;
+            animation: slide 1s linear infinite;
+        }
+
+        @keyframes slide {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 40px 0;
+            }
+        }
+
+        .create-section {
+            background: rgba(0, 255, 65, 0.05);
+            border: 2px solid #00ff41;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), inset 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #00ffff;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            text-shadow: 0 0 5px #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            background: #000;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            padding: 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1em;
+            resize: vertical;
+            box-shadow: inset 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #ff0040;
+            box-shadow: inset 0 0 10px rgba(255, 0, 64, 0.3), 0 0 15px rgba(255, 0, 64, 0.5);
+        }
+
+        .privacy-control {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 70px;
+            height: 34px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ff0040;
+            transition: 0.4s;
+            border: 2px solid #ff0040;
+            box-shadow: 0 0 10px rgba(255, 0, 64, 0.5);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: #000;
+            transition: 0.4s;
+        }
+
+        input:checked+.slider {
+            background-color: #00ff41;
+            border-color: #00ff41;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(36px);
+        }
+
+        .slider.round {
+            border-radius: 34px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        .toggle-label {
+            color: #00ffff;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .password-field {
+            display: none;
+            margin-top: 15px;
+        }
+
+        .password-field.active {
+            display: block;
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff0040, #ff3366);
+            color: #fff;
+            border: 2px solid #ff0040;
+            padding: 15px 40px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #ff3366, #ff0040);
+            box-shadow: 0 0 30px rgba(255, 0, 64, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .snippets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .snippet-card {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), inset 0 0 15px rgba(0, 255, 65, 0.1);
+            transition: all 0.3s;
+        }
+
+        .snippet-card:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .snippet-card.private {
+            border-color: #ff0040;
+            box-shadow: 0 0 20px rgba(255, 0, 64, 0.3), inset 0 0 15px rgba(255, 0, 64, 0.1);
+        }
+
+        .snippet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #00ff41;
+        }
+
+        .snippet-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.3em;
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        .privacy-badge {
+            padding: 5px 15px;
+            font-size: 0.8em;
+            border: 1px solid;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .privacy-badge.public {
+            background: rgba(0, 255, 65, 0.2);
+            border-color: #00ff41;
+            color: #00ff41;
+        }
+
+        .privacy-badge.private {
+            background: rgba(255, 0, 64, 0.2);
+            border-color: #ff0040;
+            color: #ff0040;
+        }
+
+        .snippet-code {
+            background: #000;
+            border: 1px solid #333;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.9em;
+            color: #00ff41;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .snippet-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 8px 20px;
+            font-family: 'Share Tech Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .action-btn.liked {
+            background: rgba(0, 255, 65, 0.4);
+        }
+
+        .action-btn.disliked {
+            background: rgba(255, 0, 64, 0.4);
+            border-color: #ff0040;
+            color: #ff0040;
+        }
+
+        .share-btn {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid #ffcc00;
+            color: #ffcc00;
+            padding: 8px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .copy-btn {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid #ffcc00;
+            color: #ffcc00;
+            padding: 8px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-code-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 8px 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .code-hidden {
+            text-align: center;
+            padding: 40px;
+            color: #ff0040;
+            font-size: 1.2em;
+            border: 2px dashed #ff0040;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.5em;
+            color: #00ffff;
+        }
+
+        .modal {
+            display: flex;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .2s ease, visibility 0s linear .2s;
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity .2s ease;
+        }
+
+        .modal-content {
+            background: #0a0e27;
+            border: 3px solid #ff0040;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(255, 0, 64, 0.8);
+            transform: translateY(18px) scale(.97);
+            transition: transform .25s cubic-bezier(.2,.8,.2,1);
+        }
+
+        .modal.active .modal-content {
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8em;
+            color: #ff0040;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            text-align: center;
+            margin: 40px 0;
+            padding: 20px;
+            border: 2px solid #00ffff;
+            background: rgba(0, 255, 255, 0.05);
+        }
+
+        /* Navbar */
+        .cv-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 500;
+            background: rgba(0, 0, 0, .97);
+            border-bottom: 2px solid #ff0040;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 52px;
+            backdrop-filter: blur(10px);
+        }
+
+        .cv-navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #ff0040;
+            text-shadow: 0 0 12px rgba(255, 0, 64, .5);
+        }
+
+        .cv-navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cv-nav-btn {
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 6px 12px;
+            border: 1px solid #007a1f;
+            color: #007a1f;
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Share Tech Mono', monospace;
+            text-decoration: none;
+        }
+
+        .cv-nav-btn:hover {
+            border-color: #00ff41;
+            color: #00ff41;
+        }
+
+        .cv-user-tag {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #007a1f;
+        }
+
+        .cv-admin-badge {
+            font-size: 9px;
+            letter-spacing: 2px;
+            padding: 2px 8px;
+            border: 1px solid #ff003c;
+            color: #ff003c;
+            background: rgba(255, 0, 60, .07);
+        }
+
+        .people-widget-cv {
+            position: fixed;
+            right: 0;
+            top: 52px;
+            height: calc(100vh - 52px);
+            width: 300px;
+            background: rgba(0, 0, 0, 0.95);
+            border-left: 2px solid #00ff41;
+            z-index: 400;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .people-widget-cv.active {
+            transform: translateX(0);
+        }
+
+        .people-header-cv {
+            padding: 15px;
+            border-bottom: 2px solid #00ff41;
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 255, 65, 0.05);
+        }
+
+        .people-list-cv {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .people-item-cv {
+            padding: 12px;
+            margin: 5px 0;
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+        }
+
+        .people-name-cv {
+            color: #00ff41;
+            font-weight: bold;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .people-status-cv {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff41;
+            box-shadow: 0 0 6px #00ff41;
+            display: inline-block;
+        }
+
+        .people-status-cv.offline {
+            background: #666;
+            box-shadow: none;
+        }
+
+        .people-badge-cv {
+            font-size: 9px;
+            padding: 2px 6px;
+            background: rgba(255, 0, 64, 0.3);
+            border: 1px solid #ff0040;
+            color: #ff0040;
+            border-radius: 3px;
+            margin-left: auto;
+        }
+
+        .snippet-selector-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 600;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .snippet-selector-modal.active {
+            display: flex;
+        }
+
+        .snippet-selector-content {
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #00ff41;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .snippet-selector-item {
+            padding: 15px;
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid #00ff41;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .snippet-selector-item.selected {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: #00ffff;
+        }
+
+        .snippet-selector-title {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        #cvCodeToast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 9997;
+            display: flex;
+            gap: 10px;
+            padding: 11px 16px;
+            border: 1px solid #00ff41;
+            background: rgba(0, 5, 2, .98);
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #00ff41;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all .3s;
+            pointer-events: none;
+        }
+
+        #cvCodeToast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #cvCodeToast.err {
+            border-color: #ff003c;
+            color: #ff003c;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+
+            .snippets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="cvCodeToast"><span>▌</span><span id="cvCodeToastMsg">—</span></div>
+    <nav class="cv-navbar">
+        <span class="cv-navbar-brand">⚡ CODE VAULT</span>
+        <div class="cv-navbar-right">
+            <span class="cv-user-tag" id="navUserTag"></span>
+            <span class="cv-admin-badge" id="navAdminBadge" style="display:none">⚡ ADMIN</span>
+            <a href="index.html" class="cv-nav-btn">◀ HOME</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1>⚡ DANGER CODE VAULT ⚡</h1>
+            <p class="subtitle">UNAUTHORIZED ACCESS WILL BE TERMINATED</p>
+        </header>
+        <div class="warning-strip"></div>
+
+        <div class="create-section">
+            <h2 style="color:#ff0040; font-family:'Orbitron',monospace; margin-bottom:20px;">💀 DEPLOY NEW CODE SNIPPET
+                💀</h2>
+            <div class="form-group"><label>📛 Snippet Title</label><input type="text" id="titleInput"
+                    placeholder="Enter a deadly title..."></div>
+            <div class="form-group"><label>📝 Description (Optional)</label><input type="text" id="descriptionInput"
+                    placeholder="Brief description..."></div>
+            <div class="form-group"><label>⚡ Code Content</label><textarea id="codeInput"
+                    placeholder="Paste your dangerous code here..."></textarea></div>
+            <div class="form-group">
+                <label>🔒 Privacy Settings</label>
+                <div class="privacy-control">
+                    <div class="toggle-container">
+                        <span class="toggle-label">PRIVATE</span>
+                        <label class="toggle-switch"><input type="checkbox" id="privacyToggle"><span
+                                class="slider round"></span></label>
+                        <span class="toggle-label">PUBLIC</span>
+                    </div>
+                </div>
+                <div class="password-field" id="passwordField"><label>🔐 Set Password (Required for
+                        Private)</label><input type="password" id="passwordInput"
+                        placeholder="Enter a strong password..."></div>
+            </div>
+            <button onclick="createSnippet()">⚡ DEPLOY SNIPPET ⚡</button>
+        </div>
+
+        <div class="stats">
+            <h2>📊 VAULT STATISTICS</h2>
+            <p id="statsText">Loading data...</p>
+        </div>
+        <div class="warning-strip"></div>
+        <div id="snippetsContainer" class="snippets-grid">
+            <div class="loading">LOADING VAULT CONTENTS</div>
+        </div>
+    </div>
+
+    <!-- Modals (same as original) -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">🔐 ENTER ACCESS CODE</h3><input type="password" id="modalPasswordInput"
+                placeholder="Enter password..."><button onclick="unlockSnippet()">UNLOCK</button><button
+                class="close-modal" onclick="closeModal()">CANCEL</button>
+        </div>
+    </div>
+    <div id="shortcutModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">⌨️ ASSIGN KEYBOARD SHORTCUT</h3>
+            <p style="color:#00ffff;text-align:center;">Press any key combination (Ctrl, Alt, Shift + Key)</p>
+            <div id="shortcutDisplay"
+                style="background:#000;border:2px solid #00ff41;padding:20px;text-align:center;font-size:1.5em;color:#00ff41;margin-bottom:20px;">
+                Waiting for shortcut...</div><button onclick="confirmShortcut()">NEXT</button><button
+                onclick="closeShortcutModal()">CANCEL</button>
+        </div>
+    </div>
+    <div id="shortcutAccessModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">🔐 SHORTCUT ACCESS</h3><input type="password" id="shortcutPasswordInput"
+                placeholder="Enter password..."><button onclick="unlockViaShortcut()">ACCESS</button><button
+                onclick="closeShortcutAccessModal()">CANCEL</button>
+        </div>
+    </div>
+    <div id="shareModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">📤 SHARE CODE SNIPPET</h3>
+            <div style="margin-top:20px;"><label style="color:#00ffff;">🔗 Share Link</label>
+                <div style="display:flex;gap:10px;"><input type="text" id="shareLink" readonly
+                        style="flex:1;background:#000;border:2px solid #00ff41;color:#00ff41;padding:10px;"><button
+                        onclick="copyShareLink()" style="padding:10px 15px;background:#ffcc00;color:#000;">📋
+                        COPY</button></div>
+            </div>
+            <div style="margin-top:15px;"><label style="color:#00ffff;">📧 Platform</label>
+                <div style="display:flex;gap:10px;"><button onclick="shareOn('whatsapp')">📱 WhatsApp</button><button
+                        onclick="shareOn('twitter')">𝕏 Twitter</button><button onclick="shareOn('discord')">💬
+                        Discord</button></div>
+            </div>
+            <div style="margin-top:15px;"><label style="color:#00ffff;">💬 Forward to Chat</label>
+                <div style="display:flex;gap:10px;"><input type="text" id="forwardUsername"
+                        placeholder="Enter username to forward to..."
+                        style="flex:1;background:#000;border:2px solid #00ff41;color:#00ff41;padding:8px;"><button
+                        onclick="forwardToChat()">📨 FORWARD</button></div>
+                <div id="forwardStatus" style="margin-top:6px;font-size:11px;"></div>
+            </div><button onclick="closeShareModal()" style="margin-top:20px;">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- People Widget -->
+    <div id="peopleWidgetCV" class="people-widget-cv">
+        <div class="people-header-cv">
+            <h3>👥 ONLINE MEMBERS</h3><button onclick="togglePeopleWidgetCV()">✖</button>
+        </div>
+        <div id="peopleListCV" class="people-list-cv">
+            <div style="color:#00ff41;padding:10px;">LOADING...</div>
+        </div>
+    </div>
+
+    <script>
+        // Supabase setup
+        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const SESSION_KEY = 'cybervault_session';
+
+        // Global state
+        let currentUser = null;
+        let isAdmin = false;
+        let allSnippets = [];
+        let userVotes = JSON.parse(localStorage.getItem('userVotes') || '{}');
+        let shortcutRegistry = JSON.parse(localStorage.getItem('shortcutRegistry') || '{}');
+        let currentSnippetId = null;
+        let pendingShortcut = null;
+        let pendingSnippetData = null;
+        let capturedShortcut = '';
+        let currentShareSnippetId = null;
+
+        // Helper functions
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text || ''; return div.innerHTML; }
+        function unescapeHtml(text) { const div = document.createElement('div'); div.innerHTML = text; return div.textContent; }
+        function toast(msg, err = false) { const el = document.getElementById('cvCodeToast'), m = document.getElementById('cvCodeToastMsg'); m.textContent = msg; el.className = (err ? 'err' : '') + ' show'; clearTimeout(window._tt); window._tt = setTimeout(() => el.className = '', 3500); }
+
+
+        async function checkAuth() {
+            const sessionStr = localStorage.getItem(SESSION_KEY);
+            if (!sessionStr) { window.location.href = 'index.html'; return false; }
+            try {
+                const session = JSON.parse(sessionStr);
+                if (Date.now() - session.timestamp > 24 * 60 * 60 * 1000) throw new Error();
+                currentUser = session.username;
+            } catch (e) { window.location.href = 'index.html'; return false; }
+            // Load admin status from system_config
+            const { data: config } = await sb.from('system_config').select('value').eq('key', 'admins').maybeSingle();
+            const admins = config?.value || [];
+            isAdmin = admins.includes(currentUser);
+            document.getElementById('navUserTag').textContent = `👤 ${currentUser.toUpperCase()}`;
+            if (isAdmin) document.getElementById('navAdminBadge').style.display = 'inline';
+            return true;
+        }
+
+        // Load people from system_config users
+        async function loadPeopleWidget() {
+            const list = document.getElementById('peopleListCV');
+            list.innerHTML = '<div style="color:#00ff41;padding:10px;">LOADING...</div>';
+            try {
+                const { data: usersConfig } = await sb.from('system_config').select('value').eq('key', 'users').single();
+                const users = usersConfig?.value || [];
+                const html = users.map(u => `
+                    <div class="people-item-cv">
+                        <div class="people-name-cv">
+                            <span class="people-status-cv"></span>
+                            ${escapeHtml(u)}
+                            ${u === currentUser ? '<span class="people-badge-cv">YOU</span>' : ''}
+                        </div>
+                        <div style="font-size:10px;color:#00ff41;opacity:0.7;">🟢 ONLINE</div>
+                    </div>
+                `).join('');
+                list.innerHTML = html || '<div style="color:#00ff41;padding:10px;">No users found</div>';
+            } catch (e) { list.innerHTML = '<div style="color:#ff003c;padding:10px;">Error loading users</div>'; }
+        }
+        function togglePeopleWidgetCV() { document.getElementById('peopleWidgetCV').classList.toggle('active'); }
+
+        // Create snippet (public or private with shortcut)
+        async function createSnippet() {
+            const title = document.getElementById('titleInput').value.trim();
+            const description = document.getElementById('descriptionInput').value.trim();
+            const code = document.getElementById('codeInput').value.trim();
+            const isPublic = document.getElementById('privacyToggle').checked;
+            const password = document.getElementById('passwordInput').value.trim();
+            if (!title || !code) { alert('⚠️ Title and code are required!'); return; }
+            if (!isPublic && !password) { alert('⚠️ Password required for private snippets!'); return; }
+            if (!isPublic) {
+                pendingSnippetData = { title, description: description || null, code, created_by: currentUser, is_public: false, password, likes: 0, dislikes: 0, shares: 0 };
+                openShortcutModal();
+                return;
+            }
+            try {
+                const { error } = await sb.from('code_snippets').insert([{ title, description: description || null, code, created_by: currentUser, is_public: true, password: null, likes: 0, dislikes: 0, shares: 0 }]);
+                if (error) throw error;
+                toast('✅ Snippet deployed!');
+                document.getElementById('titleInput').value = '';
+                document.getElementById('descriptionInput').value = '';
+                document.getElementById('codeInput').value = '';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('privacyToggle').checked = true;
+                document.getElementById('passwordField').classList.remove('active');
+                await loadSnippets();
+                updateStats();
+            } catch (e) { toast('❌ ' + e.message, true); }
+        }
+
+        async function loadSnippets() {
+            const container = document.getElementById('snippetsContainer');
+            try {
+                let query = sb.from('code_snippets').select('*').order('created_at', { ascending: false });
+                const { data, error } = await query;
+                if (error) throw error;
+                allSnippets = data || [];
+                if (!allSnippets.length) { container.innerHTML = '<div class="loading">NO SNIPPETS IN VAULT YET</div>'; return; }
+                container.innerHTML = allSnippets.map(s => renderSnippetCard(s)).join('');
+            } catch (e) { container.innerHTML = `<div class="loading" style="color:#ff0040;">ERROR: ${e.message}</div>`; }
+        }
+
+        function renderSnippetCard(s) {
+            const isOwner = s.created_by === currentUser;
+            if (!s.is_public && !isOwner) return '';
+            const userVote = userVotes[s.id];
+            const likedClass = userVote === 'like' ? 'liked' : '';
+            const dislikedClass = userVote === 'dislike' ? 'disliked' : '';
+            const codeDisplay = (s.is_public || isOwner) ? `<pre class="snippet-code">${escapeHtml(s.code)}</pre>` : '';
+            const dataCodeAttr = (s.is_public || isOwner) ? `data-code="${escapeHtml(s.code).replace(/"/g, '&quot;')}"` : '';
+            const canDelete = isAdmin || isOwner;
+            const deleteBtn = canDelete ? `<button class="action-btn" style="background:rgba(255,0,64,0.2);border-color:#ff0040;color:#ff0040;" onclick="deleteSnippet('${s.id}')">🗑️ DELETE</button>` : '';
+            const shareBtn = s.is_public ? `<button class="share-btn" onclick="openShareModal('${s.id}', '${escapeHtml(s.title).replace(/"/g, '&quot;')}')">📤 SHARE</button>` : (isOwner && s.password ? `<button class="share-btn" onclick="copyPrivateLink('${s.id}')">🔗 COPY PRIVATE LINK</button>` : '');
+            return `
+                <div class="snippet-card ${s.is_public ? '' : 'private'}" data-id="${s.id}" ${dataCodeAttr}>
+                    <div class="snippet-header"><h3 class="snippet-title">${escapeHtml(s.title)}</h3><span class="privacy-badge ${s.is_public ? 'public' : 'private'}">${s.is_public ? '🌐 PUBLIC' : '🔒 PRIVATE'}</span></div>
+                    ${s.description ? `<div style="color:#00ffcc;font-size:0.9em;margin:10px 0;padding:10px;background:rgba(0,255,204,0.05);border-left:3px solid #00ffcc;">📝 ${escapeHtml(s.description)}</div>` : ''}
+                    <div style="color:#ffcc00;font-size:0.85em;">👤 Created by: <strong>${escapeHtml(s.created_by)}</strong> | 📤 Shares: ${s.shares || 0}</div>
+                    ${codeDisplay}
+                    <div class="snippet-actions">
+                        <div class="like-dislike"><button class="action-btn ${likedClass}" onclick="vote('${s.id}', 'like')">👍 ${s.likes || 0}</button><button class="action-btn ${dislikedClass}" onclick="vote('${s.id}', 'dislike')">👎 ${s.dislikes || 0}</button></div>
+                        <button class="copy-btn" onclick="copyCodeFromCard(this)">📋 COPY CODE</button>
+                        ${shareBtn}
+                        ${deleteBtn}
+                    </div>
+                </div>`;
+        }
+
+        async function deleteSnippet(id) { if (!confirm('Permanently delete?')) return; try { await sb.from('code_snippets').delete().eq('id', id); loadSnippets(); updateStats(); toast('Deleted'); } catch (e) { toast(e.message, true); } }
+        async function vote(snippetId, voteType) { /* same as original but using supabase */ const current = userVotes[snippetId]; if (current === voteType) return; try { const { data: s } = await sb.from('code_snippets').select('likes,dislikes').eq('id', snippetId).single(); let likes = s.likes || 0, dislikes = s.dislikes || 0; if (current === 'like') likes--; if (current === 'dislike') dislikes--; if (voteType === 'like') likes++; else dislikes++; await sb.from('code_snippets').update({ likes, dislikes }).eq('id', snippetId); userVotes[snippetId] = voteType; localStorage.setItem('userVotes', JSON.stringify(userVotes)); loadSnippets(); } catch (e) { toast(e.message, true); } }
+        async function copyCodeFromCard(btn) { const card = btn.closest('.snippet-card'); const code = unescapeHtml(card.getAttribute('data-code')); await navigator.clipboard.writeText(code); btn.innerHTML = '✅ COPIED!'; setTimeout(() => btn.innerHTML = '📋 COPY CODE', 2000); }
+
+        // Shortcut handlers (same as original but using supabase)
+        function openShortcutModal() { capturedShortcut = ''; document.getElementById('shortcutDisplay').textContent = 'Waiting for shortcut...'; document.getElementById('shortcutModal').classList.add('active'); document.addEventListener('keydown', captureShortcut); }
+        function closeShortcutModal() { document.getElementById('shortcutModal').classList.remove('active'); document.removeEventListener('keydown', captureShortcut); capturedShortcut = ''; pendingSnippetData = null; }
+        function captureShortcut(e) { if (!document.getElementById('shortcutModal').classList.contains('active')) return; e.preventDefault(); e.stopPropagation(); const parts = []; if (e.ctrlKey) parts.push('Ctrl'); if (e.altKey) parts.push('Alt'); if (e.shiftKey) parts.push('Shift'); if (!['Control', 'Alt', 'Shift'].includes(e.key)) parts.push(e.key.toUpperCase()); if (parts.length > 1) { capturedShortcut = parts.join('+'); document.getElementById('shortcutDisplay').textContent = capturedShortcut; } }
+        async function confirmShortcut() { if (!capturedShortcut) { alert('Press a key combination first!'); return; } document.removeEventListener('keydown', captureShortcut); document.getElementById('shortcutModal').classList.remove('active'); try { const { data, error } = await sb.from('code_snippets').insert([pendingSnippetData]).select(); if (error) throw error; if (data && data[0]) { shortcutRegistry[capturedShortcut] = { snippetId: data[0].id, title: pendingSnippetData.title, password: pendingSnippetData.password }; localStorage.setItem('shortcutRegistry', JSON.stringify(shortcutRegistry)); } toast(`✅ Deployed with shortcut ${capturedShortcut}`); document.getElementById('titleInput').value = ''; document.getElementById('codeInput').value = ''; document.getElementById('passwordInput').value = ''; pendingSnippetData = null; capturedShortcut = ''; loadSnippets(); updateStats(); } catch (e) { toast(e.message, true); } }
+        function closeShortcutAccessModal() { document.getElementById('shortcutAccessModal').classList.remove('active'); document.getElementById('shortcutPasswordInput').value = ''; pendingShortcut = null; }
+        async function unlockViaShortcut() { const password = document.getElementById('shortcutPasswordInput').value; if (!password) return; if (!pendingShortcut || !shortcutRegistry[pendingShortcut]) { alert('Shortcut not found'); return; } const data = shortcutRegistry[pendingShortcut]; if (data.password !== password) { alert('Incorrect password'); return; } try { const { data: snippet, error } = await sb.from('code_snippets').select('*').eq('id', data.snippetId).single(); if (error) throw error; const win = document.createElement('div'); win.id = 'tempCodeDisplay'; win.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0a0e27;border:3px solid #00ff41;padding:30px;z-index:10000;max-width:80%;max-height:80%;overflow:auto;'; let secondsLeft = 300; win.innerHTML = `<h2 style="color:#00ff41;">⚡ ${escapeHtml(snippet.title)}</h2><div style="color:#00ffff;">⚠️ This code will disappear in <span id="countdown">5:00</span></div><pre style="background:#000;padding:20px;border:2px solid #00ff41;color:#00ff41;overflow:auto;">${escapeHtml(snippet.code)}</pre><button onclick="closeTempDisplay()">CLOSE</button>`; document.body.appendChild(win); const timer = setInterval(() => { secondsLeft--; const m = Math.floor(secondsLeft / 60); const s = secondsLeft % 60; document.getElementById('countdown').textContent = `${m}:${s.toString().padStart(2, '0')}`; if (secondsLeft <= 0) { clearInterval(timer); closeTempDisplay(); } }, 1000); window.tempDisplayTimer = timer; closeShortcutAccessModal(); } catch (e) { alert(e.message); } }
+        function closeTempDisplay() { const d = document.getElementById('tempCodeDisplay'); if (d) d.remove(); if (window.tempDisplayTimer) clearInterval(window.tempDisplayTimer); }
+
+        // Global shortcut listener
+        document.addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return; if (document.querySelector('.modal.active')) return; const parts = []; if (e.ctrlKey) parts.push('Ctrl'); if (e.altKey) parts.push('Alt'); if (e.shiftKey) parts.push('Shift'); if (!['Control', 'Alt', 'Shift'].includes(e.key)) parts.push(e.key.toUpperCase()); if (parts.length > 1) { const shortcut = parts.join('+'); if (shortcutRegistry[shortcut]) { e.preventDefault(); pendingShortcut = shortcut; document.getElementById('shortcutAccessModal').classList.add('active'); document.getElementById('shortcutPasswordInput').focus(); } } });
+
+        // Share functionality
+        function openShareModal(id, title) { currentShareSnippetId = id; const link = window.location.origin + window.location.pathname + '?code=' + id; document.getElementById('shareLink').value = link; document.getElementById('shareModal').classList.add('active'); updateShareCount(id); }
+        function closeShareModal() { document.getElementById('shareModal').classList.remove('active'); currentShareSnippetId = null; }
+        async function updateShareCount(id) { try { await sb.rpc('increment_share', { snippet_id: id }); loadSnippets(); } catch (e) { } }
+        function copyShareLink() { const link = document.getElementById('shareLink').value; navigator.clipboard.writeText(link); toast('Link copied'); }
+        function shareOn(platform) { const link = document.getElementById('shareLink').value; const title = document.querySelector(`[data-id="${currentShareSnippetId}"] .snippet-title`)?.textContent || 'Code snippet'; let url = ''; if (platform === 'whatsapp') url = `https://api.whatsapp.com/send?text=${encodeURIComponent(`🔐 "${title}"\n${link}`)}`; if (platform === 'twitter') url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(`📝 ${title} ${link}`)}`; if (platform === 'discord') alert(`Copy link: ${link}`); if (url) window.open(url, '_blank'); }
+        async function forwardToChat() { const toUser = document.getElementById('forwardUsername').value.trim(); const status = document.getElementById('forwardStatus'); if (!toUser) { status.textContent = 'Enter username'; return; } const sender = currentUser; if (toUser === sender) { status.textContent = 'Cannot forward to yourself'; return; } status.textContent = 'Forwarding...'; try { const { data: snippet } = await sb.from('code_snippets').select('title').eq('id', currentShareSnippetId).single(); const link = document.getElementById('shareLink').value; const msg = `📎 *Forwarded Code Snippet:* "${snippet.title}"\n${link}`; const { error } = await sb.from('messages').insert([{ sender, receiver: toUser, content: msg, created_at: new Date().toISOString() }]); if (error) throw error; status.style.color = '#00ff41'; status.textContent = `✅ Forwarded to @${toUser}`; document.getElementById('forwardUsername').value = ''; setTimeout(() => status.textContent = '', 3000); } catch (e) { status.style.color = '#ff003c'; status.textContent = '❌ Failed: ' + e.message; } }
+
+        // Stats
+        async function updateStats() { try { const { count } = await sb.from('code_snippets').select('*', { count: 'exact', head: true }); document.getElementById('statsText').innerHTML = `Total Snippets: ${count || 0}`; } catch (e) { } }
+
+        // Private snippets never appear in the browse grid for non-owners — the only way in is a
+        // direct ?code= link plus the password, checked here.
+        let pendingPrivateSnippet = null;
+        function copyPrivateLink(id) {
+            const link = window.location.origin + window.location.pathname + '?code=' + id;
+            navigator.clipboard.writeText(link);
+            toast('Private link copied — share it with the password, separately');
+        }
+        function openPasswordModal(snippet) {
+            pendingPrivateSnippet = snippet;
+            document.getElementById('modalPasswordInput').value = '';
+            document.getElementById('passwordModal').classList.add('active');
+            setTimeout(() => document.getElementById('modalPasswordInput').focus(), 50);
+        }
+        function unlockSnippet() {
+            const input = document.getElementById('modalPasswordInput');
+            if (!pendingPrivateSnippet) { closeModal(); return; }
+            if (input.value !== pendingPrivateSnippet.password) {
+                toast('❌ Wrong password', true);
+                input.value = '';
+                input.focus();
+                return;
+            }
+            const snippet = pendingPrivateSnippet;
+            closeModal();
+            showTempSnippet(snippet);
+        }
+        function closeModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            pendingPrivateSnippet = null;
+        }
+        // Same "disappears after 5 minutes" reveal the shortcut-unlock flow uses, so a
+        // password-unlocked private snippet doesn't just sit open in the DOM indefinitely.
+        function showTempSnippet(snippet) {
+            const win = document.createElement('div');
+            win.id = 'tempCodeDisplay';
+            win.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0a0e27;border:3px solid #00ff41;padding:30px;z-index:10000;max-width:80%;max-height:80%;overflow:auto;';
+            let secondsLeft = 300;
+            win.innerHTML = `<h2 style="color:#00ff41;">⚡ ${escapeHtml(snippet.title)}</h2><div style="color:#00ffff;">⚠️ This code will disappear in <span id="countdown">5:00</span></div><pre style="background:#000;padding:20px;border:2px solid #00ff41;color:#00ff41;overflow:auto;">${escapeHtml(snippet.code)}</pre><button onclick="closeTempDisplay()">CLOSE</button>`;
+            document.body.appendChild(win);
+            const timer = setInterval(() => {
+                secondsLeft--;
+                const m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
+                const el = document.getElementById('countdown');
+                if (el) el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+                if (secondsLeft <= 0) { clearInterval(timer); closeTempDisplay(); }
+            }, 1000);
+            window.tempDisplayTimer = timer;
+        }
+
+        // Toggle password field
+        document.getElementById('privacyToggle').addEventListener('change', function () { document.getElementById('passwordField').classList.toggle('active', !this.checked); });
+        // Add people widget button
+        document.addEventListener('DOMContentLoaded', () => { const nav = document.querySelector('.cv-navbar-right'); if (nav && !document.getElementById('peopleWidgetBtn')) { const btn = document.createElement('button'); btn.id = 'peopleWidgetBtn'; btn.className = 'cv-nav-btn'; btn.textContent = '👥 MEMBERS'; btn.onclick = togglePeopleWidgetCV; nav.insertBefore(btn, nav.firstChild); } });
+
+        // Initialization
+        (async function () {
+            if (!await checkAuth()) return;
+            await loadSnippets(); await updateStats(); await loadPeopleWidget();
+            const urlParams = new URLSearchParams(window.location.search);
+            const codeId = urlParams.get('code');
+            if (!codeId) return;
+            const el = document.querySelector(`[data-id="${codeId}"]`);
+            if (el) { setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500); return; }
+            // Not in the visible grid — either private (needs a password) or doesn't exist.
+            try {
+                const { data: snippet } = await sb.from('code_snippets').select('*').eq('id', codeId).maybeSingle();
+                if (snippet && !snippet.is_public && snippet.created_by !== currentUser) {
+                    openPasswordModal(snippet);
+                } else if (!snippet) {
+                    toast('That code link doesn’t exist anymore', true);
+                }
+            } catch (e) { }
+        })();
+    </script>
+</body>
+
+</html>

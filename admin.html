@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel · CipherVault</title>
+    <link rel="stylesheet" href="global.css" />
+</head>
+
+<body>
+    <div class="scanlines"></div>
+    <div id="toast"></div>
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between;">
+            <h2 style="font-family:'Press Start 2P';">⚡ ADMIN PANEL</h2>
+            <div><span class="user-name">User</span> <button class="btn btn-secondary"
+                    onclick="logout()">LOGOUT</button> <a href="dashboard.html" class="btn btn-secondary">←
+                    DASHBOARD</a></div>
+        </div>
+    </div>
+
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <h3>👥 Manage Users</h3>
+        <div id="usersList"></div>
+    </div>
+
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <h3>📢 Send Broadcast</h3>
+        <input type="text" id="broadcastMsg" placeholder="Message" style="margin-bottom:8px;">
+        <input type="text" id="broadcastUrl" placeholder="Link (optional)" style="margin-bottom:8px;">
+        <input type="text" id="broadcastIcon" placeholder="Icon (emoji)" value="📢" style="margin-bottom:8px;">
+        <button class="btn" onclick="sendBroadcast()">SEND</button>
+    </div>
+
+    <script type="module">
+        import { toast, getCurrentUser, getRows, updateRow, deleteRow, logout } from './script.js';
+        const user = await getCurrentUser();
+        if (!user) { window.location.href = 'index.html'; return; }
+        // Check admin
+        const { data } = await sb.from('users').select('admin').eq('id', user.id).single();
+        if (!data?.admin) { toast('Admin only', true); window.location.href = 'dashboard.html'; }
+
+        async function loadUsers() {
+            try {
+                const users = await getRows('users');
+                document.getElementById('usersList').innerHTML = users.map(u => `
+          <div style="border-bottom:1px solid #007a1f; padding:8px 0;">
+            <strong>${u.username}</strong> (${u.email}) · ${u.verified ? '✅' : '❌'} Verified · ${u.approved ? '✅ Approved' : '⏳ Pending'}
+            <span style="float:right;">
+              ${!u.approved ? `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="approveUser('${u.id}', true)">Approve</button>` : `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="approveUser('${u.id}', false)">Reject</button>`}
+              <button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteUser('${u.id}')">🗑</button>
+            </span>
+          </div>
+        `).join('');
+            } catch (e) { toast(e.message, true); }
+        }
+
+        window.approveUser = async function (id, approved) {
+            try {
+                await updateRow('users', id, { approved });
+                toast('User updated');
+                loadUsers();
+            } catch (e) { toast(e.message, true); }
+        };
+
+        window.deleteUser = async function (id) {
+            if (!confirm('Delete this user?')) return;
+            try {
+                await deleteRow('users', id);
+                toast('User deleted');
+                loadUsers();
+            } catch (e) { toast(e.message, true); }
+        };
+
+        window.sendBroadcast = async function () {
+            const message = document.getElementById('broadcastMsg').value.trim();
+            const url = document.getElementById('broadcastUrl').value.trim();
+            const icon = document.getElementById('broadcastIcon').value.trim() || '📢';
+            if (!message) { toast('Message required', true); return; }
+            try {
+                await addRow('broadcasts', { message, url, icon });
+                toast('Broadcast sent!');
+                document.getElementById('broadcastMsg').value = '';
+                document.getElementById('broadcastUrl').value = '';
+            } catch (e) { toast(e.message, true); }
+        };
+
+        loadUsers();
+    </script>
+</body>
+
+</html>

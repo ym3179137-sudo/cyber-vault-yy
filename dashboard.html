@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard · CipherVault</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="global.css" />
+</head>
+
+<body>
+    <div class="scanlines"></div>
+    <div id="toast"></div>
+
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h1 style="font-family:'Press Start 2P';">⧩ CIPHERVAULT</h1>
+            <div>
+                <span class="user-name" style="color:#007a1f;">User</span>
+                <span class="admin-badge hidden" style="color:#ff003c; margin-left:12px;">⚡ ADMIN</span>
+                <button class="btn btn-secondary" onclick="logout()" style="margin-left:16px;">🚪 LOGOUT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:16px;">
+            <div>
+                <div class="text-muted">GAMES</div>
+                <div id="statGames" style="font-size:2em;">—</div>
+            </div>
+            <div>
+                <div class="text-muted">CODES</div>
+                <div id="statCodes" style="font-size:2em;">—</div>
+            </div>
+            <div>
+                <div class="text-muted">UNBLOCKERS</div>
+                <div id="statUnblockers" style="font-size:2em;">—</div>
+            </div>
+            <div>
+                <div class="text-muted">USERS</div>
+                <div id="statUsers" style="font-size:2em;">—</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Grid -->
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <h2 style="font-size:1em; color:#007a1f; letter-spacing:4px;">🚀 LAUNCHPAD</h2>
+        <div class="grid-2" id="navGrid"></div>
+    </div>
+
+    <!-- Transmissions -->
+    <div class="panel" style="max-width:1200px; margin:0 auto;">
+        <div style="display:flex; justify-content:space-between;">
+            <h2 style="font-size:1em; color:#00ff41;">📡 TRANSMISSIONS</h2>
+            <button onclick="loadBroadcasts()" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8em;">⟳
+                REFRESH</button>
+        </div>
+        <div id="broadcastList" style="max-height:200px; overflow-y:auto; margin-top:12px;"></div>
+    </div>
+
+    <script type="module">
+        import { toast, getCurrentUser, logout, getRows, addRow, requireAuth, loadUserInfo } from './script.js';
+
+        await requireAuth();
+        await loadUserInfo();
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const games = await getRows('games');
+                const codes = await getRows('code_snippets');
+                const unblockers = await getRows('unblockers');
+                const users = await getRows('users');
+                document.getElementById('statGames').textContent = games.length;
+                document.getElementById('statCodes').textContent = codes.length;
+                document.getElementById('statUnblockers').textContent = unblockers.length;
+                document.getElementById('statUsers').textContent = users.length;
+            } catch (e) { console.error(e); }
+        }
+
+        // Load nav buttons
+        async function loadNav() {
+            try {
+                const navs = await getRows('nav_buttons', 'order');
+                const grid = document.getElementById('navGrid');
+                const user = await getCurrentUser();
+                const isAdmin = user ? (await sb.from('users').select('admin').eq('id', user.id).single()).data?.admin : false;
+
+                let html = navs.map(n => `
+          <a href="${n.url}" class="card" style="display:block; text-align:center; padding:20px; background:rgba(0,20,0,0.6);">
+            <div style="font-size:2.5em;">${n.icon || '🔗'}</div>
+            <div style="font-weight:bold; margin-top:8px;">${n.label}</div>
+            ${n.description ? `<div class="text-muted" style="font-size:0.8em;">${n.description}</div>` : ''}
+          </a>
+        `).join('');
+
+                // Add custom links
+                html += `
+          <a href="soccer.html" class="card" style="display:block; text-align:center; padding:20px; background:rgba(0,20,0,0.6);">
+            <div style="font-size:2.5em;">⚽</div>
+            <div style="font-weight:bold; margin-top:8px;">SOCCER 3D</div>
+            <div class="text-muted" style="font-size:0.8em;">Single-player vs AI</div>
+          </a>
+          <a href="multiplayer-hub.html" class="card" style="display:block; text-align:center; padding:20px; background:rgba(0,20,0,0.6);">
+            <div style="font-size:2.5em;">👾</div>
+            <div style="font-weight:bold; margin-top:8px;">MULTIPLAYER</div>
+            <div class="text-muted" style="font-size:0.8em;">Create or join games</div>
+          </a>
+        `;
+
+                if (isAdmin) {
+                    html += `
+            <a href="admin.html" class="card" style="display:block; text-align:center; padding:20px; background:rgba(0,20,0,0.6);">
+              <div style="font-size:2.5em;">⚡</div>
+              <div style="font-weight:bold; margin-top:8px;">ADMIN PANEL</div>
+              <div class="text-muted" style="font-size:0.8em;">Manage users & content</div>
+            </a>
+          `;
+                }
+
+                grid.innerHTML = html;
+            } catch (e) { toast('Error loading nav', true); }
+        }
+
+        // Load broadcasts
+        async function loadBroadcasts() {
+            try {
+                const data = await getRows('broadcasts');
+                const list = document.getElementById('broadcastList');
+                list.innerHTML = data.map(b => `
+          <div style="padding:10px 0; border-bottom:1px solid rgba(0,255,65,0.05);">
+            <span style="color:#007a1f; font-size:0.8em;">${new Date(b.created_at).toLocaleTimeString()}</span>
+            <span style="margin-left:12px;">${b.icon || '📢'} ${b.message}</span>
+            ${b.url ? `<a href="${b.url}" target="_blank" style="margin-left:12px; color:#00ffff;">▶</a>` : ''}
+          </div>
+        `).join('') || '<div class="text-muted">No transmissions yet.</div>';
+            } catch (e) { toast('Error loading broadcasts', true); }
+        }
+
+        loadStats();
+        loadNav();
+        loadBroadcasts();
+        setInterval(loadBroadcasts, 30000);
+    </script>
+</body>
+
+</html>
