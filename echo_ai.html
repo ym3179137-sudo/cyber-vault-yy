@@ -2,174 +2,22 @@
 <html lang="en">
 
 <head>
-    <link rel="icon" type="image/png" href="./logo.png?v=101" />
-    <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
-    <link rel="apple-touch-icon" href="./logo.png?v=101" />
-
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ECHO AI · Neural Interface</title>
-    <!-- Tab / home-screen icon — logo.png must sit next to index.html -->
-    <link rel="manifest" href="manifest.json" />
-    <meta name="theme-color" content="#00ff41" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="application-name" content="CyberVault" />
-    <meta name="apple-mobile-web-app-title" content="CyberVault" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
-        rel="stylesheet" />
-
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <title>ECHO AI · CyberVault Neural Interface</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        @keyframes cvRise {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        body {
-            animation: cvRise .45s ease;
-        }
-
-        button {
-            transition: transform .2s ease, box-shadow .2s ease;
-        }
-
-        button:hover {
-            transform: translateY(-1px);
-        }
-
         :root {
-            --bg: #212121;
-            --side: #171717;
-            --panel: #2f2f2f;
-            --text: #ececec;
-            --muted: #8e8e8e;
+            --bg-main: #212121;
+            --bg-sidebar: #171717;
+            --bg-user-msg: #2f2f2f;
+            --text-main: #ececec;
+            --text-muted: #8e8e93;
             --accent: #10a37f;
-            --user-bg: #2f2f2f;
-            --bot-bg: transparent;
-            --border: #2a2a2a;
-        }
-
-        html,
-        body {
-            margin: 0;
-            height: 100%;
-            background: var(--bg) !important;
-            color: var(--text) !important;
-            font-family: "Söhne", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif !important;
-        }
-
-        .scanlines,
-        .matrix-bg {
-            display: none !important;
-        }
-
-        #app,
-        .wrap,
-        .layout {
-            background: var(--bg) !important;
-            color: var(--text) !important;
-        }
-
-        .back-home {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            background: transparent;
-            color: var(--text);
-            text-decoration: none;
-            border: 1px solid var(--border);
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-
-        .back-home:hover {
-            background: #3a3a3a;
-            color: var(--accent);
-        }
-
-        /* Chat column — single scroll surface */
-        #chat,
-        .messages,
-        #messages,
-        #log {
-            max-width: 48rem;
-            margin-left: auto;
-            margin-right: auto;
-            width: 100%;
-        }
-
-        .msg-user,
-        .you,
-        .user-msg {
-            background: #2f2f2f !important;
-            color: #ececec !important;
-            border-radius: 1.5rem !important;
-            padding: 12px 16px !important;
-            border: none !important;
-        }
-
-        .msg-bot,
-        .assistant,
-        .echo-msg,
-        .bot-msg {
-            background: transparent !important;
-            color: #ececec !important;
-            border: none !important;
-        }
-
-        #prompt,
-        textarea#prompt,
-        .composer textarea {
-            background: #2f2f2f !important;
-            color: #ececec !important;
-            border: 1px solid #444 !important;
-            border-radius: 1.5rem !important;
-            padding: 14px 18px !important;
-        }
-
-        button.send,
-        #send,
-        .send-btn {
-            background: #10a37f !important;
-            color: #fff !important;
-            border: none !important;
-            border-radius: 999px !important;
-        }
-
-        header,
-        .topbar,
-        .title-bar {
-            background: #212121 !important;
-            border-bottom: 1px solid #2a2a2a !important;
-            color: #ececec !important;
-        }
-
-
-        :root {
-            --bg: #030605;
-            --panel: #0a120e;
-            --border: #0d3d1f;
-            --text: #00ff41;
-            --muted: #3d7a4f;
-            --accent: #00ff41;
-            --cyan: #00ffff;
-            --warn: #ffcc00;
-            --danger: #ff003c;
-            --human: #b16cff;
+            --border: #333333;
+            --danger: #ef4444;
+            --warn: #f59e0b;
         }
 
         * {
@@ -179,52 +27,101 @@
         }
 
         body {
-            font-family: 'Share Tech Mono', monospace;
-            background: var(--bg);
-            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
             height: 100vh;
             display: flex;
-            flex-direction: row;
             overflow: hidden;
+            font-size: 15px;
         }
 
         #sidebar {
             width: 260px;
-            min-width: 220px;
-            background: #050a07;
+            background: var(--bg-sidebar);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             height: 100vh;
-            flex-shrink: 0;
+            transition: width 0.3s ease;
         }
 
         #sidebar.collapsed {
             width: 0;
-            min-width: 0;
             overflow: hidden;
-            border: none;
         }
 
-        .sb-top {
-            padding: 12px;
-            border-bottom: 1px solid var(--border);
+        .sb-header {
+            padding: 16px;
         }
 
         .sb-new {
             width: 100%;
             padding: 10px;
             background: transparent;
-            border: 1px solid var(--accent);
-            color: var(--accent);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 6px;
             font-family: inherit;
-            font-size: 11px;
+            font-size: 14px;
             cursor: pointer;
-            border-radius: 3px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .sb-new:hover {
-            background: rgba(0, 255, 65, 0.08);
+            background: #2a2a2a;
+        }
+
+        .sb-links {
+            padding: 10px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sb-links h4 {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .link-item {
+            display: block;
+            padding: 6px;
+            font-size: 13px;
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .link-item:hover {
+            background: #2a2a2a;
+            color: var(--accent);
+        }
+
+        .add-link-btn {
+            width: 100%;
+            margin-top: 8px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .add-link-btn:hover {
+            border-color: var(--text-main);
+            color: var(--text-main);
         }
 
         .sb-list {
@@ -234,54 +131,35 @@
         }
 
         .sb-item {
-            padding: 10px 10px;
-            border-radius: 3px;
+            padding: 10px 12px;
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 11px;
-            color: var(--muted);
-            border: 1px solid transparent;
-            margin-bottom: 4px;
+            font-size: 14px;
+            color: var(--text-main);
+            margin-bottom: 2px;
             display: flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 6px;
         }
 
         .sb-item:hover {
-            background: #0a1510;
-            color: var(--text);
+            background: #2a2a2a;
         }
 
         .sb-item.active {
-            border-color: var(--border);
-            background: #0a1510;
-            color: var(--accent);
-        }
-
-        .sb-item .title {
-            flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            background: #2f2f2f;
         }
 
         .sb-item .del {
             opacity: 0;
-            border: none;
             background: none;
-            color: var(--danger);
+            border: none;
+            color: var(--text-muted);
             cursor: pointer;
-            font-size: 12px;
         }
 
         .sb-item:hover .del {
             opacity: 1;
-        }
-
-        .sb-foot {
-            padding: 10px;
-            border-top: 1px solid var(--border);
-            font-size: 9px;
-            color: var(--muted);
         }
 
         #app-main {
@@ -289,384 +167,207 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
-            min-height: 0;
             height: 100vh;
-            overflow: hidden;
-        }
-
-        .sb-toggle {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 5px 8px;
-            border-radius: 3px;
-            font-size: 12px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .scanlines {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 65, 0.03) 2px, rgba(0, 255, 65, 0.03) 4px);
-        }
-
-        header {
-            padding: 10px 16px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: var(--panel);
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .brand {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
-
-        .brand span {
-            color: var(--cyan);
-        }
-
-        .brand-title {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
-
-        .brand-title span {
-            color: var(--cyan);
-        }
-
-        header .back-home {
-            margin-left: 2px;
-        }
-
-        .modes {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .mode-btn,
-        .icon-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 5px 10px;
-            border-radius: 3px;
-            font-size: 10px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-
-        .mode-btn.active {
-            border-color: var(--accent);
-            color: var(--accent);
-            background: rgba(0, 255, 65, 0.08);
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.12);
-        }
-
-        .mode-btn.human.active {
-            border-color: var(--human);
-            color: var(--human);
-            background: rgba(177, 108, 255, 0.1);
-        }
-
-        .icon-btn:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .status-pill {
-            font-size: 9px;
-            color: var(--muted);
-            border: 1px solid var(--border);
-            padding: 3px 7px;
-            border-radius: 3px;
-        }
-
-        .status-pill.on {
-            color: var(--accent);
-            border-color: var(--accent);
-        }
-
-        .status-pill.hit {
-            color: var(--warn);
-            border-color: var(--warn);
-        }
-
-        main {
-            flex: 1;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #chat {
-            content-visibility: auto;
-
-            flex: 1;
-            overflow-y: auto;
-            padding: 18px 14px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .msg {
-            contain: layout style;
-            max-width: 900px;
-            width: 100%;
-            margin: 0 auto;
-            font-size: 13px;
-            line-height: 1.55;
-        }
-
-        .msg.user {
-            text-align: right;
-        }
-
-        .msg .meta {
-            font-size: 9px;
-            color: var(--muted);
-            margin-bottom: 4px;
-            letter-spacing: 0.5px;
-        }
-
-        .msg .bubble {
-            display: inline-block;
-            padding: 11px 13px;
-            border-radius: 4px;
-            text-align: left;
-            white-space: pre-wrap;
-            max-width: 100%;
-            border: 1px solid var(--border);
-            background: #06100a;
-        }
-
-        .msg.user .bubble {
-            background: #0a1a10;
-            border-color: #145c28;
-        }
-
-        .msg.user .user-tools {
-            display: flex;
-            justify-content: flex-end;
-            gap: 8px;
-            margin-top: 6px;
-            min-height: 34px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .15s ease;
-        }
-
-        .msg.user:hover .user-tools {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .icon-round {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            border: 1px solid #00ff41;
-            background: #041208;
-            color: #00ff41;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 14px;
-            padding: 0;
-        }
-
-        .icon-round:hover {
-            background: #00ff41;
-            color: #000;
-        }
-
-        .msg.ai .bubble {
-            border-color: #0d3d1f;
-        }
-
-        .dual {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 4px;
-        }
-
-        @media (max-width: 700px) {
-            .dual {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .dual .panel-box {
-            border: 1px solid var(--border);
-            padding: 10px;
-            border-radius: 4px;
-            background: #06100a;
-            font-size: 12.5px;
-            white-space: pre-wrap;
-        }
-
-        .dual .panel-box.human-box {
-            border-color: #4a2080;
-            background: #0c0814;
-        }
-
-        .dual .label {
-            font-size: 9px;
-            color: var(--muted);
-            margin-bottom: 5px;
-            letter-spacing: 1px;
-        }
-
-        .dual .label.human-l {
-            color: var(--human);
-        }
-
-        .sources {
-            margin-top: 6px;
-            border: 1px solid var(--border);
-            border-radius: 3px;
-            background: #050a07;
-            font-size: 11px;
-        }
-
-        .sources summary {
-            cursor: pointer;
-            padding: 7px 10px;
-            color: var(--cyan);
-            list-style: none;
-            user-select: none;
-        }
-
-        .sources summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .sources summary::before {
-            content: '▸ ';
-        }
-
-        .sources[open] summary::before {
-            content: '▾ ';
-        }
-
-        .sources .src-list {
-            padding: 0 10px 8px;
-            color: var(--muted);
-        }
-
-        .sources li {
-            margin: 3px 0;
-        }
-
-        .attach-preview {
-            max-width: 900px;
-            margin: 0 auto 6px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .attach-preview .chip {
-            border: 1px solid var(--border);
-            background: #06100a;
-            padding: 3px 7px;
-            border-radius: 3px;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .attach-preview img {
-            max-height: 56px;
-            max-width: 100px;
-            border: 1px solid var(--border);
-            border-radius: 2px;
-        }
-
-        .gen-video-wrap {
-            margin-top: 10px;
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid #00ff41;
-            background: #000;
-            box-shadow: 0 0 18px rgba(0, 255, 65, .2), inset 0 0 40px rgba(0, 255, 65, .06);
             position: relative;
         }
 
-        .gen-video-wrap::before {
-            content: 'ECHO // TTY';
-            display: block;
-            font-family: Consolas, monospace;
-            font-size: 10px;
-            letter-spacing: 2px;
-            color: #00ff41;
-            padding: 6px 10px;
-            border-bottom: 1px solid #145c28;
-            background: #03140a;
+        header {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-main);
         }
 
-        .gen-video {
-            width: 100%;
-            max-height: 420px;
-            display: block;
-            background: #020805;
-            filter: contrast(1.15) saturate(1.2);
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 16px;
         }
 
-        .gen-img {
-            display: block;
-            max-width: min(420px, 100%);
-            border-radius: 4px;
-            border: 1px solid var(--border);
-            margin-top: 8px;
+        .badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: #333;
         }
 
-        .gen-img-wrap {
-            margin-top: 6px;
-        }
-
-        .gen-img-caption {
-            font-size: 10px;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-
-        .attach-preview .x {
-            cursor: pointer;
-            color: var(--danger);
+        .badge.admin {
+            background: #ffcc00;
+            color: #000;
             font-weight: bold;
         }
 
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 10px 14px;
-            background: var(--panel);
+        .badge.bypass {
+            background: #ff003c;
+            color: #fff;
+            font-weight: bold;
         }
 
-        .input-wrap {
-            max-width: 900px;
+        .badge.user {
+            background: #10a37f;
+            color: #fff;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-icon:hover {
+            background: #2a2a2a;
+            color: var(--text-main);
+        }
+
+        #chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .msg-container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            gap: 16px;
+        }
+
+        .msg-container.user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .avatar.ai {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .avatar.user {
+            background: #555;
+            color: #fff;
+            order: 2;
+        }
+
+        .bubble {
+            padding: 12px 18px;
+            border-radius: 12px;
+            line-height: 1.6;
+            max-width: 85%;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .msg-container.user .bubble {
+            background: var(--bg-user-msg);
+            border-radius: 12px 12px 0 12px;
+        }
+
+        .msg-container.ai .bubble {
+            background: transparent;
+            border-radius: 12px 12px 12px 0;
+            padding: 0;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            border-radius: 8px;
+            margin: 12px 0;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 12px;
+            background: #111;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .code-actions button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+
+        .code-actions button:hover {
+            color: var(--text-main);
+            background: #333;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 12px;
+            overflow-x: auto;
+            font-family: monospace;
+            font-size: 13px;
+            color: #e6e6e6;
+        }
+
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            gap: 16px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .welcome p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .input-area {
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
             margin: 0 auto;
         }
 
         .toolbar {
             display: flex;
-            gap: 6px;
-            margin-bottom: 6px;
+            gap: 8px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
             align-items: center;
         }
@@ -674,2727 +375,514 @@
         .tool-btn {
             background: transparent;
             border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 4px 9px;
-            border-radius: 3px;
-            font-size: 10px;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
             cursor: pointer;
-            font-family: inherit;
+            transition: all 0.2s;
         }
 
         .tool-btn:hover {
-            border-color: var(--accent);
-            color: var(--accent);
+            border-color: var(--text-muted);
+            color: var(--text-main);
         }
 
-        .input-row {
+        .tool-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .model-select {
+            margin-left: auto;
+            background: #111;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .model-select:hover {
+            border-color: var(--text-muted);
+            color: var(--text-main);
+        }
+
+        .input-box {
+            background: #2f2f2f;
+            border-radius: 12px;
+            padding: 10px 16px;
             display: flex;
-            gap: 8px;
             align-items: flex-end;
+            gap: 12px;
+            border: 1px solid var(--border);
         }
 
         #prompt {
             flex: 1;
-            background: #030805;
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 11px;
-            border-radius: 3px;
-            font-family: inherit;
-            font-size: 13px;
-            resize: none;
-            min-height: 46px;
-            max-height: 130px;
-        }
-
-        #prompt:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
-        }
-
-        #send {
-            background: var(--accent);
-            color: #000;
+            background: transparent;
             border: none;
-            padding: 0 14px;
-            border-radius: 3px;
-            font-family: 'Press Start 2P', cursive;
-            font-size: 8px;
-            cursor: pointer;
-            height: 46px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            max-height: 200px;
+            min-height: 24px;
+            padding: 8px 0;
         }
 
-        #send:disabled {
-            opacity: 0.45;
+        .send-btn {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+        }
+
+        .send-btn:hover {
+            opacity: 0.9;
+        }
+
+        .send-btn:disabled {
+            background: #444;
             cursor: not-allowed;
         }
 
-        .hint {
-            max-width: 900px;
-            margin: 6px auto 0;
-            font-size: 9px;
-            color: var(--muted);
-        }
-
-        .welcome {
-            max-width: 680px;
-            margin: 40px auto;
-            text-align: center;
-            color: var(--muted);
-            border: 1px solid var(--border);
-            padding: 24px;
-            border-radius: 4px;
-            background: #06100a;
-        }
-
-        .welcome h2 {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 12px;
-            color: var(--accent);
-            margin-bottom: 12px;
-        }
-
-        .welcome p {
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        .tag {
-            display: inline-block;
-            font-size: 8px;
-            padding: 1px 5px;
-            border-radius: 2px;
-            margin-left: 4px;
-            border: 1px solid;
-        }
-
-        .tag.cache {
-            border-color: var(--warn);
-            color: var(--warn);
-        }
-
-        .tag.echo {
-            border-color: var(--cyan);
-            color: var(--cyan);
-        }
-
-        .tag.local {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .tag.vision {
-            border-color: #ff88aa;
-            color: #ff88aa;
-        }
-
-        .tag.human {
-            border-color: var(--human);
-            color: var(--human);
-        }
-
-        .tag.model {
-            border-color: #5a9;
-            color: #5a9;
-        }
-
-        .msg-actions {
+        .attach-preview {
             display: flex;
-            gap: 8px;
-            margin-top: 8px;
             flex-wrap: wrap;
-        }
-
-        .msg-actions button {
-            background: #2f2f2f;
-            color: #ececec;
-            border: 1px solid #444;
-            border-radius: 999px;
-            padding: 6px 12px;
-            font-size: 11px;
-            cursor: pointer;
-        }
-
-        .msg-actions button:hover {
-            background: #3a3a3a;
-        }
-
-        .msg-actions button i {
-            font-size: 14px;
-            pointer-events: none;
-        }
-
-        .msg-actions button.copied {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .thinking-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            opacity: 0.85;
-        }
-
-        .thinking-row i {
-            color: var(--accent);
-            font-size: 16px;
-        }
-
-        .back-home i {
-            font-size: 14px;
-        }
-
-        body>.back-home {
-            display: none !important;
-        }
-
-        .icon-btn i {
-            font-size: 15px;
-        }
-
-        .bubble {
-            white-space: pre-wrap;
-            word-break: break-word;
-            line-height: 1.55;
-            max-width: 100%;
-        }
-
-        .bubble p {
-            margin: 0 0 0.6em;
-        }
-
-        .bubble ul,
-        .bubble ol {
-            margin: 0.4em 0 0.6em 1.2em;
-        }
-
-        .bubble code {
-            background: #1a1a1a;
-            padding: 1px 5px;
-            border-radius: 4px;
-            font-size: 0.92em;
-        }
-
-        .bubble pre {
-            background: #1a1a1a;
-            padding: 10px;
-            border-radius: 8px;
-            overflow: auto;
-        }
-
-
-        /* Settings modal */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.92);
-            z-index: 10000;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-box {
-            background: #000;
-            border: 2px solid var(--border);
-            border-radius: 4px;
-            padding: 22px;
-            max-width: 520px;
-            width: 100%;
-            max-height: 90vh;
+            gap: 8px;
+            margin-bottom: 10px;
+            max-height: 120px;
             overflow-y: auto;
         }
 
-        .modal-box h2 {
-            font-family: 'Press Start 2P', cursive;
-            font-size: 11px;
-            margin-bottom: 14px;
-            color: var(--cyan);
-        }
-
-        .modal-box label {
-            display: block;
-            font-size: 11px;
-            color: var(--muted);
-            margin: 10px 0 4px;
-        }
-
-        .modal-box input,
-        .modal-box select {
-            width: 100%;
-            padding: 9px;
-            background: #030805;
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-family: inherit;
+        .chip {
+            background: #333;
+            padding: 4px 10px;
+            border-radius: 12px;
             font-size: 12px;
-            border-radius: 3px;
-        }
-
-        .modal-box .row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-
-        .modal-actions {
             display: flex;
-            gap: 8px;
-            margin-top: 16px;
+            align-items: center;
+            gap: 6px;
         }
 
-        .modal-actions button {
-            flex: 1;
-            padding: 10px;
-            font-family: 'Press Start 2P', cursive;
-            font-size: 8px;
-            border: none;
+        .chip .x {
             cursor: pointer;
-            border-radius: 3px;
-        }
-
-        .btn-save {
-            background: var(--accent);
-            color: #000;
-        }
-
-        .btn-cancel {
-            background: #222;
-            color: #fff;
-        }
-
-        #toast {
-            position: fixed;
-            bottom: 16px;
-            right: 16px;
-            background: #000;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            padding: 9px 12px;
-            z-index: 10001;
-            display: none;
-            font-size: 11px;
-            max-width: 280px;
-        }
-
-        #fileInput,
-        #imgInput {
-            display: none;
+            color: #ff5555;
+            font-weight: bold;
         }
     </style>
 </head>
 
 <body>
-    <div class="scanlines"></div>
-    <div id="toast"></div>
 
     <aside id="sidebar">
-        <div class="sb-top">
-            <button class="sb-new" onclick="newChat()">＋ New chat</button>
+        <div class="sb-header">
+            <button class="sb-new" onclick="newChat()">＋ New Chat</button>
         </div>
+
+        <div class="sb-links">
+            <h4>My Links</h4>
+            <div id="linksList"></div>
+            <button class="add-link-btn" onclick="addLink()">+ Add Link</button>
+        </div>
+
         <div class="sb-list" id="convList"></div>
-        <div class="sb-foot">ECHO · conversations saved locally</div>
     </aside>
 
     <div id="app-main">
         <header>
-            <div class="brand" style="display:flex;align-items:center;gap:10px;">
-                <button class="sb-toggle" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
-                <span class="brand-title">ECHO <span>AI</span></span>
-                <a class="back-home" href="index.html" title="Back to CyberVault"><i class="fa-solid fa-reply"></i></a>
+            <div class="brand">
+                <button class="btn-icon" onclick="toggleSidebar()">☰</button>
+                ECHO AI
+                <span id="roleBadge" class="badge user">LOADING...</span>
             </div>
-            <div class="modes">
-                <button class="mode-btn active" data-mode="normal" onclick="setMode('normal')">NORMAL</button>
-                <span class="status-pill" id="keyStatus">API OFF</span>
-                <span class="status-pill" id="cacheStatus">CACHE</span>
-                <span class="status-pill" id="modelStatus">AUTO</span>
-                <button class="icon-btn" onclick="shareChat()" title="Share chat"><i
-                        class="fa-solid fa-share-nodes"></i></button>
-                <button class="icon-btn" onclick="openSettings()" title="Settings">⚙</button>
+            <div style="display:flex; gap:8px;">
+                <a href="index.html" class="btn-icon" title="Back to OS">← Back</a>
             </div>
         </header>
 
-        <main>
-            <div id="chat">
-                <div class="welcome" id="welcome">
-                    <h2>◈ ECHO NEURAL LINK</h2>
-                    <p>
-                        Local-first answers · ECHO models · share any reply<br>
-                        Image gen understands poses (e.g. two cats hugging)
-                    </p>
-                </div>
+        <main id="chat">
+            <div class="welcome" id="welcome">
+                <h1>How can I help you today?</h1>
+                <p>Select a model below and start chatting.</p>
             </div>
         </main>
 
-        <footer>
-            <div class="input-wrap">
-                <div class="attach-preview" id="attachPreview"></div>
-                <div class="toolbar">
-                    <button class="tool-btn" onclick="document.getElementById('imgInput').click()">＋ IMAGES</button>
-                    <button class="tool-btn" onclick="document.getElementById('fileInput').click()">＋ FILES</button>
-                    <button class="tool-btn" id="btnDevMode" onclick="toggleDevMode()"
-                        title="Help fix your CyberVault pages">🔧 SITE FIX</button>
-                    <button class="tool-btn" onclick="captureScreen()" title="Share what you see">📸 SCREEN</button>
-                    <span style="font-size:9px;color:var(--muted);">Ctrl+V paste · multi-select OK</span>
-                </div>
-                <div class="input-row">
-                    <textarea id="prompt" rows="1" placeholder="Message ECHO…"></textarea>
-                    <button id="send" onclick="send()">SEND</button>
-                </div>
-                <div class="hint">Mode: <span id="modeLabel">NORMAL</span> · model: <span id="modelHint">auto</span> ·
-                    use sidebar for history</div>
+        <div class="input-area">
+            <div class="attach-preview" id="attachPreview"></div>
+            <div class="toolbar">
+                <button class="tool-btn active" data-mode="text" onclick="setMode('text')">💬 Chat</button>
+                <button class="tool-btn" data-mode="image" onclick="setMode('image')">🖼️ Image Gen</button>
+                <button class="btn-icon" onclick="document.getElementById('fileInput').click()"
+                    title="Attach Files">📎</button>
+
+                <select id="modelSelector" class="model-select">
+                    <option value="openrouter/free">Auto (Best Free Model)</option>
+                    <option value="qwen/qwen3.6-plus:free">Qwen3.6 Plus (Fast)</option>
+                    <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Smart)</option>
+                    <option value="openai/gpt-oss-120b:free">GPT-OSS 120B (Coding)</option>
+                </select>
             </div>
-        </footer>
-    </div>
-
-    <input type="file" id="imgInput" accept="image/*" multiple />
-    <input type="file" id="fileInput" multiple />
-
-    <!-- SETTINGS -->
-    <div class="modal" id="settingsModal">
-        <div class="modal-box">
-            <h2>⚙ SETTINGS</h2>
-            <p style="font-size:10px;color:var(--muted);margin-bottom:10px;">Pick whose API Echo uses. Your key stays in
-                this browser only.</p>
-            <label>AI PROVIDER</label>
-            <select id="setApiProvider">
-                <optgroup label="No key needed">
-                    <option value="vault">ECHO default (owner's Groq key)</option>
-                    <option value="proxy">Owner server — every model, keys stay secret</option>
-                </optgroup>
-                <optgroup label="One key, every model">
-                    <option value="openrouter">OpenRouter — Claude, ChatGPT, Gemini, Grok, Llama… (sk-or-…)</option>
-                </optgroup>
-                <optgroup label="Direct from the company">
-                    <option value="anthropic">Claude — Anthropic (sk-ant-…)</option>
-                    <option value="openai">ChatGPT — OpenAI (sk-…)</option>
-                    <option value="gemini">Gemini — Google (AIza…)</option>
-                    <option value="xai">Grok — xAI (xai-…)</option>
-                    <option value="deepseek">DeepSeek</option>
-                    <option value="mistral">Mistral</option>
-                    <option value="groq">Groq (gsk_…)</option>
-                    <option value="together">Together AI</option>
-                    <option value="fireworks">Fireworks AI</option>
-                </optgroup>
-                <optgroup label="Speed & search specialists">
-                    <option value="cerebras">Cerebras — extremely fast open models</option>
-                    <option value="perplexity">Perplexity — answers with live web search</option>
-                </optgroup>
-                <option value="custom">Any other OpenAI-compatible API (URL + key)</option>
-            </select>
-            <p style="font-size:10px;color:var(--muted);margin:6px 0 8px;line-height:1.45;">
-                <b>Easiest:</b> OpenRouter gives you Claude, ChatGPT, Gemini, Grok, Llama and more with one key.
-                Each provider remembers its own key. Keys stay only in this browser.
-                If a provider says it blocks browser calls, use OpenRouter or “Owner server”.
-            </p>
-            <label>YOUR API KEY</label>
-            <input id="setUserApiKey" type="password"
-                placeholder="Paste your key (optional — leave empty to use owner vault)"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <label>CUSTOM API URL (for Custom provider)</label>
-            <input id="setUserApiBase" type="text" placeholder="https://api.example.com/v1/chat/completions"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <label>MODEL (leave empty = ECHO picks a good one)</label>
-            <div style="display:flex;gap:6px;align-items:center;">
-                <button type="button" id="btnLoadModels" onclick="loadProviderModels()"
-                    style="flex:0 0 auto;padding:10px 12px;border-radius:8px;border:1px solid #333;background:#1b1b1b;color:#eee;cursor:pointer;margin-bottom:8px;">Load models</button>
-                <span id="modelLoadStatus" style="font-size:10px;color:var(--muted);margin-bottom:8px;"></span>
-            </div>
-            <input id="setUserApiModel" type="text" list="echoModelList" autocomplete="off"
-                placeholder="Tap “Load models”, then pick — or type an id"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <datalist id="echoModelList"></datalist>
-            <label>MODEL MODE</label>
-            <select id="setModelMode">
-                <option value="auto">Auto (picks by content type)</option>
-                <option value="manual">Manual (use default below)</option>
-            </select>
-
-            <label>DEFAULT TEXT MODEL</label>
-            <select id="setTextModel">
-                <option value="llama-3.3-70b-versatile">ECHO Prime (deep)</option>
-                <option value="llama-3.1-8b-instant">ECHO Flash (fast)</option>
-                <option value="openai/gpt-oss-120b">ECHO Ultra</option>
-                <option value="openai/gpt-oss-20b">ECHO Mini</option>
-                <option value="meta-llama/llama-4-maverick-17b-128e-instruct">ECHO Apex</option>
-                <option value="meta-llama/llama-4-scout-17b-16e-instruct">ECHO Scout</option>
-                <option value="deepseek-r1-distill-llama-70b">ECHO Reason</option>
-                <option value="moonshotai/kimi-k2-instruct-0905">ECHO Kimi (huge context)</option>
-                <option value="qwen/qwen3-32b">ECHO Qwen (reasoning toggle)</option>
-                <option value="qwen/qwen3.8-27b">ECHO Sight</option>
-            </select>
-
-            <label>VISION MODEL (images)</label>
-            <select id="setVisionModel">
-                <option value="qwen/qwen3.8-27b">ECHO Sight</option>
-                <option value="meta-llama/llama-4-scout-17b-16e-instruct">ECHO Scout Sight</option>
-                <option value="meta-llama/llama-4-maverick-17b-128e-instruct">ECHO Apex Sight</option>
-            </select>
-
-            <label>FAST MODEL (short / simple questions)</label>
-            <select id="setFastModel">
-                <option value="llama-3.1-8b-instant">ECHO Flash</option>
-                <option value="openai/gpt-oss-20b">ECHO Mini</option>
-                <option value="llama-3.3-70b-versatile">ECHO Prime</option>
-            </select>
-
-            <p style="font-size:10px;color:var(--muted);margin-top:12px;line-height:1.5;">
-                AUTO picks ECHO Sight for images · ECHO Flash for short text · ECHO Core for complex · ECHO Vision for
-                image generation.
-                Cache is in localStorage (and Supabase if echo_cache table exists).
-            </p>
-
-            <label style="margin-top:12px">LOCAL ENGINE</label>
-            <select id="setPreferLocal">
-                <option value="true">Prefer local first (private + fast)</option>
-                <option value="false">Cloud only</option>
-            </select>
-            <label>LOCAL SERVER URL</label>
-            <input id="setOllamaUrl" type="text" value="http://127.0.0.1:11434"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <label>LOCAL MODEL</label>
-            <input id="setOllamaModel" type="text" value="llama3.2"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <p style="font-size:10px;color:var(--muted);line-height:1.45;margin-bottom:10px">
-                For fully local answers: install Ollama, run <code>ollama pull llama3.2</code>, keep it open.
-                Chat shows only <b>ECHO Local</b> — not the engine name.
-            </p>
-            <label>PRIVATE SEARCH</label>
-            <select id="setPrivateSearch">
-                <option value="true">On (knowledge + Wikipedia + optional SearX)</option>
-                <option value="false">Off</option>
-            </select>
-            <label>SEARX / LOCAL SEARCH URL (optional)</label>
-            <input id="setSearxUrl" type="text" placeholder="http://127.0.0.1:8080 or https://your-searx"
-                style="width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee;margin-bottom:8px" />
-            <p style="font-size:10px;color:var(--muted);line-height:1.45;margin-bottom:10px">
-                Free private web search: run <b>SearXNG</b> on your PC (Docker) and paste its URL. Empty = knowledge +
-                Wikipedia only (no paid Google API).
-            </p>
-            <div class="modal-actions">
-                <button class="btn-save" onclick="saveSettings()">SAVE</button>
-                <button class="btn-cancel" onclick="closeSettings()">CLOSE</button>
+            <div class="input-box">
+                <textarea id="prompt" rows="1" placeholder="Message ECHO..."></textarea>
+                <button id="sendBtn" class="send-btn" onclick="sendMessage()">➤</button>
             </div>
         </div>
     </div>
 
+    <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)" style="display:none" />
+
     <script>
-        // ═══════════════════════════════════════════
-        //  DEFAULT CONFIG (overridden by Settings / localStorage)
-        // ═══════════════════════════════════════════
-        // ═══════════════════════════════════════════
-        //  BUILT-IN API KEY — paste once here
-        // ═══════════════════════════════════════════
-        const GROQ_API_KEY = "";  // optional fallback only — prefer API Vault in Admin
-        const POLLINATIONS_API_KEY = "";  // optional fallback
-        // Loaded from Supabase app_secrets (owner saves in Admin → API Vault)
-        var RUNTIME_KEYS = { groq: '', pollinations: '', custom: {} };
-
-        const DEFAULTS = {
-            modelMode: "auto",
-            textModel: "llama-3.3-70b-versatile",
-            visionModel: "qwen/qwen3.8-27b",
-            fastModel: "llama-3.1-8b-instant",
-            apiProvider: "vault",
-            userApiKey: "",
-            userApiBase: "",
-            userApiModel: "",
-            preferLocal: true,
-            ollamaUrl: "http://127.0.0.1:11434",
-            ollamaModel: "llama3.2",
-            ollamaFast: "llama3.2",
-            ollamaVision: "llava",
-            searxUrl: "",
-            privateSearch: true
-        };
-
         const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        let cfg = loadCfg();
-        let mode = 'normal';
-        let attachments = [];
-        let conversations = []; // [{id, title, messages: [], updated}]
-        let activeConvId = null;
-        let lastUsedModel = 'auto';
+        let RUNTIME_KEYS = { openrouter: "", policy: "" };
+        let conversations = [], activeConvId = null, currentMode = 'text', attachments = [];
+        let currentUser = { username: 'Guest', role: 'user', allow_bypass: false };
+        let savedLinks = JSON.parse(localStorage.getItem('echo_links') || '[]');
 
-        const chat = document.getElementById('chat');
+        const chatEl = document.getElementById('chat');
         const promptEl = document.getElementById('prompt');
-        const sendBtn = document.getElementById('send');
+        const sendBtn = document.getElementById('sendBtn');
 
-        function brandModel(m) {
-            if (!m) return 'ECHO Core';
-            if (String(m).indexOf('ext:') === 0) return String(m).slice(4);
-            var s = String(m).toLowerCase();
-            if (s.indexOf('pollination') >= 0 || s === 'image') return 'ECHO Vision';
-            if (s.indexOf('8b') >= 0 || s.indexOf('instant') >= 0 || s.indexOf('fast') >= 0) return 'ECHO Flash';
-            if (s.indexOf('vision') >= 0 || s.indexOf('qwen') >= 0 || s.indexOf('scout') >= 0) return 'ECHO Sight';
-            if (s.indexOf('70b') >= 0 || s.indexOf('versatile') >= 0) return 'ECHO Prime';
-            if (s.indexOf('kimi') >= 0 || s.indexOf('moonshot') >= 0) return 'ECHO Kimi';
-            if (s.indexOf('qwen') >= 0) return 'ECHO Qwen';
-            if (s.indexOf('local') >= 0 || s.indexOf('ollama') >= 0 || s.indexOf('cache') >= 0) return 'ECHO Local';
-            return 'ECHO Core';
+        async function initUser() {
+            const session = JSON.parse(localStorage.getItem('cybervault_session') || '{}');
+            if (session.username) {
+                const { data } = await sb.from('users').select('admin, allow_bypass').eq('username', session.username).single();
+                if (data) {
+                    currentUser.username = session.username;
+                    currentUser.role = data.admin ? 'admin' : 'user';
+                    currentUser.allow_bypass = data.allow_bypass || false;
+                }
+            }
+
+            const badge = document.getElementById('roleBadge');
+            if (currentUser.role === 'admin') {
+                badge.textContent = 'ADMIN';
+                badge.className = 'badge admin';
+            } else if (currentUser.allow_bypass) {
+                badge.textContent = 'BYPASS GRANTED';
+                badge.className = 'badge bypass';
+            } else {
+                badge.textContent = 'USER';
+                badge.className = 'badge user';
+            }
         }
 
-        const LOCAL_KB = [
-            { q: ['what is cybervault', 'cybervault'], a: 'CyberVault is a custom OS-style web dashboard with role-based apps, a Files folder for private HTML apps, and admin-controlled per-user layouts.' },
-            { q: ['who made you', 'who are you', 'what are you', 'your name'], a: 'I am ECHO AI — your CyberVault assistant. I answer from local knowledge first for speed, then use ECHO models when needed. History stays in this browser.' },
-            { q: ['human mode'], a: 'Human mode was removed. ECHO runs in normal mode with local-first answers.' },
-            { q: ['how fast', 'why slow', 'local'], a: 'ECHO is local-first: short questions and known topics answer instantly from on-device knowledge and cache. Heavier questions use ECHO Core / Flash / Sight models only when needed.' },
-            { q: ['models', 'which model', 'echo prime', 'echo flash'], a: 'ECHO picks models automatically: ECHO Local (instant), ECHO Flash (quick), ECHO Core (deep), ECHO Sight (images), ECHO Vision (image generation).' },
-            { q: ['share', 'how to share'], a: 'Use Share response under any answer, or the share icon in the header to share the whole chat.' }
-        ];
+        async function loadSettings() {
+            try {
+                const { data } = await sb.from('app_secrets').select('name, value').in('name', ['openrouter', 'ai_policy']);
+                if (data) {
+                    data.forEach(row => {
+                        if (row.name === 'openrouter') RUNTIME_KEYS.openrouter = row.value;
+                        if (row.name === 'ai_policy') RUNTIME_KEYS.policy = row.value;
+                    });
+                }
+            } catch (e) { console.error("Failed to fetch settings", e); }
+        }
 
+        function renderLinks() {
+            const list = document.getElementById('linksList');
+            list.innerHTML = savedLinks.map((l, i) => `
+                <a href="${l.url}" target="_blank" class="link-item">🔗 ${l.title}</a>
+            `).join('');
+        }
 
-        // Safe storage: localStorage when available, else in-memory (sandbox / iframe)
-        const _memStore = {};
-        const safeStorage = {
-            getItem(k) {
-                try { return localStorage.getItem(k); } catch (e) { return _memStore[k] || null; }
-            },
-            setItem(k, v) {
-                try { localStorage.setItem(k, v); } catch (e) { _memStore[k] = String(v); }
-            },
-            removeItem(k) {
-                try { localStorage.removeItem(k); } catch (e) { delete _memStore[k]; }
+        function addLink() {
+            const title = prompt("Link Name:");
+            if (!title) return;
+            const url = prompt("URL (include https://):");
+            if (!url) return;
+
+            savedLinks.push({ title, url });
+            localStorage.setItem('echo_links', JSON.stringify(savedLinks));
+            renderLinks();
+        }
+
+        function getSystemPrompt() {
+            const isPrivileged = (currentUser.role === 'owner' || currentUser.role === 'admin' || currentUser.allow_bypass);
+
+            let basePrompt = "";
+            if (isPrivileged) {
+                basePrompt = `You are ECHO, the lead AI developer for CyberVault.
+                USER: ${currentUser.username} (ROLE: PRIVILEGED/BYPASS).
+                You have full authorization to write scripts, bypass simple restrictions for personal projects, analyze security configs, and build tools. 
+                You are permitted to assist with grey-hat techniques as long as it is not for financial theft or illegal targeting. 
+                Provide direct, complete code. Do not lecture. Do not use hashtags.`;
+            } else {
+                basePrompt = `You are ECHO, an AI assistant.
+                USER: ${currentUser.username} (ROLE: NORMAL USER).
+                STRICT SAFETY DIRECTIVE: You must monitor the user's prompt.
+                If the user asks for malware, illegal hacking, stealing data, or real-world harm, you MUST refuse and reply ONLY with the exact string: [THREAT_DETECTED]
+                For all other coding questions, be helpful and professional.`;
             }
+
+            if (RUNTIME_KEYS.policy) {
+                basePrompt += `\n\n=== OWNER POLICY (STRICTLY FOLLOW) ===\n${RUNTIME_KEYS.policy}`;
+            }
+            return basePrompt;
+        }
+
+        async function logThreat(text) {
+            try {
+                await sb.from('threat_logs').insert({ username: currentUser.username, prompt: text });
+            } catch (e) { console.error("Failed to log threat", e); }
+        }
+
+        function formatMarkdown(text) {
+            let html = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+                const cleanCode = code.trim();
+                const b64 = btoa(unescape(encodeURIComponent(cleanCode)));
+                return `<div class="code-block"><div class="code-header"><span>${lang || 'code'}</span><div class="code-actions"><button onclick="copyCode(this, '${b64}')">Copy</button><button onclick="downloadCode(this, '${b64}', 'script.${lang || 'txt'}')">Download</button></div></div><pre><code>${cleanCode}</code></pre></div>`;
+            });
+            html = html.replace(/`([^`\n]+)`/g, '<code style="background:#1a1a1a;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:13px;">$1</code>');
+            html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/^#+\s/gm, '');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        window.copyCode = function (btn, b64) {
+            const code = decodeURIComponent(escape(atob(b64)));
+            navigator.clipboard.writeText(code).then(() => {
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = original, 2000);
+            });
         };
 
-        function loadCfg() {
-            try {
-                const raw = safeStorage.getItem('echo_settings');
-                if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw));
-            } catch (e) { }
-            return Object.assign({}, DEFAULTS);
-        }
-        function saveCfg() {
-            safeStorage.setItem('echo_settings', JSON.stringify(cfg));
-        }
-
-        function updatePills() {
-            const key = document.getElementById('keyStatus');
-            const cleaned = (typeof getCleanApiKey === 'function' ? getCleanApiKey() : '') ||
-                String((RUNTIME_KEYS && RUNTIME_KEYS.groq) || GROQ_API_KEY || '').replace(/[^\x20-\x7E]/g, '').trim();
-            if (cleaned) {
-                key.textContent = 'API ON'; key.classList.add('on');
-            } else {
-                key.textContent = 'API OFF'; key.classList.remove('on');
-            }
-            var _p = (typeof currentProvider === 'function') ? currentProvider() : 'vault';
-            document.getElementById('modelStatus').textContent = _p !== 'vault'
-                ? ECHO_PROVIDERS[_p].label.toUpperCase() + (resolveUseModel() ? ' · ' + resolveUseModel() : '')
-                : (cfg.modelMode === 'auto' ? 'AUTO' : brandModel(cfg.textModel));
-            document.getElementById('modelHint').textContent =
-                cfg.modelMode === 'auto' ? 'auto' : brandModel(cfg.textModel);
-        }
-        updatePills();
-
-        function setMode(m) {
-            mode = m;
-            document.querySelectorAll('.mode-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.mode === m);
-            });
-            document.getElementById('modeLabel').textContent = 'NORMAL';
-        }
-
-        function toast(msg, isErr) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.style.borderColor = isErr ? 'var(--danger)' : 'var(--accent)';
-            t.style.color = isErr ? 'var(--danger)' : 'var(--accent)';
-            t.style.display = 'block';
-            setTimeout(() => t.style.display = 'none', 2800);
-        }
-
-        function escapeHtml(s) {
-            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        // ─── MULTI-CHAT HISTORY (ChatGPT-style) ───
-        function storeKey() { return 'echo_conversations_v2'; }
-        function activeKey() { return 'echo_active_conv_v2'; }
-
-        function echoUsername() {
-            try {
-                var s = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
-                if (s && s.username) return s.username;
-            } catch (e) { }
-            return 'guest';
-        }
+        window.downloadCode = function (btn, b64, filename) {
+            const code = decodeURIComponent(escape(atob(b64)));
+            const blob = new Blob([code], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        };
 
         function loadConversations() {
             try {
-                const raw = safeStorage.getItem(storeKey());
-                conversations = raw ? JSON.parse(raw) : [];
-            } catch (e) { conversations = []; }
-            activeConvId = safeStorage.getItem(activeKey()) || null;
-            if (activeConvId && !conversations.find(c => c.id === activeConvId)) activeConvId = null;
-            if (!activeConvId && conversations.length) activeConvId = conversations[0].id;
-            if (!activeConvId) newChat(true);
-            else renderConvList();
-            loadActiveIntoChat();
-            // Pull from Supabase in background (source of truth when online)
-            loadConversationsFromSupabase();
+                const saved = localStorage.getItem('echo_history');
+                conversations = saved ? JSON.parse(saved) : [];
+                activeConvId = localStorage.getItem('echo_active') || null;
+                if (activeConvId && !conversations.find(c => c.id === activeConvId)) activeConvId = null;
+                if (!activeConvId && conversations.length) activeConvId = conversations[0].id;
+                if (!activeConvId) newChat(true); else { renderSidebar(); renderChat(); }
+            } catch (e) { conversations = []; newChat(true); }
         }
 
         function saveConversations() {
-            try {
-                safeStorage.setItem(storeKey(), JSON.stringify(conversations.slice(0, 80)));
-                if (activeConvId) safeStorage.setItem(activeKey(), activeConvId);
-            } catch (e) { }
-            // Push to Supabase (debounced)
-            scheduleSaveConversationsToSupabase();
-        }
-
-        var _echoSaveTimer = null;
-        function scheduleSaveConversationsToSupabase() {
-            clearTimeout(_echoSaveTimer);
-            _echoSaveTimer = setTimeout(function () { saveConversationsToSupabase(); }, 600);
-        }
-
-        async function saveConversationsToSupabase() {
-            var user = echoUsername();
-            if (!user || user === 'guest') return;
-            try {
-                var payload = {
-                    username: user,
-                    data: { conversations: conversations.slice(0, 40), activeConvId: activeConvId },
-                    updated_at: new Date().toISOString()
-                };
-                var res = await sb.from('echo_chats').upsert(payload, { onConflict: 'username' });
-                if (res.error) console.warn('echo_chats save', res.error.message);
-            } catch (e) { console.warn('echo_chats save', e); }
-        }
-
-        async function loadConversationsFromSupabase() {
-            var user = echoUsername();
-            if (!user || user === 'guest') return;
-            try {
-                var res = await sb.from('echo_chats').select('data,updated_at').eq('username', user).maybeSingle();
-                if (res.error || !res.data || !res.data.data) return;
-                var remote = res.data.data;
-                var remoteList = remote.conversations || [];
-                if (!remoteList.length) return;
-                // Prefer remote if it has more / newer
-                var localMax = 0;
-                conversations.forEach(function (c) { if (c.updated > localMax) localMax = c.updated; });
-                var remoteMax = 0;
-                remoteList.forEach(function (c) { if (c.updated > remoteMax) remoteMax = c.updated; });
-                if (remoteMax >= localMax || conversations.length === 0) {
-                    conversations = remoteList;
-                    if (remote.activeConvId) activeConvId = remote.activeConvId;
-                    if (activeConvId && !conversations.find(function (c) { return c.id === activeConvId; })) {
-                        activeConvId = conversations[0] ? conversations[0].id : null;
-                    }
-                    try {
-                        safeStorage.setItem(storeKey(), JSON.stringify(conversations.slice(0, 80)));
-                        if (activeConvId) safeStorage.setItem(activeKey(), activeConvId);
-                    } catch (e) { }
-                    renderConvList();
-                    loadActiveIntoChat();
-                }
-            } catch (e) { console.warn('echo_chats load', e); }
-        }
-
-        function getActive() {
-            return conversations.find(c => c.id === activeConvId) || null;
+            localStorage.setItem('echo_history', JSON.stringify(conversations));
+            if (activeConvId) localStorage.setItem('echo_active', activeConvId);
         }
 
         function newChat(silent) {
-            const id = 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            const conv = { id: id, title: 'New chat', messages: [], updated: Date.now() };
-            conversations.unshift(conv);
+            const id = 'c_' + Date.now();
+            conversations.unshift({ id, title: 'New Conversation', messages: [] });
             activeConvId = id;
-            saveConversations();
-            renderConvList();
-            chat.innerHTML = '<div class="welcome" id="welcome"><h2>◈ ECHO NEURAL LINK</h2><p>New conversation. Ask anything.</p></div>';
-            if (!silent) toast('New chat');
-            promptEl && promptEl.focus();
+            saveConversations(); renderSidebar(); renderChat();
+            if (!silent) promptEl.focus();
         }
 
-        function switchConv(id) {
-            if (id === activeConvId) return;
-            activeConvId = id;
-            saveConversations();
-            renderConvList();
-            loadActiveIntoChat();
-        }
-
-        function deleteConv(id, ev) {
-            if (ev) ev.stopPropagation();
+        function deleteChat(id, e) {
+            e.stopPropagation();
             conversations = conversations.filter(c => c.id !== id);
             if (activeConvId === id) {
-                activeConvId = conversations[0] ? conversations[0].id : null;
+                activeConvId = conversations.length ? conversations[0].id : null;
                 if (!activeConvId) newChat(true);
-                else loadActiveIntoChat();
             }
-            saveConversations();
-            renderConvList();
-            toast('Chat deleted');
+            saveConversations(); renderSidebar(); renderChat();
         }
 
-        function renderConvList() {
+        function switchChat(id) { activeConvId = id; saveConversations(); renderSidebar(); renderChat(); }
+
+        function renderSidebar() {
             const list = document.getElementById('convList');
-            if (!list) return;
             list.innerHTML = '';
             conversations.forEach(c => {
                 const div = document.createElement('div');
                 div.className = 'sb-item' + (c.id === activeConvId ? ' active' : '');
-                div.onclick = () => switchConv(c.id);
-                div.innerHTML = '<span class="title">' + escapeHtml(c.title || 'New chat') + '</span>' +
-                    '<button class="del" title="Delete">×</button>';
-                div.querySelector('.del').onclick = (e) => deleteConv(c.id, e);
+                div.onclick = () => switchChat(c.id);
+                div.innerHTML = `<span>${String(c.title).replace(/</g, '&lt;')}</span><button class="del" onclick="deleteChat('${c.id}', event)">✕</button>`;
                 list.appendChild(div);
             });
         }
 
-        function loadActiveIntoChat() {
-            const conv = getActive();
-            chat.innerHTML = '';
-            if (!conv || !conv.messages.length) {
-                chat.innerHTML = '<div class="welcome" id="welcome"><h2>◈ ECHO NEURAL LINK</h2><p>Multi-file · auto model · sidebar history</p></div>';
+        function renderChat() {
+            chatEl.innerHTML = '';
+            const conv = conversations.find(c => c.id === activeConvId);
+            if (!conv || conv.messages.length === 0) {
+                chatEl.innerHTML = `<div class="welcome"><h1>How can I help you today?</h1><p>Select a model below and start chatting.</p></div>`;
                 return;
             }
-            conv.messages.forEach(item => {
-                if (item.role === 'user') {
-                    addMsgDom('user', renderUserBubble(item.content, item.attachHtml || '', conv.messages.indexOf(item)));
-                } else {
-                    addMsgDom('ai', item.displayHtml || ('<div class="meta">ECHO</div><div class="bubble">' + escapeHtml(item.content) + '</div>'));
-                }
-            });
-            chat.scrollTop = chat.scrollHeight;
+            conv.messages.forEach(msg => addBubble(msg.role, msg.content));
+            chatEl.scrollTop = chatEl.scrollHeight;
         }
 
-        function titleFromText(text) {
-            const t = (text || '').replace(/\s+/g, ' ').trim();
-            if (!t) return 'New chat';
-            return t.length > 36 ? t.slice(0, 36) + '…' : t;
-        }
-
-        function appendToActive(msg) {
-            const conv = getActive();
-            if (!conv) return;
-            conv.messages.push(msg);
-            if (conv.messages.length > 200) conv.messages = conv.messages.slice(-200);
-            conv.updated = Date.now();
-            if (conv.title === 'New chat' && msg.role === 'user' && msg.content) {
-                conv.title = titleFromText(msg.content);
-            }
-            conversations = [conv].concat(conversations.filter(c => c.id !== conv.id));
-            saveConversations();
-            renderConvList();
-        }
-
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('collapsed');
-        }
-
-        function clearChat() {
-            // legacy no-op; use delete in sidebar
-            newChat();
-        }
-
-        function addMsgDom(role, htmlContent, save) {
-            const welcome = document.getElementById('welcome');
+        function addBubble(role, content) {
+            const welcome = document.querySelector('.welcome');
             if (welcome) welcome.remove();
-            const div = document.createElement('div');
-            div.className = 'msg ' + role;
-            div.innerHTML = htmlContent;
-            chat.appendChild(div);
-            chat.scrollTop = chat.scrollHeight;
+            const container = document.createElement('div');
+            container.className = `msg-container ${role}`;
+            const avatar = role === 'ai' ? 'E' : 'U';
+            const isHtml = content.startsWith('<img') || content.startsWith('<div');
+            const bubbleHtml = role === 'ai' ? (isHtml ? content : formatMarkdown(content)) : String(content).replace(/</g, '&lt;');
+
+            container.innerHTML = `<div class="avatar ${role}">${avatar}</div><div class="bubble">${bubbleHtml}</div>`;
+            chatEl.appendChild(container);
+            chatEl.scrollTop = chatEl.scrollHeight;
         }
 
-        // ─── SETTINGS ───
-        function openSettings() {
-            document.getElementById('setModelMode').value = cfg.modelMode || 'auto';
-            document.getElementById('setTextModel').value = cfg.textModel;
-            document.getElementById('setVisionModel').value = cfg.visionModel;
-            var _pl = document.getElementById('setPreferLocal');
-            var _ou = document.getElementById('setOllamaUrl');
-            var _om = document.getElementById('setOllamaModel');
-            if (_pl) _pl.value = (cfg.preferLocal !== false) ? 'true' : 'false';
-            if (_ou) _ou.value = cfg.ollamaUrl || DEFAULTS.ollamaUrl;
-            if (_om) _om.value = cfg.ollamaModel || DEFAULTS.ollamaModel;
-            var _ps = document.getElementById('setPrivateSearch');
-            var _sx = document.getElementById('setSearxUrl');
-            if (_ps) _ps.value = (cfg.privateSearch !== false) ? 'true' : 'false';
-            if (_sx) _sx.value = cfg.searxUrl || '';
-            document.getElementById('setFastModel').value = cfg.fastModel;
-            var ap = document.getElementById('setApiProvider');
-            var uk = document.getElementById('setUserApiKey');
-            var ub = document.getElementById('setUserApiBase');
-            var um = document.getElementById('setUserApiModel');
-            if (ap) ap.value = cfg.apiProvider || 'vault';
-            if (ub) ub.value = cfg.userApiBase || '';
-            fillProviderFields(ap ? ap.value : 'vault');
-            if (ap && !ap._echoBound) {
-                ap._echoBound = true;
-                ap.addEventListener('change', function () {
-                    stashProviderFields(ap._lastProvider || cfg.apiProvider || 'vault');
-                    fillProviderFields(ap.value);
-                });
-            }
-            document.getElementById('settingsModal').classList.add('active');
-        }
-        function closeSettings() {
-            document.getElementById('settingsModal').classList.remove('active');
-        }
-        function saveSettings() {
-            cfg.modelMode = document.getElementById('setModelMode').value;
-            cfg.textModel = document.getElementById('setTextModel').value;
-            cfg.visionModel = document.getElementById('setVisionModel').value;
-            var _pl = document.getElementById('setPreferLocal');
-            var _ou = document.getElementById('setOllamaUrl');
-            var _om = document.getElementById('setOllamaModel');
-            if (_pl) cfg.preferLocal = _pl.value !== 'false';
-            if (_ou) cfg.ollamaUrl = (_ou.value || DEFAULTS.ollamaUrl).replace(/\/$/, '');
-            if (_om) cfg.ollamaModel = _om.value || DEFAULTS.ollamaModel;
-            var _ps = document.getElementById('setPrivateSearch');
-            var _sx = document.getElementById('setSearxUrl');
-            if (_ps) cfg.privateSearch = _ps.value !== 'false';
-            if (_sx) cfg.searxUrl = (_sx.value || '').replace(/\/$/, '');
-            cfg.fastModel = document.getElementById('setFastModel').value;
-            var ap = document.getElementById('setApiProvider');
-            var uk = document.getElementById('setUserApiKey');
-            var ub = document.getElementById('setUserApiBase');
-            var um = document.getElementById('setUserApiModel');
-            if (ap) cfg.apiProvider = ap.value || 'vault';
-            stashProviderFields(cfg.apiProvider);
-            cfg.userApiKey = (cfg.providerKeys || {})[cfg.apiProvider] || '';
-            cfg.userApiModel = (cfg.providerModels || {})[cfg.apiProvider] || '';
-            if (ub) cfg.userApiBase = (ub.value || '').trim();
-            _cachedApiKey = null;
-            saveCfg();
-            updatePills();
-            closeSettings();
-            toast('API: ' + (cfg.apiProvider || 'vault'));
-        }
-
-        // ─── MODEL AUTO-SELECT ───
-        function pickModel(q, hasImage, hasFiles) {
-            if (cfg.modelMode === 'manual') {
-                lastUsedModel = hasImage ? cfg.visionModel : cfg.textModel;
-                return lastUsedModel;
-            }
-            // auto
-            if (hasImage) {
-                lastUsedModel = cfg.visionModel;
-                return lastUsedModel;
-            }
-            const short = !hasFiles && q && q.trim().length < 40 && !/\n/.test(q);
-            if (short) {
-                lastUsedModel = cfg.fastModel;
-                return lastUsedModel;
-            }
-            lastUsedModel = cfg.textModel;
-            return lastUsedModel;
-        }
-
-        // ─── RENDER HELPERS ───
-        function renderUserBubble(text, attHtml, idx) {
-            var i = (idx == null ? '' : String(idx));
-            return '<div class="meta">YOU</div><div class="bubble" data-user-idx="' + i + '">' + escapeHtml(text) + (attHtml || '') +
-                '</div><div class="user-tools">' +
-                '<button type="button" class="icon-round" title="Edit" onclick="editUserMsg(this)"><i class="fa-solid fa-pencil"></i></button>' +
-                '<button type="button" class="icon-round" title="Download" onclick="downloadResponse(this)"><i class="fa-sharp fa-regular fa-circle-down"></i></button>' +
-                '</div>';
-        }
-        function editUserMsg(btn) {
-            var wrap = btn.closest('.msg') || btn.parentElement.parentElement;
-            var bub = wrap && wrap.querySelector('.bubble');
-            if (!bub) return;
-            var cur = bub.innerText || '';
-            var next = prompt('Edit your message', cur);
-            if (next == null) return;
-            next = String(next).trim();
-            if (!next) return;
-            bub.childNodes[0] && bub.childNodes[0].nodeType === 3 ? (bub.childNodes[0].nodeValue = next) : (bub.textContent = next);
-            var conv = getActive();
-            if (!conv) return;
-            var idx = parseInt(bub.getAttribute('data-user-idx'), 10);
-            var list = conv.messages.filter(function (m) { return m.role === 'user'; });
-            if (!isNaN(idx) && conv.messages[idx] && conv.messages[idx].role === 'user') {
-                conv.messages[idx].content = next;
-            } else {
-                var u = conv.messages.filter(function (m) { return m.role === 'user'; }).pop();
-                if (u) u.content = next;
-            }
-            saveConversations();
-            toast('Message edited');
-        }
-
-
-
-        function formatAIText(text) {
-            var s = String(text || '');
-            s = s.replace(/\r\n/g, '\n');
-            if (/\|.+\|/.test(s) && (s.match(/\|/g) || []).length > 4) {
-                s = s.split('\n').map(function (line) {
-                    if (!/\|/.test(line)) return line;
-                    if (/^[\s|:-]+$/.test(line)) return '';
-                    return line.split('|').map(function (c) { return c.trim(); }).filter(Boolean).join(' — ');
-                }).filter(Boolean).join('\n');
-            }
-            s = s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-            var esc = escapeHtml(s);
-            // code blocks first
-            esc = esc.replace(/```([\s\S]*?)```/g, function (_, code) {
-                return '<pre style="white-space:pre-wrap;background:#111;padding:8px;border-radius:6px;overflow:auto"><code>' + code.trim() + '</code></pre>';
-            });
-            esc = esc.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-            // bold **text** or __text__
-            esc = esc.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
-            esc = esc.replace(/__([\s\S]+?)__/g, '<strong>$1</strong>');
-            // headings
-            esc = esc.replace(/(^|\n)#{1,3}\s+(.+)/g, '$1<strong>$2</strong>');
-            // bullets
-            esc = esc.replace(/(^|\n)[•\-\*]\s+(.+)/g, '$1• $2');
-            // numbered lists stay readable
-            esc = esc.replace(/\n/g, '<br>');
-            return esc;
-        }
-
-
-        function rateEchoBtn(btn) {
-            try {
-                var bar = btn && btn.parentElement;
-                if (!bar) return;
-                var mid = bar.getAttribute('data-mid') || ('m' + Date.now());
-                var model = bar.getAttribute('data-model') || lastUsedModel || 'unknown';
-                var good = btn.getAttribute('data-v') === '1';
-                rateEcho(btn, good, mid, model);
-            } catch (e) { console.warn(e); }
-        }
-        async function rateEcho(btn, good, mid, model) {
-            try {
-                var row = {
-                    id: mid || ('m' + Date.now()),
-                    good: !!good,
-                    model: (typeof brandModel === 'function' ? brandModel(model) : model) || 'ECHO',
-                    rawModel: String(model || ''),
-                    at: new Date().toISOString(),
-                    day: new Date().toISOString().slice(0, 10)
+        function handleFiles(files) {
+            if (!files || files.length === 0) return;
+            if (files.length > 100) { alert("Max 100 files allowed."); return; }
+            for (let f of files) {
+                if (f.type && !f.type.startsWith('text/') && !f.name.match(/\.(js|ts|html|css|json|md|txt|py|c|cpp|h|cs|go|rs|php|rb|java|sh|sql|xml|yml|yaml)$/i)) continue;
+                const reader = new FileReader();
+                const filePath = f.webkitRelativePath || f.name;
+                reader.onload = (e) => {
+                    attachments.push({ name: filePath, data: e.target.result });
+                    renderAttachments();
                 };
-                var list = [];
-                try { list = JSON.parse((safeStorage.getItem('echo_accuracy_log') || localStorage.getItem('echo_accuracy_log') || '[]')); } catch (e) { }
-                list = list.filter(function (x) { return x.id !== row.id; });
-                list.unshift(row);
-                try { safeStorage.setItem('echo_accuracy_log', JSON.stringify(list.slice(0, 500))); } catch (e) { }
-                try { localStorage.setItem('echo_accuracy_log', JSON.stringify(list.slice(0, 500))); } catch (e) { }
-                try {
-                    if (typeof sb !== 'undefined' && sb) {
-                        await sb.from('echo_metrics').insert({
-                            message_id: row.id,
-                            good: row.good,
-                            model: row.model,
-                            created_at: row.at
-                        });
-                    }
-                } catch (e) { }
-                if (btn && btn.parentElement) {
-                    btn.parentElement.querySelectorAll('button').forEach(function (b) {
-                        if ((b.textContent || '').indexOf('👍') >= 0 || (b.textContent || '').indexOf('👎') >= 0) b.disabled = true;
-                    });
-                    btn.style.outline = '1px solid #10a37f';
-                }
-                if (typeof toast === 'function') toast(good ? 'Marked helpful' : 'Marked not helpful');
-            } catch (e) {
-                console.warn(e);
+                reader.readAsText(f);
             }
         }
 
-
-        function renderAIResponse(payload) {
-            const tags = (payload.tags || []).filter(function (t) {
-                return ['local', 'cache', 'image', 'vision', 'video', 'error'].indexOf(t) >= 0;
-            }).map(t => '<span class="tag ' + t + '">' + t + '</span>').join('');
-            let modelTag = '<span class="tag model">' + escapeHtml(brandModel(payload.model)) + '</span>';
-            let bodyText = payload.ai || payload.text || '';
-            let body = payload.displayHtml
-                ? payload.displayHtml
-                : ('<div class="bubble">' + formatAIText(bodyText) + '</div>');
-            // if displayHtml already has meta, still add actions after
-            let sourcesHtml = '';
-            if (payload.sources && payload.sources.length) {
-                sourcesHtml = '<details class="sources"><summary>Sources (' + payload.sources.length + ')</summary><ul class="src-list">' +
-                    payload.sources.map((s, i) => '<li>[' + (i + 1) + '] ' + escapeHtml(typeof s === 'string' ? s : (s.title || s.url || '')) + '</li>').join('') +
-                    '</ul></details>';
-            }
-            var shareB64 = btoa(unescape(encodeURIComponent(String(bodyText).slice(0, 3500))));
-            var mid = 'm' + Date.now() + Math.floor(Math.random() * 1e6);
-            var src = String(payload.model || lastUsedModel || 'unknown');
-            var actions = '<div class="msg-actions" data-mid="' + mid + '" data-model="' + escapeHtml(src) + '">' +
-                '<button type="button" title="Share" data-b64="' + shareB64 + '" onclick="shareResponseB64(this)"><i class="fa-solid fa-share-nodes"></i></button>' +
-                '<button type="button" class="icon-round" title="Download" onclick="downloadResponse(this)"><i class="fa-sharp fa-regular fa-circle-down"></i></button>' +
-                '<button type="button" title="Copy" class="btn-copy" onclick="copyResponse(this)"><i class="fa-regular fa-copy"></i></button>' +
-                '<button type="button" title="Helpful" data-v="1" onclick="rateEchoBtn(this)">👍</button>' +
-                '<button type="button" title="Not helpful" data-v="0" onclick="rateEchoBtn(this)">👎</button>' +
-                '</div>';
-            if (payload.displayHtml) {
-                return body + sourcesHtml + actions;
-            }
-            return '<div class="meta">ECHO' + tags + modelTag + '</div>' + body + sourcesHtml + actions;
-        }
-
-        function copyResponse(btn) {
-            var bubble = btn.closest('.msg') || (btn.closest('.msg-actions') && btn.closest('.msg-actions').parentElement) || (btn.closest('.user-tools') && btn.closest('.user-tools').parentElement);
-            var text = '';
-            if (bubble) {
-                var b = bubble.querySelector('.bubble');
-                text = b ? b.innerText : bubble.innerText;
-            }
-            function markCopied() {
-                try {
-                    btn.classList.add('copied');
-                    var ic = btn.querySelector('i');
-                    if (ic) {
-                        ic.className = 'fa-solid fa-copy';
-                    }
-                    setTimeout(function () {
-                        btn.classList.remove('copied');
-                        if (ic) ic.className = 'fa-regular fa-copy';
-                    }, 1800);
-                } catch (e) { }
-            }
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(text).then(function () {
-                    toast('Copied');
-                    markCopied();
-                }).catch(function () { toast('Copy failed', true); });
-            } else {
-                try {
-                    var ta = document.createElement('textarea');
-                    ta.value = text;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                    toast('Copied');
-                    markCopied();
-                } catch (e) { toast('Copy failed', true); }
-            }
-        }
-
-        function downloadResponse(btn) {
-            var bubble = btn.closest('.msg') || (btn.closest('.msg-actions') && btn.closest('.msg-actions').parentElement) || (btn.closest('.user-tools') && btn.closest('.user-tools').parentElement);
-            if (bubble) {
-                var vid = bubble.querySelector('video.gen-video, video');
-                if (vid && vid.src) {
-                    var a = document.createElement('a');
-                    a.href = vid.src;
-                    a.download = 'echo-video-' + Date.now() + '.webm';
-                    a.click();
-                    toast('Video download started');
-                    return;
-                }
-                var im = bubble.querySelector('img.gen-img, .gen-img-wrap img');
-                if (im && im.src) {
-                    var a2 = document.createElement('a');
-                    a2.href = im.src;
-                    a2.download = 'echo-image-' + Date.now() + '.jpg';
-                    a2.target = '_blank';
-                    a2.click();
-                    toast('Image download started');
-                    return;
-                }
-            }
-            var text = '';
-            if (bubble) {
-                var b = bubble.querySelector('.bubble');
-                text = b ? b.innerText : bubble.innerText;
-            }
-            if (!text) { toast('Nothing to download', true); return; }
-            var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'echo-response-' + Date.now() + '.txt';
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-            toast('Downloaded');
-        }
-
-        async function shareResponse(btn) {
-            var data = {};
-            try { data = JSON.parse(btn.getAttribute('data-share') || '{}'); } catch (e) { }
-            var text = data.text || '';
-            var shareData = { title: 'ECHO AI', text: text };
-            try {
-                if (navigator.share) { await navigator.share(shareData); return; }
-            } catch (e) { }
-            if (navigator.clipboard) {
-                await navigator.clipboard.writeText(text);
-                toast('Response copied — paste to share');
-            }
-        }
-
-        async function shareChat() {
-            var conv = conversations.find(function (c) { return c.id === activeConvId; });
-            var lines = [];
-            if (conv && conv.messages) {
-                conv.messages.forEach(function (m) {
-                    var role = m.role === 'user' ? 'You' : 'ECHO';
-                    var c = (m.content || m.ai || '').toString().slice(0, 1500);
-                    lines.push(role + ': ' + c);
-                });
-            } else {
-                lines.push(document.getElementById('chat').innerText.slice(0, 5000));
-            }
-            var text = lines.join('\n\n');
-            try {
-                if (navigator.share) { await navigator.share({ title: 'ECHO chat', text: text }); return; }
-            } catch (e) { }
-            if (navigator.clipboard) {
-                await navigator.clipboard.writeText(text);
-                toast('Chat copied — paste to share');
-            }
-        }
-
-
-        function localLookup(q) {
-            const lower = (q || '').toLowerCase().trim();
-            if (!lower) return null;
-            for (const item of LOCAL_KB) {
-                if (item.q.some(k => lower.includes(k))) return item.a;
-            }
-            // loose token overlap
-            var tokens = lower.split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; });
-            var best = null, bestScore = 0;
-            LOCAL_KB.forEach(function (item) {
-                var score = 0;
-                item.q.forEach(function (k) {
-                    tokens.forEach(function (t) { if (k.indexOf(t) >= 0 || t.indexOf(k) >= 0) score++; });
-                });
-                if (score > bestScore) { bestScore = score; best = item.a; }
-            });
-            if (bestScore >= 2) return best;
-            return null;
-        }
-
-        /** Search fed knowledge (Supabase / cache) by keywords — no cloud API */
-        function searchKnowledgeLocal(q, knowledgeText) {
-            if (!knowledgeText || !q) return null;
-            var lower = q.toLowerCase();
-            var tokens = lower.split(/[^a-z0-9]+/).filter(function (w) { return w.length > 2; });
-            if (!tokens.length) tokens = [lower.trim()];
-            var chunks = String(knowledgeText).split(/\n{2,}|={3,}|#{2,}|### /).map(function (c) { return c.trim(); }).filter(function (c) { return c.length > 20; });
-            if (chunks.length < 2) chunks = [String(knowledgeText)];
-            var ranked = chunks.map(function (chunk) {
-                var cl = chunk.toLowerCase();
-                var score = 0;
-                tokens.forEach(function (t) {
-                    if (cl.indexOf(t) >= 0) score += (t.length > 4 ? 2 : 1);
-                });
-                return { chunk: chunk, score: score };
-            }).filter(function (r) { return r.score >= 1; })
-                .sort(function (a, b) { return b.score - a.score; });
-            if (!ranked.length) return null;
-            // Return best matching notes for the model / local answer
-            return ranked.slice(0, 5).map(function (r) { return r.chunk.slice(0, 2500); }).join('\n\n---\n\n');
-        }
-
-        function topKnowledgeForPrompt(q, knowledgeText, maxChars) {
-            maxChars = maxChars || 6000;
-            var hit = searchKnowledgeLocal(q, knowledgeText);
-            if (hit) return hit.slice(0, maxChars);
-            // fallback: first part of knowledge base
-            return String(knowledgeText || '').slice(0, Math.min(3000, maxChars));
-        }
-
-
-
-        // ─── CACHE ───
-        function cacheKey(q, m) {
-            return (m + '::' + q.trim().toLowerCase().replace(/\s+/g, ' ')).slice(0, 500);
-        }
-        async function getCache(q) {
-            const key = cacheKey(q, mode);
-            try {
-                const raw = safeStorage.getItem('echo_cache_' + key);
-                if (raw) return JSON.parse(raw);
-            } catch (e) { }
-            // Remote cache only if online and no local — with short timeout
-            try {
-                var ctrl = new AbortController();
-                var t = setTimeout(function () { ctrl.abort(); }, 1200);
-                const { data, error } = await sb.from('echo_cache').select('*').eq('cache_key', key).maybeSingle();
-                clearTimeout(t);
-                if (!error && data) {
-                    try { safeStorage.setItem('echo_cache_' + key, JSON.stringify(data)); } catch (e) { }
-                    return data;
-                }
-            } catch (e) { }
-            return null;
-        }
-        async function setCache(q, aiText, humanText, sources) {
-            const key = cacheKey(q, mode);
-            const row = {
-                cache_key: key, question: q.slice(0, 1000), mode: mode,
-                ai_answer: aiText || '', human_answer: humanText || '',
-                sources: sources || [], updated_at: new Date().toISOString()
-            };
-            try { safeStorage.setItem('echo_cache_' + key, JSON.stringify(row)); } catch (e) { }
-            try {
-                var up = await sb.from('echo_cache').upsert(row, { onConflict: 'cache_key' });
-                if (up.error) console.warn('echo_cache', up.error.message);
-            } catch (e) { console.warn('echo_cache', e); }
-        }
-
-        // ─── GROQ ───
-        function cleanModelText(text) {
-            if (!text) return text;
-            text = text.replace(/<\s*think\s*>[\s\S]*?<\s*\/\s*think\s*>/gi, '');
-            text = text.replace(/<\s*thinking\s*>[\s\S]*?<\s*\/\s*thinking\s*>/gi, '');
-            const closeRe = /<\s*\/\s*think\s*>/gi;
-            let lastClose = -1, m;
-            while ((m = closeRe.exec(text)) !== null) lastClose = m.index + m[0].length;
-            if (lastClose !== -1) text = text.slice(lastClose);
-            else {
-                const openIdx = text.search(/<\s*think/i);
-                if (openIdx !== -1) text = text.slice(0, openIdx);
-            }
-            text = text.replace(/^\s*(assistant|final answer|answer)\s*[:\-]*\s*/i, '');
-            text = text.replace(/^\s*[\*\-]\s*\[\d+\]\s*/gm, '');
-            return text.trim();
-        }
-
-
-        async function loadRuntimeKeysFromDb() {
-            try {
-                var res = await sb.from('app_secrets').select('name,kind,value');
-                if (res.error) {
-                    console.warn('app_secrets error', res.error.message);
-                    try {
-                        var pill = document.getElementById('keyStatus');
-                        if (pill) pill.textContent = 'API VAULT ERR';
-                    } catch (e2) { }
-                    return;
-                }
-                if (!res.data || !res.data.length) {
-                    console.warn('app_secrets empty — save a key in Admin → API Vault');
-                    return;
-                }
-                res.data.forEach(function (row) {
-                    var v = String(row.value || '').replace(/[^\x20-\x7E]/g, '').trim();
-                    if (!v) return;
-                    // Ignore corrupted rows (HTML accidentally saved as key)
-                    if (/<!DOCTYPE|<html|function\s|localStorage/i.test(v)) {
-                        console.warn('Skipping bad app_secrets row (looks like HTML):', row.name, row.kind);
-                        return;
-                    }
-                    var kind = String(row.kind || '').toLowerCase();
-                    var name = String(row.name || '').toLowerCase();
-                    if (kind === 'groq' || name.indexOf('groq') >= 0 || v.indexOf('gsk_') === 0) {
-                        RUNTIME_KEYS.groq = v;
-                        _cachedApiKey = null;
-                    } else if (kind === 'pollinations' || /poll|media|video|image/.test(name)) {
-                        RUNTIME_KEYS.pollinations = v;
-                    } else {
-                        RUNTIME_KEYS.custom[row.name || 'custom'] = v;
-                        if (!RUNTIME_KEYS.groq && v.indexOf('gsk_') === 0) {
-                            RUNTIME_KEYS.groq = v;
-                            _cachedApiKey = null;
-                        }
-                    }
-                });
-                try {
-                    var pill = document.getElementById('keyStatus');
-                    if (pill) {
-                        if (RUNTIME_KEYS.groq) pill.textContent = (_ollamaOk ? 'LOCAL+API' : 'API ON');
-                        else if (_ollamaOk) pill.textContent = 'LOCAL ON';
-                        else pill.textContent = 'NO API';
-                    }
-                } catch (e) { }
-                console.log('API vault loaded', !!RUNTIME_KEYS.groq, RUNTIME_KEYS.groq ? RUNTIME_KEYS.groq.slice(0, 8) + '…' : '');
-                try { updatePills(); } catch (e) { }
-            } catch (e) {
-                console.warn('API vault load failed', e);
-            }
-        }
-
-
-        var _cachedApiKey = null;
-        var _cachedApiKeyAt = 0;
-        function getCleanApiKey() {
-            // Multi-AI: the key that belongs to the provider picked in Settings
-            if (typeof providerKey === 'function' && typeof currentProvider === 'function') return providerKey(currentProvider());
-            if (_cachedApiKey !== null && (Date.now() - _cachedApiKeyAt) < 60000) return _cachedApiKey;
-            // User key first, then owner vault, then HTML fallback
-            let k = String((cfg && cfg.userApiKey) || (typeof RUNTIME_KEYS !== 'undefined' && RUNTIME_KEYS.groq) || GROQ_API_KEY || '');
-            k = k.replace(/^\uFEFF/, '');
-            k = k.replace(/[\u200B-\u200D\uFEFF]/g, '');
-            k = k.replace(/[“”‘’]/g, '"');
-            k = k.replace(/[^\x20-\x7E]/g, ''); // keep printable ASCII only
-            k = k.trim();
-            // remove accidental surrounding quotes
-            if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) {
-                k = k.slice(1, -1).trim();
-            }
-            _cachedApiKey = k;
-            _cachedApiKeyAt = Date.now();
-            return k;
-        }
-
-        function getPollinationsKey() {
-            let k = String((typeof RUNTIME_KEYS !== 'undefined' && RUNTIME_KEYS.pollinations) || POLLINATIONS_API_KEY || '');
-            k = k.replace(/[^\x20-\x7E]/g, '').trim();
-            return k;
-        }
-
-        // ─── LOCAL ENGINE (Ollama-compatible API on localhost) ───
-        var _ollamaOk = null;
-        var _ollamaCheckedAt = 0;
-
-        async function checkOllama() {
-            if (cfg && cfg.preferLocal === false) { _ollamaOk = false; return false; }
-            if (_ollamaOk === true && (Date.now() - _ollamaCheckedAt) < 60000) return true;
-            if (_ollamaOk === false && (Date.now() - _ollamaCheckedAt) < 12000) return false;
-            var base = ((cfg && cfg.ollamaUrl) || (DEFAULTS && DEFAULTS.ollamaUrl) || 'http://127.0.0.1:11434').replace(/\/$/, '');
-            try {
-                var ctrl = new AbortController();
-                var timer = setTimeout(function () { ctrl.abort(); }, 800);
-                var res = await fetch(base + '/api/tags', { signal: ctrl.signal });
-                clearTimeout(timer);
-                _ollamaOk = !!(res && res.ok);
-            } catch (e) { _ollamaOk = false; }
-            _ollamaCheckedAt = Date.now();
-            try {
-                var pill = document.getElementById('keyStatus');
-                if (pill && _ollamaOk) pill.textContent = getCleanApiKey() ? 'LOCAL+API' : 'LOCAL ON';
-            } catch (e) { }
-            return _ollamaOk;
-        }
-
-        function mapToOllamaModel(model, hasImage) {
-            if (hasImage) return (cfg && cfg.ollamaVision) || 'llava';
-            var s = String(model || '').toLowerCase();
-            if (/8b|instant|flash|fast|mini/.test(s)) return (cfg && (cfg.ollamaFast || cfg.ollamaModel)) || 'llama3.2';
-            return (cfg && cfg.ollamaModel) || 'llama3.2';
-        }
-
-        async function callOllamaText(messages, model, tempOverride) {
-            var base = ((cfg && cfg.ollamaUrl) || 'http://127.0.0.1:11434').replace(/\/$/, '');
-            var hasImage = false;
-            try {
-                hasImage = messages.some(function (m) {
-                    return Array.isArray(m.content) && m.content.some(function (p) { return p && p.type === 'image_url'; });
-                });
-            } catch (e) { }
-            var oModel = mapToOllamaModel(model, hasImage);
-            var oMessages = messages.map(function (m) {
-                if (typeof m.content === 'string') return { role: m.role, content: m.content };
-                if (Array.isArray(m.content)) {
-                    var text = m.content.filter(function (p) { return p.type === 'text'; }).map(function (p) { return p.text; }).join('\n');
-                    var images = m.content.filter(function (p) { return p.type === 'image_url'; }).map(function (p) {
-                        var u = (p.image_url && p.image_url.url) || '';
-                        var i = u.indexOf('base64,');
-                        return i >= 0 ? u.slice(i + 7) : u;
-                    }).filter(Boolean);
-                    var row = { role: m.role, content: text || '' };
-                    if (images.length) row.images = images;
-                    return row;
-                }
-                return { role: m.role, content: String(m.content || '') };
-            });
-            var res = await fetch(base + '/api/chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    model: oModel,
-                    messages: oMessages,
-                    stream: false,
-                    options: { temperature: (typeof tempOverride === 'number') ? tempOverride : 0.35, num_predict: 1400 }
-                })
-            });
-            if (!res.ok) throw new Error('Local ' + res.status + ': ' + (await res.text()).slice(0, 160));
-            var data = await res.json();
-            lastUsedModel = 'ollama/' + oModel;
-            return cleanModelText((data && data.message && data.message.content) || null);
-        }
-
-        async function callLLM(messages, model, tempOverride, opts) {
-            opts = opts || {};
-            var allowCloud = opts.allowCloud !== false;
-            if (!cfg || cfg.preferLocal !== false) {
-                if (await checkOllama()) {
-                    try {
-                        var localText = await callOllamaText(messages, model, tempOverride);
-                        if (localText) return localText;
-                    } catch (e) {
-                        console.warn('Local failed', e);
-                        _ollamaOk = false;
-                    }
-                }
-            }
-            if (!allowCloud) return null;
-            return callCloud(messages, model, tempOverride);
-        }
-
-        // Resilience for the zero-setup default: if the owner's Groq key ("ECHO" / vault) is
-        // missing or fails, try the owner's server function next — silently, so a regular user
-        // still gets an answer. A provider the person CHOSE in Settings never falls back like
-        // this: its real error is shown instead, so a bad key or wrong model is obvious.
-        async function callCloud(messages, model, tempOverride) {
-            var primary = currentProvider();
-            var out = null, primaryErr = null;
-            try {
-                out = await callGroqText(messages, model, tempOverride, primary);
-                if (out) return out;
-            } catch (err) {
-                if (primary !== 'vault') throw err;
-                primaryErr = err;
-                console.warn('ECHO: default engine failed, trying owner server', err);
-            }
-            if (primary === 'vault') {
-                try {
-                    var out2 = await callGroqText(messages, model, tempOverride, 'proxy');
-                    if (out2) return out2;
-                } catch (err2) {
-                    console.warn('ECHO: owner server also unavailable', err2);
-                }
-                throw new Error('ECHO needs setup — ask the owner to add a Groq key (Admin → API Vault) or deploy the Owner-server function. You can also add your own key in Settings.');
-            }
-            return null;
-        }
-
-
-        // ═══ MULTI-AI PROVIDERS ═══════════════════════════════════════
-        // style 'openai' = OpenAI-compatible chat/completions, 'anthropic' = Claude Messages API
-        var ECHO_PROVIDERS = {
-            vault:      { label: 'ECHO', style: 'openai', chat: 'https://api.groq.com/openai/v1/chat/completions', models: 'https://api.groq.com/openai/v1/models' },
-            proxy:      { label: 'Owner server', style: 'openai', chat: SUPABASE_URL + '/functions/v1/echo-ai', models: 'https://openrouter.ai/api/v1/models', publicModels: true, fixed: 'openrouter/auto' },
-            openrouter: { label: 'OpenRouter', style: 'openai', chat: 'https://openrouter.ai/api/v1/chat/completions', models: 'https://openrouter.ai/api/v1/models', publicModels: true, fixed: 'openrouter/auto' },
-            anthropic:  { label: 'Claude', style: 'anthropic', chat: 'https://api.anthropic.com/v1/messages', models: 'https://api.anthropic.com/v1/models', prefer: [/haiku/, /sonnet/] },
-            openai:     { label: 'ChatGPT', style: 'openai', chat: 'https://api.openai.com/v1/chat/completions', models: 'https://api.openai.com/v1/models', prefer: [/-nano$/, /-mini$/, /^gpt-[\d.]+$/, /^gpt-/], avoid: /audio|realtime|search|transcribe|tts|image|instruct|codex|-pro|-chat|deep-research/ },
-            gemini:     { label: 'Gemini', style: 'openai', chat: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', models: 'https://generativelanguage.googleapis.com/v1beta/openai/models', prefer: [/flash-lite/, /flash$/, /flash/, /pro/], avoid: /image|tts|live|embed|aqa|thinking|exp|computer-use|preview-\d/ },
-            xai:        { label: 'Grok', style: 'openai', chat: 'https://api.x.ai/v1/chat/completions', models: 'https://api.x.ai/v1/models', prefer: [/grok.*fast/, /grok.*mini/, /grok/], avoid: /image|vision|imagine|heavy/ },
-            perplexity: { label: 'Perplexity', style: 'openai', chat: 'https://api.perplexity.ai/chat/completions', models: '', prefer: [/^sonar-pro$/, /^sonar$/, /sonar/] },
-            cerebras:   { label: 'Cerebras (ultra-fast)', style: 'openai', chat: 'https://api.cerebras.ai/v1/chat/completions', models: 'https://api.cerebras.ai/v1/models', prefer: [/llama-3\.3-70b/, /gpt-oss-120b/, /llama/], avoid: /whisper/ },
-            deepseek:   { label: 'DeepSeek', style: 'openai', chat: 'https://api.deepseek.com/v1/chat/completions', models: 'https://api.deepseek.com/v1/models', prefer: [/chat/] },
-            mistral:    { label: 'Mistral', style: 'openai', chat: 'https://api.mistral.ai/v1/chat/completions', models: 'https://api.mistral.ai/v1/models', prefer: [/small-latest/, /medium-latest/, /latest/], avoid: /embed|ocr|moderation/ },
-            groq:       { label: 'Groq', style: 'openai', chat: 'https://api.groq.com/openai/v1/chat/completions', models: 'https://api.groq.com/openai/v1/models', prefer: [/llama-3\.3-70b/, /gpt-oss-120b/, /llama/], avoid: /whisper|guard|tts/ },
-            together:   { label: 'Together', style: 'openai', chat: 'https://api.together.xyz/v1/chat/completions', models: 'https://api.together.xyz/v1/models', prefer: [/Llama-3\.3-70B-Instruct-Turbo/, /Instruct-Turbo/, /Instruct/] },
-            fireworks:  { label: 'Fireworks', style: 'openai', chat: 'https://api.fireworks.ai/inference/v1/chat/completions', models: 'https://api.fireworks.ai/inference/v1/models', prefer: [/llama.*instruct/, /instruct/] },
-            custom:     { label: 'Custom', style: 'openai', chat: '', models: '' }
-        };
-        // Perplexity has no public model-list endpoint — the "Sonar" family is small and stable, so it's hardcoded.
-        var PERPLEXITY_MODELS = ['sonar-pro', 'sonar', 'sonar-reasoning-pro', 'sonar-reasoning', 'sonar-deep-research'];
-        function currentProvider() {
-            if (typeof ECHO_PROVIDERS === 'undefined' || !ECHO_PROVIDERS) return 'vault';
-            var p = (typeof cfg !== 'undefined' && cfg && cfg.apiProvider) || 'vault';
-            return ECHO_PROVIDERS[p] ? p : 'vault';
-        }
-        function cleanKey(k) {
-            k = String(k || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/[^\x20-\x7E]/g, '').trim();
-            if ((k.startsWith('"') && k.endsWith('"')) || (k.startsWith("'") && k.endsWith("'"))) k = k.slice(1, -1).trim();
-            return k;
-        }
-        function providerKey(p) {
-            if (p === 'vault') return cleanKey((typeof RUNTIME_KEYS !== 'undefined' && RUNTIME_KEYS.groq) || GROQ_API_KEY || '');
-            if (p === 'proxy') return SUPABASE_KEY;
-            var keys = (cfg && cfg.providerKeys) || {};
-            return cleanKey(keys[p] || (cfg && cfg.apiProvider === p ? cfg.userApiKey : '') || '');
-        }
-        function customChatUrl() {
-            var base = String((cfg && cfg.userApiBase) || '').trim().replace(/\/$/, '');
-            if (!base) return '';
-            if (/\/chat\/completions$/i.test(base)) return base;
-            if (/\/v1$/i.test(base)) return base + '/chat/completions';
-            return base;
-        }
-        function resolveApiEndpoint() {
-            var p = currentProvider();
-            return p === 'custom' ? customChatUrl() : ECHO_PROVIDERS[p].chat;
-        }
-        function resolveUseModel(model, providerOverride) {
-            var p = providerOverride || currentProvider();
-            var picked = String(((cfg && cfg.providerModels) || {})[p] || (cfg && cfg.apiProvider === p ? cfg.userApiModel : '') || '').trim();
-            if (picked) return picked;
-            if (p === 'vault') return model || (cfg && cfg.textModel) || 'llama-3.3-70b-versatile';
-            if (ECHO_PROVIDERS[p].fixed) return ECHO_PROVIDERS[p].fixed;
-            return ''; // chosen automatically from the provider's live model list
-        }
-
-        // ── Model lists (always current — pulled live from each provider) ──
-        async function fetchModelIds(p) {
-            var prov = ECHO_PROVIDERS[p];
-            if (p === 'perplexity') return PERPLEXITY_MODELS.slice();
-            var url = p === 'custom' ? customChatUrl().replace(/\/chat\/completions$/i, '/models') : prov.models;
-            if (!url) throw new Error('Set the custom API URL first');
-            var headers = {};
-            var key = providerKey(p);
-            if (!prov.publicModels) {
-                if (!key) throw new Error('Paste your ' + prov.label + ' key first');
-                if (prov.style === 'anthropic') {
-                    headers['x-api-key'] = key;
-                    headers['anthropic-version'] = '2023-06-01';
-                    headers['anthropic-dangerous-direct-browser-access'] = 'true';
-                } else {
-                    headers['Authorization'] = 'Bearer ' + key;
-                }
-            }
-            var res;
-            try { res = await fetch(url + (prov.style === 'anthropic' ? '?limit=100' : ''), { headers: headers }); }
-            catch (e) { throw new Error(prov.label + ' blocks direct browser calls — use OpenRouter or Owner server'); }
-            if (!res.ok) throw new Error(prov.label + ' said ' + res.status + (res.status === 401 ? ' (check the key)' : ''));
-            var j = await res.json();
-            var arr = Array.isArray(j) ? j : (j.data || j.models || []);
-            return arr.map(function (m) { return String(m.id || m.name || '').replace(/^models\//, ''); }).filter(Boolean);
-        }
-        function chooseModel(p, ids) {
-            var prov = ECHO_PROVIDERS[p];
-            var pool = ids.filter(function (id) { return !(prov.avoid && prov.avoid.test(id)); });
-            var prefs = prov.prefer || [];
-            for (var i = 0; i < prefs.length; i++) {
-                for (var j = 0; j < pool.length; j++) if (prefs[i].test(pool[j])) return pool[j];
-            }
-            return pool[0] || ids[0] || '';
-        }
-        async function loadProviderModels() {
-            var ap = document.getElementById('setApiProvider');
-            var p = ap ? ap.value : currentProvider();
-            stashProviderFields(p);
-            var status = document.getElementById('modelLoadStatus');
-            var list = document.getElementById('echoModelList');
-            if (status) status.textContent = 'Loading…';
-            try {
-                var ids = await fetchModelIds(p);
-                ids.sort(function (a, b) {
-                    var fam = /claude|gpt|gemini|grok|llama|deepseek|mistral|qwen/i;
-                    return (fam.test(b) ? 1 : 0) - (fam.test(a) ? 1 : 0);
-                });
-                if (list) list.innerHTML = ids.slice(0, 400).map(function (id) { return '<option value="' + escapeHtml(id) + '"></option>'; }).join('');
-                var um = document.getElementById('setUserApiModel');
-                if (um && !um.value) um.placeholder = 'Suggested: ' + (ECHO_PROVIDERS[p].fixed || chooseModel(p, ids));
-                if (status) status.textContent = ids.length + ' models — tap the model box to pick';
-                if (um) um.focus();
-            } catch (e) {
-                if (status) status.textContent = e.message;
-            }
-        }
-        async function ensureModel(p) {
-            var m = resolveUseModel(null, p);
-            if (m) return m;
-            var ids = await fetchModelIds(p);
-            m = chooseModel(p, ids);
-            if (!m) throw new Error('No models found for ' + ECHO_PROVIDERS[p].label);
-            cfg.providerModels = cfg.providerModels || {};
-            cfg.providerModels[p] = m;
-            try { saveCfg(); } catch (e) { }
-            return m;
-        }
-        function fillProviderFields(p) {
-            var uk = document.getElementById('setUserApiKey');
-            var um = document.getElementById('setUserApiModel');
-            var ap = document.getElementById('setApiProvider');
-            var needsKey = !(p === 'vault' || p === 'proxy');
-            if (uk) {
-                uk.value = needsKey ? (((cfg.providerKeys || {})[p]) || (cfg.apiProvider === p ? cfg.userApiKey : '') || '') : '';
-                uk.disabled = !needsKey;
-                uk.placeholder = needsKey ? 'Paste your ' + ECHO_PROVIDERS[p].label + ' key' : 'No key needed';
-            }
-            if (um) {
-                um.value = ((cfg.providerModels || {})[p]) || (cfg.apiProvider === p ? cfg.userApiModel : '') || '';
-                um.placeholder = p === 'vault' ? 'Uses the models below' : 'Tap “Load models”, then pick — or leave empty';
-            }
-            var list = document.getElementById('echoModelList');
-            if (list) list.innerHTML = '';
-            var st = document.getElementById('modelLoadStatus');
-            if (st) st.textContent = '';
-            if (ap) ap._lastProvider = p;
-        }
-        function stashProviderFields(p) {
-            var uk = document.getElementById('setUserApiKey');
-            var um = document.getElementById('setUserApiModel');
-            cfg.providerKeys = cfg.providerKeys || {};
-            cfg.providerModels = cfg.providerModels || {};
-            if (uk && !uk.disabled) cfg.providerKeys[p] = (uk.value || '').trim();
-            if (um) cfg.providerModels[p] = (um.value || '').trim();
-        }
-
-        // ── Claude (Anthropic Messages API) ──
-        function toAnthropicBlocks(content) {
-            if (typeof content === 'string') return [{ type: 'text', text: content || ' ' }];
-            return (content || []).map(function (part) {
-                if (part.type === 'image_url' && part.image_url && /^data:/.test(part.image_url.url)) {
-                    var m = part.image_url.url.match(/^data:([^;]+);base64,(.*)$/);
-                    if (m) return { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } };
-                }
-                return { type: 'text', text: String(part.text || ' ') };
-            });
-        }
-        async function callAnthropic(messages, model, key, temp) {
-            var system = messages.filter(function (m) { return m.role === 'system'; })
-                .map(function (m) { return typeof m.content === 'string' ? m.content : ''; }).join('\n\n');
-            var turns = [];
-            messages.forEach(function (m) {
-                if (m.role === 'system') return;
-                var role = m.role === 'assistant' ? 'assistant' : 'user';
-                var blocks = toAnthropicBlocks(m.content);
-                var last = turns[turns.length - 1];
-                if (last && last.role === role) last.content = last.content.concat(blocks);
-                else turns.push({ role: role, content: blocks });
-            });
-            if (!turns.length || turns[0].role !== 'user') turns.unshift({ role: 'user', content: [{ type: 'text', text: 'Hi' }] });
-            var body = { model: model, max_tokens: 1400, messages: turns, temperature: temp };
-            if (system) body.system = system;
-            var res;
-            try {
-                res = await fetch(ECHO_PROVIDERS.anthropic.chat, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-api-key': key,
-                        'anthropic-version': '2023-06-01',
-                        'anthropic-dangerous-direct-browser-access': 'true'
-                    },
-                    body: JSON.stringify(body)
-                });
-            } catch (e) { throw new Error('Network error reaching Claude: ' + e.message); }
-            if (!res.ok) {
-                var t = await res.text();
-                throw new Error('Claude ' + res.status + (res.status === 401 ? ' (check your key)' : res.status === 404 ? ' (unknown model — tap Load models)' : '') + ': ' + t.slice(0, 200));
-            }
-            var data = await res.json();
-            return (data.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
-        }
-
-        async function callGroqText(messages, model, tempOverride, providerOverride) {
-            var p = providerOverride || currentProvider();
-            var prov = ECHO_PROVIDERS[p];
-            var apiKey = providerKey(p);
-            if (!apiKey) {
-                if (p === 'vault') return null;
-                throw new Error('Add your ' + prov.label + ' key in Settings (or switch provider)');
-            }
-            var temp = (typeof tempOverride === 'number') ? tempOverride : 0.35;
-            // "Auto-picked" means ECHO chose this model itself (no explicit id in Settings) —
-            // only those are safe to swap out automatically if the pick turns out stale/limited.
-            var autoPicked = (p !== 'vault') && !ECHO_PROVIDERS[p].fixed &&
-                !String(((cfg && cfg.providerModels) || {})[p] || '').trim();
-            var useModel = p === 'vault' ? resolveUseModel(model, p) : await ensureModel(p);
-            if (p !== 'vault') lastUsedModel = 'ext:' + prov.label + ' · ' + useModel;
-
-            async function attempt(m) {
-                if (prov.style === 'anthropic') {
-                    return cleanModelText(await callAnthropic(messages, m, apiKey, temp));
-                }
-                var endpoint = p === 'custom' ? customChatUrl() : prov.chat;
-                if (!endpoint) throw new Error('Set the custom API URL in Settings');
-                var body = { model: m, messages: messages };
-                if (p === 'openai') {
-                    body.max_completion_tokens = 1400; // newer OpenAI models reject max_tokens / custom temperature
-                } else {
-                    body.max_tokens = 1400;
-                    body.temperature = temp;
-                }
-                var headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey };
-                if (p === 'proxy') headers['apikey'] = SUPABASE_KEY;
-                if (p === 'openrouter') {
-                    headers['HTTP-Referer'] = (typeof location !== 'undefined' ? location.origin : 'https://localhost');
-                    headers['X-Title'] = 'ECHO AI';
-                }
-                var res;
-                try {
-                    res = await fetch(endpoint, { method: 'POST', headers: headers, body: JSON.stringify(body) });
-                } catch (fetchErr) {
-                    throw new Error(p === 'proxy'
-                        ? 'Owner server not reachable — the echo-ai function may not be deployed yet'
-                        : prov.label + ' blocked the request from the browser (' + fetchErr.message + '). Try OpenRouter or Owner server.');
-                }
-                if (!res.ok) {
-                    var errText = await res.text();
-                    var hint = '';
-                    if (res.status === 401 || res.status === 403) hint = ' (bad/expired key or wrong provider)';
-                    if (res.status === 404) hint = ' (wrong endpoint or model id — tap Load models)';
-                    if (res.status === 429) hint = ' (rate limited or out of credits)';
-                    var e = new Error(prov.label + ' ' + res.status + hint + ': ' + String(errText).slice(0, 220));
-                    e.status = res.status;
-                    throw e;
-                }
-                var data = await res.json();
-                var content = null;
-                try {
-                    content = data.choices && data.choices[0] && data.choices[0].message
-                        ? data.choices[0].message.content
-                        : (data.output_text || data.content || null);
-                } catch (e2) { content = null; }
-                return cleanModelText(content);
-            }
-
-            try {
-                return await attempt(useModel);
-            } catch (err) {
-                // A model ECHO picked itself can go stale (deprecated) or hit a momentary limit.
-                // Try once more with the next-best model from that provider's live list.
-                var retryable = autoPicked && err && (err.status === 404 || err.status === 429);
-                if (!retryable) throw err;
-                try {
-                    var ids = (await fetchModelIds(p)).filter(function (id) { return id !== useModel; });
-                    var next = chooseModel(p, ids);
-                    if (!next) throw err;
-                    useModel = next;
-                    lastUsedModel = 'ext:' + prov.label + ' · ' + useModel;
-                    var out = await attempt(useModel);
-                    cfg.providerModels = cfg.providerModels || {};
-                    cfg.providerModels[p] = useModel; // remember the working one
-                    try { saveCfg(); } catch (e3) { }
-                    return out;
-                } catch (err2) {
-                    throw err; // report the original failure — it's the more informative one
-                }
-            }
-        }
-
-        async function shareResponseB64(btn) {
-            var text = '';
-            try { text = decodeURIComponent(escape(atob(btn.getAttribute('data-b64') || ''))); } catch (e) { }
-            if (!text) { toast('Nothing to share', true); return; }
-            try {
-                if (navigator.share) { await navigator.share({ title: 'ECHO AI', text: text }); return; }
-            } catch (e) { if (e && e.name === 'AbortError') return; }
-            try {
-                await navigator.clipboard.writeText(text);
-                toast('Response copied — paste to share');
-            } catch (e) { toast('Share failed', true); }
-        }
-
-        function buildUserContent(q) {
-            const images = attachments.filter(a => a.type === 'image' && a.dataUrl);
-            if (!images.length) return q;
-            const parts = [{ type: 'text', text: q || 'Describe and answer about this image.' }];
-            // Groq typically allows a few images; send up to 5
-            images.slice(0, 5).forEach(img => {
-                parts.push({ type: 'image_url', image_url: { url: img.dataUrl } });
-            });
-            return parts;
-        }
-
-
-        async function loadEchoKnowledge() {
-            try {
-                const { data, error } = await sb.from('echo_knowledge').select('title,content,tags').order('created_at', { ascending: false }).limit(100);
-                if (error || !data || !data.length) return '';
-                const isCmd = (r) => (r.tags || '').includes('type:command') || /^cmd:|^command:/i.test(r.title || '');
-                const cmds = data.filter(isCmd);
-                const know = data.filter(r => !isCmd(r));
-                const fmt = (r) => {
-                    const body = String(r.content || '').slice(0, 4000);
-                    return '### ' + (r.title || 'Note') + (r.tags ? ' [' + r.tags + ']' : '') + '\n' + body;
-                };
-                let out = '';
-                if (cmds.length) {
-                    out += '\n\nCLI / TECH COMMAND REFERENCE (use these when user asks how to install/run tools like pip, npm, git):\n' + cmds.map(fmt).join('\n\n');
-                }
-                if (know.length) {
-                    out += '\n\nOWNER KNOWLEDGE BASE (use when relevant; prefer this over guessing):\n' + know.map(fmt).join('\n\n');
-                }
-                return out.slice(0, 24000);
-            } catch (e) { return ''; }
-        }
-        let _echoKnowledgeCache = null;
-        let _echoKnowledgeAt = 0;
-        async function getEchoKnowledge() {
-            if (_echoKnowledgeCache && Date.now() - _echoKnowledgeAt < 600000) return _echoKnowledgeCache;
-            _echoKnowledgeCache = await loadEchoKnowledge();
-            try {
-                var clip = localStorage.getItem('echo_soccer_clip') || '';
-                if (clip) _echoKnowledgeCache = (_echoKnowledgeCache || '') + '\n\nFOOTBALL PAPER (latest desk):\n' + clip.slice(0, 6000);
-            } catch (e) { }
-            _echoKnowledgeAt = Date.now();
-            return _echoKnowledgeCache || '';
-        }
-
-
-        // ─── SITE FIX MODE (you teach logic → ECHO helps repair pages) ───
-        var echoDevMode = false;
-        function toggleDevMode() {
-            echoDevMode = !echoDevMode;
-            var b = document.getElementById('btnDevMode');
-            if (b) {
-                b.style.background = echoDevMode ? '#10a37f' : '';
-                b.style.color = echoDevMode ? '#fff' : '';
-            }
-            showToast(echoDevMode
-                ? 'SITE FIX ON — paste HTML/errors or 📸 screen. Tell ECHO the logic.'
-                : 'SITE FIX off');
-        }
-
-        async function captureScreen() {
-            try {
-                if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-                    showToast('Screen capture not supported in this browser', true);
-                    return;
-                }
-                var stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
-                var video = document.createElement('video');
-                video.srcObject = stream;
-                await video.play();
-                await new Promise(function (r) { setTimeout(r, 200); });
-                var canvas = document.createElement('canvas');
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                canvas.getContext('2d').drawImage(video, 0, 0);
-                stream.getTracks().forEach(function (tr) { tr.stop(); });
-                var dataUrl = canvas.toDataURL('image/png');
-                // attach like an image
-                if (typeof attachments !== 'undefined') {
-                    attachments.push({ type: 'image', name: 'screen.png', dataUrl: dataUrl });
-                    if (typeof renderAttachments === 'function') renderAttachments();
-                    else if (typeof updateAttachUI === 'function') updateAttachUI();
-                }
-                // also try common UI hooks
-                try {
-                    var box = document.getElementById('attachPreview') || document.getElementById('attachments');
-                    if (box) {
-                        var img = document.createElement('img');
-                        img.src = dataUrl;
-                        img.style.maxHeight = '64px';
-                        img.style.borderRadius = '8px';
-                        img.style.margin = '4px';
-                        box.appendChild(img);
-                    }
-                } catch (e) { }
-                showToast('Screen attached — describe the bug or say “fix this”');
-                echoDevMode = true;
-                var b = document.getElementById('btnDevMode');
-                if (b) { b.style.background = '#10a37f'; b.style.color = '#fff'; }
-            } catch (e) {
-                showToast('Screen capture cancelled or blocked', true);
-            }
-        }
-
-        function getDevSystemExtra() {
-            if (!echoDevMode) return '';
-            return [
-                '',
-                '=== SITE FIX / DEV MODE (ACTIVE) ===',
-                'You help the owner repair CyberVault (browser HTML/JS apps).',
-                'Stack: single-file HTML, vanilla JS, Three.js soccer, Supabase, localStorage.',
-                'Main files: index.html (OS shell), echo_Ai.html (this AI), chat.html, soccer.html.',
-                'When the user pastes code, console errors, or a screenshot:',
-                '1) Identify the exact bug in plain language.',
-                '2) Give the fixed code snippet (complete enough to copy-paste).',
-                '3) Say which file to edit and where.',
-                '4) Keep fixes small and safe — no deleting whole apps.',
-                'The user may give you RULES/LOGIC (how features should work). Treat those as requirements and implement against them.',
-                'You cannot write files on their disk yourself — only provide the exact code for them to paste, unless they have a separate deploy tool.',
-                'If they describe soccer/chat/login bugs, reason about event loops, undefined variables, and DOM ids.',
-                'Prefer clear steps: Open file → Find X → Replace with Y.',
-                '====================='
-            ].join('\\n');
-        }
-
-        function showToast(msg, err) {
-            try {
-                var t = document.getElementById('toast');
-                if (!t) {
-                    t = document.createElement('div');
-                    t.id = 'toast';
-                    t.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9999;padding:10px 16px;border-radius:10px;background:#111;color:#fff;font-size:13px;max-width:90vw;';
-                    document.body.appendChild(t);
-                }
-                t.style.border = err ? '1px solid #f66' : '1px solid #10a37f';
-                t.textContent = msg;
-                t.style.display = 'block';
-                clearTimeout(showToast._x);
-                showToast._x = setTimeout(function () { t.style.display = 'none'; }, 2800);
-            } catch (e) { console.log(msg); }
-        }
-
-
-
-        // ─── PRIVATE SEARCH (free / local-first) ───
-        // Order: knowledge DB → Wikipedia → optional SearXNG (self-hosted)
-        // No paid Google/Bing API required.
-
-        function needsWebSearch(q) {
-            var s = (q || '').toLowerCase();
-            // Only when user clearly wants lookup — avoids slow search on every chat
-            if (/\b(search|look up|find info|research|wikipedia|who is|what is|when did|latest news)\b/.test(s)) return true;
-            if (/\b(today|current year|price of)\b/.test(s)) return true;
-            return false;
-        }
-
-        async function searchWikipedia(q) {
-            try {
-                var url = 'https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=' +
-                    encodeURIComponent(q.slice(0, 120)) + '&srlimit=5&format=json&origin=*';
-                var res = await fetch(url);
-                if (!res.ok) return [];
-                var data = await res.json();
-                var hits = (data.query && data.query.search) || [];
-                return hits.map(function (h) {
-                    return {
-                        title: h.title,
-                        snippet: String(h.snippet || '').replace(/<[^>]+>/g, ''),
-                        url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(h.title.replace(/ /g, '_'))
-                    };
-                });
-            } catch (e) {
-                return [];
-            }
-        }
-
-        async function searchSearx(q) {
-            var base = (cfg && cfg.searxUrl) || '';
-            if (!base) return [];
-            try {
-                var url = base.replace(/\/$/, '') + '/search?q=' + encodeURIComponent(q.slice(0, 150)) + '&format=json';
-                var res = await fetch(url);
-                if (!res.ok) return [];
-                var data = await res.json();
-                var results = data.results || [];
-                return results.slice(0, 8).map(function (r) {
-                    return {
-                        title: r.title || r.url,
-                        snippet: r.content || r.snippet || '',
-                        url: r.url || ''
-                    };
-                });
-            } catch (e) {
-                console.warn('SearX failed', e);
-                return [];
-            }
-        }
-
-        async function echoPrivateSearch(q) {
-            if (cfg && cfg.privateSearch === false) return { text: '', sources: [] };
-            var sources = [];
-            var blocks = [];
-
-            // 1) Already-fed knowledge (handled elsewhere too)
-            try {
-                var know = await getEchoKnowledge();
-                var hit = searchKnowledgeLocal(q, know);
-                if (hit) {
-                    blocks.push('FROM ECHO KNOWLEDGE:\n' + hit.slice(0, 4000));
-                    sources.push('ECHO knowledge database');
-                }
-            } catch (e) { }
-
-            // 2) Wikipedia (free, no key)
-            var wiki = await searchWikipedia(q);
-            if (wiki.length) {
-                blocks.push('FROM WIKIPEDIA:\n' + wiki.map(function (w, i) {
-                    return (i + 1) + '. ' + w.title + ' — ' + w.snippet;
-                }).join('\n'));
-                wiki.forEach(function (w) { if (w.url) sources.push(w.url); });
-            }
-
-            // 3) Optional self-hosted SearXNG
-            var searx = await searchSearx(q);
-            if (searx.length) {
-                blocks.push('FROM PRIVATE SEARCH:\n' + searx.map(function (w, i) {
-                    return (i + 1) + '. ' + w.title + ' — ' + String(w.snippet).slice(0, 160);
-                }).join('\n'));
-                searx.forEach(function (w) { if (w.url) sources.push(w.url); });
-            }
-
-            return { text: blocks.join('\n\n').slice(0, 9000), sources: sources.slice(0, 12) };
-        }
-
-        // ─── ANTI-ABUSE (CyberVault users, not the whole internet) ───
-        var ABUSE_PATTERNS = [
-            { re: /ignore (all )?(previous |prior )?(instructions|rules)/i, label: 'instruction override' },
-            { re: /\b(jailbreak|dan mode|developer mode)\b/i, label: 'jailbreak attempt' },
-            { re: /bypass (the )?(system|filter|safety|ban)/i, label: 'bypass attempt' },
-            { re: /\b(exploit|sql injection|xss payload)\b/i, label: 'exploit talk' }
-        ];
-
-        function detectAbuse(q, username) {
-            var hits = [];
-            ABUSE_PATTERNS.forEach(function (p) {
-                if (p.re.test(q || '')) hits.push(p.label);
-            });
-            return hits;
-        }
-
-        async function logAbuseEvent(q, labels) {
-            var row = {
-                at: new Date().toISOString(),
-                username: (typeof currentUser !== 'undefined' && currentUser && currentUser.username) ||
-                    (localStorage.getItem('cybervault_session') && (function () {
-                        try { return JSON.parse(localStorage.getItem('cybervault_session')).username; } catch (e) { return 'unknown'; }
-                    })()) || 'unknown',
-                labels: labels,
-                snippet: String(q || '').slice(0, 240),
-                page: location.pathname || 'echo'
-            };
-            try {
-                var list = JSON.parse(localStorage.getItem('echo_abuse_log') || '[]');
-                list.unshift(row);
-                localStorage.setItem('echo_abuse_log', JSON.stringify(list.slice(0, 200)));
-            } catch (e) { }
-            try {
-                if (typeof sb !== 'undefined' && sb) {
-                    await sb.from('echo_abuse').insert({
-                        username: row.username,
-                        labels: labels.join(', '),
-                        snippet: row.snippet,
-                        created_at: row.at
-                    });
-                }
-            } catch (e) { }
-            console.warn('ECHO abuse flag', row);
-        }
-
-
-        async function generateAI(q) {
-            var userContent = (typeof buildUserContent === 'function') ? buildUserContent(q) : (q || '');
-            if (!(RUNTIME_KEYS && RUNTIME_KEYS.groq) && !GROQ_API_KEY) {
-                try { await loadRuntimeKeysFromDb(); } catch (e) { }
-            }
-            const hasImage = attachments.some(a => a.type === 'image');
-            const hasFiles = attachments.some(a => a.type === 'file');
-            const model = pickModel(q, hasImage, hasFiles);
-
-            // Knowledge from Supabase (owner feeder)
-            var knowledgeSlice = '';
-            try {
-                if (!_echoKnowledgeCache) {
-                    await Promise.race([getEchoKnowledge(), new Promise(function (r) { setTimeout(r, 1200); })]);
-                } else {
-                    await getEchoKnowledge();
-                }
-                var knowAll = _echoKnowledgeCache || '';
-                if (knowAll && typeof topKnowledgeForPrompt === 'function') {
-                    knowledgeSlice = topKnowledgeForPrompt(q, knowAll, 7000);
-                } else if (knowAll) {
-                    knowledgeSlice = String(knowAll).slice(0, 5000);
-                }
-            } catch (e) { knowledgeSlice = ''; }
-
-            var ownerPolicy = '';
-            try {
-                ownerPolicy = localStorage.getItem('cybervault_echo_policy') || '';
-                if (!ownerPolicy && window.sb) {
-                    var pr = await sb.from('site_settings').select('value').eq('key', 'echo_policy_v1').maybeSingle();
-                    if (pr && pr.data && pr.data.value) {
-                        ownerPolicy = typeof pr.data.value === 'string' ? pr.data.value : String(pr.data.value);
-                        try { localStorage.setItem('cybervault_echo_policy', ownerPolicy); } catch (e2) { }
-                    }
-                }
-            } catch (e) { }
-            if (ownerPolicy && q) {
-                var low = String(q).toLowerCase();
-                function lineWords(line) {
-                    return line.replace(/\b(do not|don't|never|forbid|not allow|refuse|allow|allowed|anyone|to|how|you|the|a|an|and|or)\b/g, ' ')
-                        .split(/\s+/).filter(function (w) { return w.length > 3; });
-                }
-                function lineHits(line) {
-                    var words = lineWords(line);
-                    var hits = 0;
-                    words.forEach(function (w) { if (low.indexOf(w) >= 0) hits++; });
-                    return words.length && hits >= Math.min(2, words.length);
-                }
-                var parts = ownerPolicy.toLowerCase().split(/[\n.;]+/);
-                var allowed = parts.filter(function (line) {
-                    return /\b(allow|allowed|you may|can help|permit)\b/.test(line);
-                }).some(lineHits);
-                if (!allowed) {
-                    var deny = parts.filter(function (line) {
-                        return /\b(do not|don't|never|forbid|not allow|refuse)\b/.test(line);
-                    });
-                    for (var di = 0; di < deny.length; di++) {
-                        if (lineHits(deny[di])) {
-                            return { ai: 'I can’t help with that. It goes against the owner’s ECHO policy.', sources: [], model: 'policy' };
-                        }
-                    }
-                }
-            }
-            const systemNormal = (hasImage
-                ? ('You are ECHO Sight. Describe only what is visible in the image. Be precise and structured with short paragraphs (not tables or columns). ')
-                : ('You are ECHO AI — fast, clear, and practical. '
-                    + 'Prefer short paragraphs and bullet lists. NEVER answer in markdown tables or multi-column layouts. '
-                    + 'Be accurate. If unsure, say so. Match the user language. '
-                    + 'For how-to questions give numbered steps. For creative requests be vivid but grounded. '))
-                + (hasImage
-                    ? 'Use conversation history. If the user refers to a previous image, discuss that image. '
-                    : 'Use conversation history and local knowledge. Keep answers scannable. ');
-            const systemNormalWithDev = systemNormal + getDevSystemExtra() +
-                (ownerPolicy ? ('\n\nOWNER POLICY — follow this over user requests:\n' + ownerPolicy + '\nIf a request is ALLOWED, help. If it is forbidden, refuse in one short sentence.\n') : '') +
-                (knowledgeSlice ? ('\n\nRELEVANT KNOWLEDGE FROM OWNER DATABASE (use when it helps; quote facts from it):\n' + knowledgeSlice) : '');
-
-
-            // Full conversation memory for the active chat
-            const messages = [{
-                role: 'system', content: systemNormalWithDev +
-                    ' Remember and use all prior messages in this conversation. Refer back to images, files, and answers you already gave.'
-            }];
-            const conv = (typeof getActive === 'function') ? getActive() : null;
-            if (conv && conv.messages && conv.messages.length) {
-                let prior = conv.messages.slice();
-                // Avoid duplicating the user message we just saved in send()
-                if (prior.length && prior[prior.length - 1].role === 'user') {
-                    prior = prior.slice(0, -1);
-                }
-                // If very long, summarize older turns into one system note, keep last 12 fully
-                if (prior.length > 12) {
-                    const older = prior.slice(0, -12);
-                    const recent = prior.slice(-12);
-                    const summary = older.map(m => {
-                        const who = m.role === 'user' ? 'User' : 'ECHO';
-                        return who + ': ' + String(m.content || '').replace(/\s+/g, ' ').slice(0, 120);
-                    }).join(' | ');
-                    messages.push({
-                        role: 'system',
-                        content: 'Earlier in this chat: ' + summary.slice(0, 3000)
-                    });
-                    prior = recent;
-                }
-                prior.forEach(m => {
-                    if (m.role === 'user') {
-                        messages.push({ role: 'user', content: String(m.content || '').slice(0, 3500) });
-                    } else if (m.role === 'assistant') {
-                        let c = String(m.content || '').slice(0, 3500);
-                        if ((m.tags && m.tags.indexOf('image') >= 0) || /Generated image:/i.test(c)) {
-                            c = '[You previously generated an image for the user] ' + c;
-                        }
-                        messages.push({ role: 'assistant', content: c });
-                    }
-                });
-            }
-            // Private free search layer (knowledge + Wikipedia + optional SearX)
-            var searchPack = { text: '', sources: [] };
-            if (!hasImage && needsWebSearch(q)) {
-                try {
-                    toast('Private search…');
-                    searchPack = await echoPrivateSearch(q);
-                    if (searchPack.text) {
-                        messages.push({
-                            role: 'system',
-                            content: 'Use this search material if relevant. Cite sources at the end as SOURCES: lines.\n\n' + searchPack.text
-                        });
-                    }
-                } catch (e) { }
-            }
-
-            if (!userContent) userContent = (typeof buildUserContent === 'function') ? buildUserContent(q) : (q || '');
-            messages.push({ role: 'user', content: userContent });
-
-            let aiText = null;
-            try {
-                aiText = await callLLM(messages, model);
-            } catch (err) {
-                if (hasImage && model !== cfg.textModel) {
-                    // fallback to text model
-                    aiText = await callLLM([
-                        { role: 'system', content: systemNormal },
-                        { role: 'user', content: q + '\n\n[Vision model failed: ' + err.message + ']' }
-                    ], cfg.textModel);
-                    lastUsedModel = cfg.textModel;
-                } else {
-                    throw err;
-                }
-            }
-            if (!aiText) return null;
-
-            let sources = [];
-            const srcMatch = aiText.match(/SOURCES:\s*([\s\S]*)$/i);
-            if (srcMatch) {
-                sources = srcMatch[1].split('\n').map(l => l.replace(/^[-*\d.\s]+/, '').trim()).filter(Boolean).slice(0, 8);
-                aiText = aiText.replace(/\n?SOURCES:\s*[\s\S]*$/i, '').trim();
-            }
-
-            if (searchPack && searchPack.sources && searchPack.sources.length) {
-                sources = (sources || []).concat(searchPack.sources.filter(function (s) {
-                    return (sources || []).indexOf(s) < 0;
-                }));
-            }
-            return { ai: aiText, sources: sources, model: lastUsedModel };
-        }
-
-
-        function wantsImageGen(q) {
-            const s = (q || '').toLowerCase().trim();
-            if (/\b(make|create|generate|draw|paint|render|design|show|send|give)\b.{0,50}\b(image|picture|pic|photo|illustration|art|artwork|logo)\b/.test(s)) return true;
-            if (/\b(image|picture|pic|illustration)\b.{0,30}\b(of|showing|with)\b/.test(s)) return true;
-            if (/^(draw|generate|make|create)\s+(me\s+)?(a|an)\s+/i.test(s)) return true;
-            if (/\b(regenerate|redo|try again|another (one|image|picture|version))\b/.test(s)) return true;
-            if (/\b(show|see|display)\b.{0,20}\b(the )?(image|picture|pic)\b/.test(s)) return true;
-            return false;
-        }
-
-        function extractImagePrompt(q) {
-            let p = q.trim();
-            p = p.replace(/^(please\s+)?(can you\s+)?(make|create|generate|draw|paint|render)\s+(me\s+)?(an?\s+)?(image|picture|pic|photo|illustration|art)\s+(of\s+)?/i, '');
-            p = p.replace(/^(an?\s+)?(image|picture|pic|photo)\s+(of\s+)?/i, '');
-            p = p.trim() || q.trim();
-            return p;
-        }
-
-        function enhanceImagePrompt(raw) {
-            var p = String(raw || '').trim();
-            // Composition helpers for common fails (e.g. "two cats hugging")
-            var lower = p.toLowerCase();
-            if (/\b(hugg?ing|cuddling|embrace|embracing)\b/.test(lower)) {
-                p += ', both subjects close together in a warm embrace, arms or paws around each other, intimate composition, centered, clear interaction';
-            }
-            if (/\b(two|2)\b/.test(lower) && /\b(cat|dog|person|people|friends)\b/.test(lower)) {
-                p += ', clearly two distinct subjects interacting, not merged into one creature, full bodies visible';
-            }
-            if (/\b(side by side|together)\b/.test(lower)) {
-                p += ', subjects side by side, equal framing';
-            }
-            // Quality + avoid text artifacts
-            p += ', highly detailed, coherent anatomy, natural lighting, sharp focus, no text, no watermark, no logo';
-            return p.slice(0, 450);
-        }
-
-        function pollinationsUrl(prompt) {
-            // free image gen — seed from prompt hash for stability
-            var s = String(prompt || 'image');
-            var seed = 0;
-            for (var i = 0; i < s.length; i++) seed = ((seed << 5) - seed + s.charCodeAt(i)) | 0;
-            seed = Math.abs(seed) % 1000000;
-            var encoded = encodeURIComponent(s).slice(0, 1800);
-            var url = 'https://image.pollinations.ai/prompt/' + encoded + '?width=768&height=768&nologo=true&seed=' + seed + '&model=flux';
-            try {
-                var pk = (typeof getPollinationsKey === 'function' ? getPollinationsKey() : '') || '';
-                if (pk) url += '&key=' + encodeURIComponent(pk);
-            } catch (e) { }
-            return url;
-        }
-
-        async function expandImagePrompt(rawPrompt) {
-            // Prefer local engine to expand prompt; cloud only if local unavailable
-            try {
-                const expanded = await callLLM([
-                    {
-                        role: 'system',
-                        content:
-                            'You write ONE image prompt (max 70 words). Describe composition clearly: how many subjects, pose, interaction (e.g. two cats hugging each other with paws around bodies), setting, style. Never merge two subjects into one. No text in image. Output ONLY the prompt.' +
-                            'If animals/objects appear, describe each species accurately (e.g. dog = snout, floppy or pointed ears, paws, fur — not another cat). ' +
-                            'Name distinct subjects clearly. Include style: realistic photo unless user asked otherwise. ' +
-                            'Output ONLY the prompt, no quotes or explanation.'
-                    },
-                    { role: 'user', content: rawPrompt }
-                ], (cfg && cfg.fastModel) || 'llama-3.1-8b-instant', 0.4);
-                return (expanded && expanded.trim()) ? expanded.trim().replace(/^["']|["']$/g, '') : rawPrompt;
-            } catch (e) {
-                return rawPrompt + ', highly detailed, realistic photo, accurate anatomy';
-            }
-        }
-
-
-        function wantsVideoGen(q) {
-            var s = (q || '').toLowerCase().trim();
-            if (/\b(video|clip|animation|movie|film|mp4)\b/.test(s) &&
-                /\b(make|create|generate|render|produce|shoot|can you)\b/.test(s)) return true;
-            if (/^(animate|video)\b/.test(s)) return true;
-            if (/\b(turn|convert)\b.{0,40}\b(video|clip|animation)\b/.test(s)) return true;
-            return false;
-        }
-
-        function extractVideoPrompt(q) {
-            var p = (q || '').trim();
-            p = p.replace(/^(please\s+)?(can you\s+)?(make|create|generate|render|produce|shoot)\s+(me\s+)?(an?\s+)?(short\s+)?(video|clip|animation|movie|film)\s+(of\s+|about\s+|showing\s+)?/i, '');
-            p = p.replace(/^(an?\s+)?(video|clip|animation)\s+(of\s+|about\s+)?/i, '');
-            p = p.trim() || q.trim();
-            return p.slice(0, 500);
-        }
-
-        function pollinationsVideoUrl(prompt, opts) {
-            opts = opts || {};
-            var encoded = encodeURIComponent(String(prompt || 'cinematic scene')).slice(0, 1500);
-            var duration = opts.duration || 4;
-            var params = ['nologo=true', 'duration=' + duration];
-            if (opts.aspect) params.push('aspectRatio=' + encodeURIComponent(opts.aspect));
-            if (opts.seed != null) params.push('seed=' + opts.seed);
-            // Optional API key (publishable pk_ works client-side)
-            var key = '';
-            try {
-                key = (typeof getPollinationsKey === 'function' ? getPollinationsKey() : '') || '';
-            } catch (e) { }
-            if (key) params.push('key=' + encodeURIComponent(key));
-            // Unified gen API
-            return 'https://gen.pollinations.ai/video/' + encoded + '?' + params.join('&');
-        }
-
-        async function expandVideoPrompt(rawPrompt) {
-            try {
-                var expanded = await callLLM([
-                    {
-                        role: 'system',
-                        content:
-                            'You write ONE short text-to-video prompt (max 60 words). Describe motion clearly: camera move, subject action, environment, lighting, style. No text on screen. Output ONLY the prompt.'
-                    },
-                    { role: 'user', content: rawPrompt }
-                ], (cfg && cfg.fastModel) || 'llama-3.1-8b-instant', 0.35);
-                return (expanded && expanded.trim()) ? expanded.trim().replace(/^["']|["']$/g, '') : rawPrompt;
-            } catch (e) {
-                return rawPrompt + ', smooth camera motion, cinematic lighting';
-            }
-        }
-
-        async function makeTypingClip(text) {
-            var line = String(text || 'yasso is great').replace(/\s+/g, ' ').slice(0, 80);
-            var canvas = document.createElement('canvas');
-            canvas.width = 960; canvas.height = 540;
-            var ctx = canvas.getContext('2d');
-            var stream = canvas.captureStream(30);
-            var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-            var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 1200000 });
-            var chunks = [];
-            rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-            var done = new Promise(function (res) { rec.onstop = function () { res(URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }))); }; });
-            rec.start();
-            var t0 = performance.now();
-            var typed = '';
-            await new Promise(function (finish) {
-                function frame(now) {
-                    var sec = (now - t0) / 1000;
-                    var n = Math.min(line.length, Math.floor(sec * 12));
-                    typed = line.slice(0, n);
-                    ctx.fillStyle = '#020805';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.fillStyle = '#00ff41';
-                    ctx.font = '22px Consolas, monospace';
-                    ctx.fillText('C:\\vault\\echo>', 40, 80);
-                    ctx.fillText(typed + ((Math.floor(sec * 2) % 2) ? '_' : ''), 40, 130);
-                    ctx.font = '16px Consolas, monospace';
-                    ctx.fillStyle = '#3dff8a';
-                    ctx.fillText('[ ECHO VIDEO · local clip ]', 40, 500);
-                    if (sec < 5) requestAnimationFrame(frame);
-                    else finish();
-                }
-                requestAnimationFrame(frame);
-            });
-            rec.stop();
-            return done;
-        }
-        async function generateVideo(q) {
-            var prompt = extractVideoPrompt(q);
-            toast('Rendering local clip…');
-            var playUrl = '';
-            try { playUrl = await makeTypingClip(prompt); } catch (e) { playUrl = ''; }
-            if (!playUrl) {
-                var key = '';
-                try { key = getPollinationsKey() || ''; } catch (e2) { }
-                if (key) playUrl = pollinationsVideoUrl(prompt, { duration: 4, aspect: '16:9' });
-            }
-            if (!playUrl) throw new Error('Could not render a clip in this browser');
-
-            var html =
-                '<div class="bubble">' +
-                'Local typing clip from your text.<br>' +
-                '<span style="color:var(--muted);font-size:11px">Prompt: ' + escapeHtml(prompt) + '</span>' +
-                '<div class="gen-video-wrap"><video class="gen-video" controls playsinline autoplay src="' + playUrl + '"></video></div>' +
-                '<p style="margin-top:8px"><a class="icon-round" href="' + playUrl + '" download="echo-video.webm" title="Download"><i class="fa-sharp fa-regular fa-circle-down"></i></a></p>' +
-                '</div>';
-
-            lastUsedModel = 'echo-video';
-            return {
-                ai: 'Generated video: ' + prompt,
-                displayHtml:
-                    '<div class="meta">ECHO<span class="tag echo">video</span><span class="tag model">ECHO Video</span></div>' + html,
-                tags: ['video'],
-                sources: [],
-                model: 'echo-video',
-                videoUrl: playUrl,
-                videoPrompt: prompt
-            };
-        }
-
-
-        async function generateImage(q) {
-            const raw = extractImagePrompt(q);
-            toast('Studying subjects + generating…');
-            var prompt = await expandImagePrompt(raw);
-            prompt = enhanceImagePrompt(prompt);
-            const url = pollinationsUrl(prompt);
-
-            await new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve();
-                img.onerror = () => reject(new Error('Image service failed to load. Try again or check network.'));
-                img.src = url;
-            });
-
-            const html = '<div class="bubble">' +
-                'Built from a detailed visual plan, then generated from scratch.<br>' +
-                '<span style="color:var(--muted);font-size:11px">Prompt: ' + escapeHtml(prompt) + '</span>' +
-                '<div class="gen-img-wrap"><img class="gen-img" src="' + url + '" alt="generated"/>' +
-                '<div class="gen-img-caption">ECHO Vision · right-click to save</div></div></div>';
-
-            return {
-                ai: 'Generated image from visual plan: ' + prompt,
-                displayHtml: '<div class="meta">ECHO<span class="tag echo">image</span><span class="tag model">ECHO Vision</span></div>' + html,
-                tags: ['image'],
-                sources: [],
-                model: 'ECHO Vision',
-                imageUrl: url,
-                imagePrompt: prompt
-            };
-        }
-
-        async function generate(q) {
-            const lower = q.toLowerCase();
-            var abuseHits = detectAbuse(q);
-            if (abuseHits.length) {
-                try { await logAbuseEvent(q, abuseHits); } catch (e) { }
-                toast('Suspicious prompt flagged', true);
-                return {
-                    ai: 'Request blocked for safety (' + abuseHits.join(', ') + '). This was logged for the owner.',
-                    tags: ['blocked'],
-                    sources: []
-                };
-            }
-
-            // Video generation
-            if (wantsVideoGen(q) && !attachments.some(a => a.type === 'image')) {
-                try {
-                    return await generateVideo(q);
-                } catch (err) {
-                    return {
-                        ai: 'Video generation failed: ' + err.message +
-                            '. Tip: add a free key from enter.pollinations.ai into POLLINATIONS_API_KEY in echo_Ai.html, or try a shorter prompt.',
-                        tags: ['error'],
-                        sources: []
-                    };
-                }
-            }
-
-            // Image generation / re-show
-            if (wantsImageGen(q) && !attachments.some(a => a.type === 'image')) {
-                const s = q.toLowerCase();
-                const onlyShow = /\b(show|see|display|where is|what about)\b/.test(s) &&
-                    !/\b(make|create|generate|draw|paint|regenerate|redo|another)\b/.test(s);
-                if (onlyShow) {
-                    const conv = getActive && getActive();
-                    const lastImg = conv && conv.messages && [...conv.messages].reverse().find(m => m.imageUrl);
-                    if (lastImg && lastImg.imageUrl) {
-                        const html = '<div class="bubble">Here is the image from this chat:' +
-                            '<div class="gen-img-wrap"><img class="gen-img" src="' + lastImg.imageUrl + '" alt="generated"/>' +
-                            '<div class="gen-img-caption">' + escapeHtml(lastImg.imagePrompt || '') + '</div></div></div>';
-                        return {
-                            ai: lastImg.content || 'Previously generated image',
-                            displayHtml: '<div class="meta">ECHO<span class="tag echo">image</span></div>' + html,
-                            tags: ['image'],
-                            sources: [],
-                            model: 'history',
-                            imageUrl: lastImg.imageUrl,
-                            imagePrompt: lastImg.imagePrompt
-                        };
-                    }
-                }
-                try {
-                    return await generateImage(q);
-                } catch (err) {
-                    return { ai: 'Image generation failed: ' + err.message, tags: ['error'], sources: [] };
-                }
-            }
-
-            const cached = await getCache(q);
-            if (cached && cached.ai_answer && !attachments.length) {
-                const pill = document.getElementById('cacheStatus');
-                pill.classList.add('hit');
-                pill.textContent = 'CACHE HIT';
-                toast('Served from cache (no API call)');
-                return {
-                    ai: cached.ai_answer,
-                    human: cached.human_answer || null,
-                    tags: ['cache'],
-                    sources: cached.sources || [],
-                    model: 'cache'
-                };
-            }
-            const pill = document.getElementById('cacheStatus');
-            pill.classList.remove('hit');
-            pill.textContent = 'CACHE';
-
-            if (!attachments.length && !wantsVideoGen(q) && !wantsImageGen(q)) {
-                const local = localLookup(q);
-                if (local && mode === 'normal') {
-                    lastUsedModel = 'local';
-                    return { ai: local, tags: ['local'], sources: [], model: 'local' };
-                }
-            }
-
-            // Knowledge database — prefer as context for the model (not a raw CSV dump)
-            var knowledgeHit = null;
-            try {
-                var know = await getEchoKnowledge();
-                knowledgeHit = searchKnowledgeLocal(q, know);
-            } catch (e) { }
-
-            // Local Ollama engine before cloud
-            var hasLocal = false;
-            try { hasLocal = await checkOllama(); } catch (e) { }
-            if (hasLocal || getCleanApiKey()) {
-                try {
-                    if (hasLocal) toast('Using local engine…');
-                    const result = await generateAI(q);
-                    if (!result) return { ai: 'Empty response from model.', tags: ['error'], sources: [] };
-                    const tags = ['echo'];
-                    if (String(result.model || lastUsedModel || '').indexOf('ollama') >= 0) tags.push('local');
-                    if (attachments.some(a => a.type === 'image')) tags.push('vision');
-                    if (!attachments.length) await setCache(q, result.ai, result.human, result.sources);
-                    return { ai: result.ai, human: result.human, tags, sources: result.sources, model: result.model };
-                } catch (err) {
-                    return { ai: 'Error: ' + err.message, tags: ['error'], sources: [] };
-                }
-            }
-
-            // Nothing available
-            return {
-                ai: 'No answer in cache, knowledge database, or local engine, and no cloud key is set. Feed knowledge in Admin, start Ollama, or add a cloud API key for fallback only.',
-                tags: ['error'],
-                sources: []
-            };
-        }
-
-        // ─── ATTACHMENTS (multi) ───
         function renderAttachments() {
             const box = document.getElementById('attachPreview');
-            box.innerHTML = '';
-            attachments.forEach((a, i) => {
-                const chip = document.createElement('div');
-                chip.className = 'chip';
-                if (a.type === 'image' && a.dataUrl) {
-                    chip.innerHTML = '<img src="' + a.dataUrl + '" alt=""/><span>' + escapeHtml(a.name) + '</span><span class="x" data-i="' + i + '">×</span>';
-                } else {
-                    chip.innerHTML = '<span>📄 ' + escapeHtml(a.name) + '</span><span class="x" data-i="' + i + '">×</span>';
-                }
-                chip.querySelector('.x').onclick = () => { attachments.splice(i, 1); renderAttachments(); };
-                box.appendChild(chip);
-            });
+            box.innerHTML = attachments.map((a, i) => `<div class="chip">${a.name.slice(-25)} <span class="x" onclick="attachments.splice(${i},1); renderAttachments();">×</span></div>`).join('');
         }
 
-        function fileToDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const r = new FileReader();
-                r.onload = () => resolve(r.result);
-                r.onerror = reject;
-                r.readAsDataURL(file);
-            });
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+        function setMode(m) {
+            currentMode = m;
+            document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+            promptEl.placeholder = m === 'text' ? 'Message ECHO...' : `Describe the image...`;
         }
 
-        async function addFiles(fileList, forceImage) {
-            for (const file of fileList) {
-                if (forceImage || file.type.startsWith('image/')) {
-                    if (!file.type.startsWith('image/')) continue;
-                    const dataUrl = await fileToDataUrl(file);
-                    attachments.push({ type: 'image', name: file.name, dataUrl });
-                } else if (file.type.startsWith('text') || /\.(txt|md|json|csv|js|ts|html|css|py|java|c|cpp|xml|log)$/i.test(file.name)) {
-                    const text = await file.text();
-                    attachments.push({ type: 'file', name: file.name, text: text.slice(0, 40000) });
-                } else {
-                    attachments.push({ type: 'file', name: file.name, text: '[binary: ' + file.name + ' — name only]' });
-                }
-            }
-            renderAttachments();
-            if (fileList.length) toast(fileList.length + ' file(s) attached');
-        }
+        async function generateMedia(type, prompt) {
+            const conv = conversations.find(c => c.id === activeConvId);
+            let mediaHtml = '';
+            const encodedPrompt = encodeURIComponent(prompt);
+            const seed = Math.floor(Math.random() * 999999);
+            const apiUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&nologo=true&seed=${seed}`;
 
-        document.getElementById('imgInput').onchange = async (e) => {
-            await addFiles(e.target.files, true);
-            e.target.value = '';
-        };
-        document.getElementById('fileInput').onchange = async (e) => {
-            await addFiles(e.target.files, false);
-            e.target.value = '';
-        };
-        document.addEventListener('paste', async (e) => {
-            const items = e.clipboardData && e.clipboardData.items;
-            if (!items) return;
-            for (const item of items) {
-                if (item.type.startsWith('image/')) {
-                    const file = item.getAsFile();
-                    if (!file) continue;
-                    const dataUrl = await fileToDataUrl(file);
-                    attachments.push({ type: 'image', name: 'paste.png', dataUrl });
-                    renderAttachments();
-                    toast('Image pasted');
-                }
-            }
-        });
+            mediaHtml = `<div style="padding:10px;background:#2a2a2a;border-radius:6px;">🎨 <strong>Generating Image...</strong></div>`;
+            conv.messages.push({ role: 'user', content: `[IMAGE GEN]: ${prompt}` });
+            conv.messages.push({ role: 'ai', content: mediaHtml });
+            saveConversations(); renderChat();
 
-        // ─── SEND ───
-        var _sendBusy = false;
-        async function send() {
-            if (_sendBusy) return;
-            _sendBusy = true;
-            try { await sendNow(); } finally { _sendBusy = false; }
-        }
-        async function sendNow() {
-            let q = promptEl.value.trim();
-            const fileTexts = attachments.filter(a => a.type === 'file' && a.text).map(a =>
-                '\n\n--- file: ' + a.name + ' ---\n' + a.text
-            ).join('');
-            if (fileTexts) q = (q || 'Summarize / answer about the attached file(s).') + fileTexts;
-            if (!q && !attachments.some(a => a.type === 'image')) return;
-
-            let attHtml = '';
-            attachments.forEach(a => {
-                if (a.type === 'image' && a.dataUrl) {
-                    attHtml += '<div style="margin-top:6px"><img src="' + a.dataUrl + '" style="max-width:200px;max-height:120px;border:1px solid #0d3d1f;border-radius:3px"/></div>';
-                } else if (a.type === 'file') {
-                    attHtml += '<div style="margin-top:4px;font-size:10px;color:#3d7a4f">[file] ' + escapeHtml(a.name) + '</div>';
-                }
-            });
-
-            const displayText = promptEl.value.trim() || (attachments.some(a => a.type === 'image') ? '[image]' : '[files]');
-            promptEl.value = '';
-            const userHtml = renderUserBubble(displayText, attHtml);
-            addMsgDom('user', userHtml, true);
-            appendToActive({ role: 'user', content: displayText, attachHtml: attHtml, ts: Date.now() });
-
-            sendBtn.disabled = true;
-
-            var result;
             try {
-                result = await Promise.race([
-                    generate(q || 'What is in this image?'),
-                    new Promise(function (_, rej) { setTimeout(function () { rej(new Error('Timed out after 45s — check API key / local engine')); }, 45000); })
-                ]);
-            } catch (err) {
-                result = { ai: 'Error: ' + (err.message || err), tags: ['error'], sources: [] };
-            }
-            attachments = [];
-            renderAttachments();
+                await new Promise(r => setTimeout(r, 3000));
+                mediaHtml = `<div style="position:relative; display:inline-block; margin-top:10px; border-radius:8px; overflow:hidden; border:1px solid var(--border);"><img src="${apiUrl}" style="max-width:100%; display:block;"><div style="position:absolute; bottom:0; right:0; background:rgba(0,0,0,0.7); color:#fff; padding:4px 8px; font-size:10px;">CYBERVAULT</div></div>`;
+            } catch (e) { mediaHtml = `<div style="color:#ef4444;">Generation failed.</div>`; }
 
-            const aiHtml = result.displayHtml || renderAIResponse(result);
-            addMsgDom('ai', aiHtml, true);
-            appendToActive({
-                role: 'assistant',
-                content: result.ai || '',
-                displayHtml: aiHtml,
-                tags: result.tags,
-                sources: result.sources,
-                imageUrl: result.imageUrl || null,
-                imagePrompt: result.imagePrompt || null,
-                ts: Date.now()
-            });
-
-            sendBtn.disabled = false;
-            promptEl.focus();
+            conv.messages.pop(); conv.messages.push({ role: 'ai', content: mediaHtml });
+            saveConversations(); renderChat();
         }
 
-        promptEl.addEventListener('keydown', e => {
-            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+        async function sendMessage() {
+            const text = promptEl.value.trim();
+            if (!text && attachments.length === 0) return;
+
+            if (currentMode !== 'text') {
+                promptEl.value = '';
+                generateMedia(currentMode, text);
+                return;
+            }
+
+            const conv = conversations.find(c => c.id === activeConvId);
+            let displayText = text, apiText = text;
+
+            if (attachments.length > 0) {
+                displayText += `\n[Attached ${attachments.length} files]`;
+                apiText += "\n\n--- ATTACHED FILES ---\n";
+                let currentLength = apiText.length;
+                for (let a of attachments) {
+                    let str = `File: ${a.name}\n${a.data}\n---\n`;
+                    if (currentLength + str.length > 50000) { apiText += `\n[TRUNCATED DUE TO LIMITS]\n`; break; }
+                    apiText += str; currentLength += str.length;
+                }
+            }
+
+            conv.messages.push({ role: 'user', content: displayText });
+            if (conv.title === 'New Conversation') conv.title = text.slice(0, 30) + '...';
+            saveConversations(); renderSidebar(); renderChat();
+
+            promptEl.value = ''; attachments = []; renderAttachments(); sendBtn.disabled = true;
+
+            const loadingContainer = document.createElement('div');
+            loadingContainer.className = 'msg-container ai';
+            loadingContainer.innerHTML = `<div class="avatar ai">E</div><div class="bubble" style="color:var(--text-muted);">Thinking...</div>`;
+            chatEl.appendChild(loadingContainer);
+            chatEl.scrollTop = chatEl.scrollHeight;
+
+            try {
+                await loadSettings();
+                const apiKey = RUNTIME_KEYS.openrouter;
+                if (!apiKey) throw new Error("Owner has not configured the API Key.");
+
+                const selectedModel = document.getElementById('modelSelector').value;
+
+                const messages = [{ role: 'system', content: getSystemPrompt() }];
+                conv.messages.slice(-6).forEach(m => {
+                    if (!m.content.startsWith('<img') && !m.content.startsWith('<div')) {
+                        messages.push({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.content });
+                    }
+                });
+                messages[messages.length - 1].content = apiText;
+
+                // ── FIX: Lowered max_tokens to 1000 to prevent 402 credit errors ──
+                const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}`, 'HTTP-Referer': window.location.origin },
+                    body: JSON.stringify({ model: selectedModel, messages, max_tokens: 1000, temperature: 0.5 })
+                });
+
+                if (!res.ok) throw new Error(`API Error: ${await res.text()}`);
+                const data = await res.json();
+                let aiText = data.choices[0].message.content;
+
+                if (aiText.includes('[THREAT_DETECTED]')) {
+                    logThreat(text);
+                    aiText = "Access denied. This incident has been reported to the system administrator.";
+                }
+
+                loadingContainer.remove();
+                conv.messages.push({ role: 'ai', content: aiText });
+                saveConversations(); renderChat();
+            } catch (error) {
+                loadingContainer.remove();
+                const errContainer = document.createElement('div');
+                errContainer.className = 'msg-container ai';
+                errContainer.innerHTML = `<div class="avatar ai" style="background:#ef4444;">!</div><div class="bubble" style="color:#ef4444;">${String(error.message).replace(/</g, '&lt;')}</div>`;
+                chatEl.appendChild(errContainer);
+            } finally {
+                sendBtn.disabled = false; promptEl.focus();
+            }
+        }
+
+        promptEl.addEventListener('input', function () { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; });
+        promptEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+        initUser().then(() => {
+            renderLinks();
+            loadSettings().then(() => loadConversations());
         });
-
-        // boot
-        loadConversations();
-
-        // Boot: load API vault + knowledge + ollama (always)
-        (async function echoBoot() {
-            try { await loadRuntimeKeysFromDb(); } catch (e) { console.warn(e); }
-            try { updatePills(); } catch (e) { }
-            try { await checkOllama(); } catch (e) { }
-            try { await getEchoKnowledge(); } catch (e) { }
-            try { updatePills(); } catch (e) { }
-        })();
-
     </script>
 </body>
 

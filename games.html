@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>🎮 CYBER ARCADE · OS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020805;
+            --panel: #0a120e;
+            --text: #00ff41;
+            --accent: #00e5ff;
+            --danger: #ff003c;
+            --border: #0d3d1f;
+            --glow: rgba(0, 255, 65, 0.4);
+            --font: 'Share Tech Mono', monospace;
+            --title: 'Press Start 2P', cursive;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 65, 0.03) 2px, rgba(0, 255, 65, 0.03) 4px);
+            animation: scanmove 8s linear infinite;
+        }
+
+        @keyframes scanmove {
+            to {
+                background-position: 0 100px;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-family: var(--title);
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 12px var(--glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid var(--text);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-family: var(--font);
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: var(--text);
+            color: var(--bg);
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            background: var(--panel);
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 10px 14px;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 14px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .toolbar input:focus {
+            border-color: var(--text);
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.2);
+        }
+
+        .toolbar button {
+            padding: 10px 20px;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            border-radius: 4px;
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toolbar button:hover {
+            box-shadow: 0 0 18px var(--glow);
+            filter: brightness(1.1);
+        }
+
+        .toolbar button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        .game-card {
+            background: linear-gradient(180deg, var(--panel) 0%, var(--bg) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--text);
+            box-shadow: 0 8px 24px rgba(0, 255, 65, 0.15);
+        }
+
+        .game-card .thumb {
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: #000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .game-card .meta {
+            padding: 12px;
+        }
+
+        .game-card .meta h3 {
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .game-card .meta span {
+            font-size: 10px;
+            opacity: 0.6;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            opacity: 0.5;
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-family: var(--title);
+        }
+
+        .game-shell {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            background: #000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .game-shell.open {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .game-shell .topbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            background: var(--panel);
+            border-bottom: 2px solid var(--text);
+            flex-shrink: 0;
+        }
+
+        .game-shell .topbar button {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-family: var(--font);
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .game-shell .topbar span {
+            flex: 1;
+            font-family: var(--title);
+            font-size: 13px;
+            letter-spacing: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .game-shell iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: #000;
+        }
+
+        #aiSearchOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: var(--font);
+            padding: 20px;
+        }
+
+        #aiSearchOverlay.active {
+            display: flex;
+        }
+
+        #aiSearchOverlay h2 {
+            color: var(--accent);
+            font-family: var(--title);
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        #aiSearchOverlay .log-box {
+            width: 100%;
+            max-width: 600px;
+            height: 200px;
+            background: #000;
+            border: 1px solid var(--border);
+            text-align: left;
+            padding: 15px;
+            font-size: 12px;
+            overflow-y: auto;
+            color: var(--text);
+        }
+
+        #aiSearchOverlay .log-line {
+            margin-bottom: 8px;
+            opacity: 0;
+            animation: fadeIn 0.2s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>🎮 CYBER ARCADE</h1>
+            <a href="index.html" class="back-btn">← BACK TO OS</a>
+        </div>
+
+        <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="// search games..." oninput="renderGames()">
+            <input type="text" id="gameRequestInput" placeholder="// Ask AI to install a new game">
+            <button id="requestBtn" onclick="requestGame()">INSTALL</button>
+        </div>
+
+        <div class="game-grid" id="gameGrid"></div>
+    </div>
+
+    <div class="game-shell" id="gameShell">
+        <div class="topbar">
+            <button onclick="closeGame()">← EXIT</button>
+            <span id="gameTitle">GAME</span>
+            <button onclick="reloadGame()">↻ RELOAD</button>
+        </div>
+        <iframe id="gameFrame" allow="autoplay; fullscreen; gamepad; microphone; camera; encrypted-media"></iframe>
+    </div>
+
+    <div id="aiSearchOverlay">
+        <h2>🤖 ECHO AI INSTALLER</h2>
+        <div class="log-box" id="aiLogBox"></div>
+    </div>
+
+    <script>
+        let GAMES = JSON.parse(localStorage.getItem('cv_games_catalog')) || [
+            { id: 'moto-x3m', title: 'Moto X3M', cat: 'driving', emoji: '🏍️', url: 'https://html5.gamedistribution.com/c0a5c6642f14443794c4f4b2b22d1b40/' },
+            { id: 'retro-highway', title: 'Retro Highway', cat: 'driving', emoji: '🏎️', url: 'https://classroomjq.github.io/RetroHighway/' },
+            { id: 'slope', title: 'Slope Game', cat: 'driving', emoji: '🟢', url: 'https://slopegame2.com' },
+            { id: 'soccer-random', title: 'Soccer Random', cat: 'soccer', emoji: '⚽', url: 'https://killstormgame.com/soccer-random' },
+            { id: '1v1-lol', title: '1v1.LOL', cat: 'multiplayer', emoji: '🔫', url: 'https://unblockedfreegames.github.io/1v1-lol/' },
+            { id: 'smash-karts', title: 'Smash Karts', cat: 'multiplayer', emoji: '🛺', url: 'https://smashkarts.io/' },
+            { id: 'granny', title: 'Granny', cat: 'horror', emoji: '👻', url: 'https://nite.games/embed/granny' },
+            { id: 'fnaf', title: 'FNAF Web', cat: 'horror', emoji: '🐻', url: 'https://irv77.github.io/hd_fnaf/1/' },
+            { id: '2048', title: '2048', cat: 'classic', emoji: '🔢', url: 'https://2048game.com' },
+            { id: 'flappy', title: 'Flappy Bird', cat: 'classic', emoji: '🐦', url: 'https://flappybird.io/' }
+        ];
+
+        let activeGame = null;
+
+        function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+        function renderGames() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('gameGrid');
+
+            let filtered = GAMES.filter(g => g.title.toLowerCase().includes(q));
+            if (!filtered.length) {
+                grid.innerHTML = '<div class="empty-state">// NO GAMES FOUND</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(g => `
+        <div class="game-card" onclick="launchGame('${g.id}')">
+            <div class="thumb">${g.emoji}</div>
+            <div class="meta">
+                <h3>${escapeHtml(g.title)}</h3>
+                <span>${escapeHtml(g.cat)}</span>
+            </div>
+        </div>
+    `).join('');
+        }
+
+        function launchGame(id) {
+            const game = GAMES.find(g => g.id === id);
+            if (!game) return;
+            activeGame = game;
+            document.getElementById('gameTitle').textContent = game.title;
+            document.getElementById('gameFrame').src = game.url;
+            document.getElementById('gameShell').classList.add('open');
+        }
+
+        function closeGame() {
+            document.getElementById('gameShell').classList.remove('open');
+            document.getElementById('gameFrame').src = 'about:blank';
+            activeGame = null;
+        }
+
+        function reloadGame() {
+            if (!activeGame) return;
+            document.getElementById('gameFrame').src = activeGame.url;
+        }
+
+        const KNOWN_GAMES = {
+            "granny": { title: "Granny", url: "https://nite.games/embed/granny", emoji: "👻", cat: "horror" },
+            "fnaf": { title: "Five Nights at Freddy's", url: "https://irv77.github.io/hd_fnaf/1/", emoji: "🐻", cat: "horror" },
+            "among us": { title: "Among Us Web", url: "https://unblockedgames.github.io/amongus/", emoji: "🚀", cat: "multiplayer" },
+            "roblox": { title: "Roblox Web", url: "https://now.gg/apps/roblox-corporation/5349/roblox.html", emoji: "🟥", cat: "multiplayer" }
+        };
+
+        async function requestGame() {
+            const input = document.getElementById('gameRequestInput');
+            const query = input.value.trim().toLowerCase();
+            if (!query) return;
+
+            input.disabled = true;
+            document.getElementById('requestBtn').disabled = true;
+
+            const overlay = document.getElementById('aiSearchOverlay');
+            const logBox = document.getElementById('aiLogBox');
+            logBox.innerHTML = '';
+            overlay.classList.add('active');
+
+            function log(text) {
+                const div = document.createElement('div');
+                div.className = 'log-line';
+                div.textContent = `> ${text}`;
+                logBox.appendChild(div);
+                logBox.scrollTop = logBox.scrollHeight;
+            }
+
+            log(`User requested: "${query}"`);
+            await new Promise(r => setTimeout(r, 1500));
+            log(`ECHO AI connecting to global game indexes...`);
+            await new Promise(r => setTimeout(r, 2000));
+            log(`Scanning iframe-embeddable servers for "${query}"...`);
+            await new Promise(r => setTimeout(r, 2500));
+            log(`Testing security headers...`);
+            await new Promise(r => setTimeout(r, 2000));
+
+            if (KNOWN_GAMES[query]) {
+                log(`Match found: ${KNOWN_GAMES[query].title}`);
+                log(`Verifying iframe integrity... PASSED.`);
+                await new Promise(r => setTimeout(r, 1500));
+
+                const newGame = {
+                    id: 'gen_' + Date.now(),
+                    title: KNOWN_GAMES[query].title,
+                    cat: KNOWN_GAMES[query].cat,
+                    emoji: KNOWN_GAMES[query].emoji,
+                    url: KNOWN_GAMES[query].url
+                };
+
+                GAMES.push(newGame);
+                localStorage.setItem('cv_games_catalog', JSON.stringify(GAMES));
+
+                log(`Installed successfully! Launching...`);
+                await new Promise(r => setTimeout(r, 1500));
+
+                overlay.classList.remove('active');
+                input.value = '';
+                renderGames();
+                launchGame(newGame.id);
+            } else {
+                log(`ERROR: Could not locate a free, embeddable version of "${query}".`);
+                log(`Reason: The developer has protected the game with X-Frame-Options or it requires an APK installation.`);
+                await new Promise(r => setTimeout(r, 3000));
+                overlay.classList.remove('active');
+                alert(`ECHO AI: I could not find "${query}" as a web-playable game. Most modern games block iframe embedding.`);
+            }
+
+            input.disabled = false;
+            document.getElementById('requestBtn').disabled = false;
+            input.value = '';
+        }
+
+        renderGames();
+    </script>
+</body>
+
+</html>

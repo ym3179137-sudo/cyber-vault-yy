@@ -4,24 +4,115 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Panel · CipherVault</title>
+    <title>Admin Panel · CyberVault</title>
     <link rel="stylesheet" href="global.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet" />
+    <!-- Added Supabase directly to ensure sb is available -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .panel {
+            transition: box-shadow 0.25s, border-color 0.25s;
+        }
+
+        .panel:hover {
+            box-shadow: 0 0 24px rgba(0, 255, 65, 0.18);
+        }
+
+        .admin-row {
+            transition: background 0.15s, padding-left 0.15s;
+        }
+
+        .admin-row:hover {
+            background: rgba(0, 255, 65, 0.05);
+            padding-left: 10px;
+        }
+
+        .btn {
+            transition: transform 0.15s, box-shadow 0.2s, filter 0.15s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 16px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-danger {
+            border-color: #ff003c !important;
+            color: #ff003c !important;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 0 16px rgba(255, 0, 60, 0.5);
+        }
+
+        #broadcastOut {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 8px;
+            min-height: 16px;
+        }
+
+        .admin-toolbar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .admin-toolbar input {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .admin-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border: 1px solid rgba(0, 255, 65, 0.25);
+            border-radius: 999px;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+
+        .admin-stat b {
+            color: #00f5ff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+        }
+    </style>
 </head>
 
 <body>
     <div class="scanlines"></div>
     <div id="toast"></div>
+
     <div class="panel" style="max-width:1200px; margin:0 auto;">
-        <div style="display:flex; justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
             <h2 style="font-family:'Press Start 2P';">⚡ ADMIN PANEL</h2>
-            <div><span class="user-name">User</span> <button class="btn btn-secondary"
-                    onclick="logout()">LOGOUT</button> <a href="dashboard.html" class="btn btn-secondary">←
-                    DASHBOARD</a></div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <span class="user-name" id="adminUserTag">User</span>
+                <!-- Fixed inline scope by removing onclick and using ID -->
+                <button class="btn btn-secondary" id="logoutBtn">LOGOUT</button>
+                <a href="dashboard.html" class="btn btn-secondary">← DASHBOARD</a>
+            </div>
         </div>
+        <div id="adminStats" style="margin-top:14px;"></div>
     </div>
 
     <div class="panel" style="max-width:1200px; margin:0 auto;">
         <h3>👥 Manage Users</h3>
+        <div class="admin-toolbar">
+            <input type="text" id="userSearch" placeholder="// filter by username or email" oninput="renderUsers()" />
+            <button class="btn btn-secondary" id="refreshUsersBtn">↻ REFRESH</button>
+        </div>
         <div id="usersList"></div>
     </div>
 
@@ -30,32 +121,90 @@
         <input type="text" id="broadcastMsg" placeholder="Message" style="margin-bottom:8px;">
         <input type="text" id="broadcastUrl" placeholder="Link (optional)" style="margin-bottom:8px;">
         <input type="text" id="broadcastIcon" placeholder="Icon (emoji)" value="📢" style="margin-bottom:8px;">
-        <button class="btn" onclick="sendBroadcast()">SEND</button>
+        <button class="btn" id="sendBroadcastBtn">SEND</button>
+        <div id="broadcastOut"></div>
     </div>
 
     <script type="module">
-        import { toast, getCurrentUser, getRows, updateRow, deleteRow, logout } from './script.js';
-        const user = await getCurrentUser();
-        if (!user) { window.location.href = 'index.html'; return; }
-        // Check admin
-        const { data } = await sb.from('users').select('admin').eq('id', user.id).single();
-        if (!data?.admin) { toast('Admin only', true); window.location.href = 'dashboard.html'; }
+        import { toast, getCurrentUser, getRows, updateRow, deleteRow, addRow, logout } from './script.js';
+
+        // Initialize Supabase directly (fixes the missing 'sb' import)
+        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let cachedUsers = [];
+        let me = null;
+
+        function escapeHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
 
         async function loadUsers() {
             try {
-                const users = await getRows('users');
-                document.getElementById('usersList').innerHTML = users.map(u => `
-          <div style="border-bottom:1px solid #007a1f; padding:8px 0;">
-            <strong>${u.username}</strong> (${u.email}) · ${u.verified ? '✅' : '❌'} Verified · ${u.approved ? '✅ Approved' : '⏳ Pending'}
-            <span style="float:right;">
-              ${!u.approved ? `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="approveUser('${u.id}', true)">Approve</button>` : `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="approveUser('${u.id}', false)">Reject</button>`}
-              <button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteUser('${u.id}')">🗑</button>
-            </span>
-          </div>
-        `).join('');
+                cachedUsers = await getRows('users');
+                renderUsers();
+                renderStats();
             } catch (e) { toast(e.message, true); }
         }
 
+        function renderStats() {
+            const total = cachedUsers.length;
+            const verified = cachedUsers.filter(u => u.verified).length;
+            const approved = cachedUsers.filter(u => u.approved).length;
+            const pending = cachedUsers.filter(u => !u.approved).length;
+            const admins = cachedUsers.filter(u => u.admin).length;
+
+            const box = document.getElementById('adminStats');
+            box.innerHTML = `
+                <span class="admin-stat">TOTAL <b>${total}</b></span>
+                <span class="admin-stat">VERIFIED <b>${verified}</b></span>
+                <span class="admin-stat">APPROVED <b>${approved}</b></span>
+                <span class="admin-stat">PENDING <b>${pending}</b></span>
+                <span class="admin-stat">ADMINS <b>${admins}</b></span>
+            `;
+
+            const nameTag = document.getElementById('adminUserTag');
+            if (nameTag && me) nameTag.textContent = me.username || 'admin';
+        }
+
+        function renderUsers() {
+            const q = (document.getElementById('userSearch').value || '').trim().toLowerCase();
+            const list = q
+                ? cachedUsers.filter(u =>
+                    String(u.username || '').toLowerCase().includes(q) ||
+                    String(u.email || '').toLowerCase().includes(q))
+                : cachedUsers;
+
+            if (!list.length) {
+                document.getElementById('usersList').innerHTML =
+                    '<div style="opacity:0.5;padding:14px;font-size:12px;letter-spacing:1px;">// NO MATCHING USERS</div>';
+                return;
+            }
+
+            document.getElementById('usersList').innerHTML = list.map(u => `
+                <div class="admin-row" style="border-bottom:1px solid #007a1f; padding:10px 8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <div>
+                        <strong>${escapeHtml(u.username)}</strong>
+                        <span style="opacity:0.7;font-size:11px;"> (${escapeHtml(u.email || '—')})</span>
+                        <span style="font-size:11px; margin-left:6px;">
+                            ${u.verified ? '✅' : '❌'} Verified · ${u.approved ? '✅ Approved' : '⏳ Pending'}
+                            ${u.admin ? ' · 👑 Admin' : ''}
+                        </span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        ${!u.approved
+                    ? `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="window.approveUser('${u.id}', true)">Approve</button>`
+                    : `<button class="btn btn-secondary" style="padding:4px 8px;" onclick="window.approveUser('${u.id}', false)">Reject</button>`}
+                        <button class="btn btn-danger" style="padding:4px 8px;" onclick="window.deleteUser('${u.id}')">🗑</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Attach functions to window so inline HTML onclick can find them
         window.approveUser = async function (id, approved) {
             try {
                 await updateRow('users', id, { approved });
@@ -77,16 +226,48 @@
             const message = document.getElementById('broadcastMsg').value.trim();
             const url = document.getElementById('broadcastUrl').value.trim();
             const icon = document.getElementById('broadcastIcon').value.trim() || '📢';
+            const out = document.getElementById('broadcastOut');
             if (!message) { toast('Message required', true); return; }
+
             try {
                 await addRow('broadcasts', { message, url, icon });
                 toast('Broadcast sent!');
+                out.textContent = '> sent at ' + new Date().toLocaleTimeString();
                 document.getElementById('broadcastMsg').value = '';
                 document.getElementById('broadcastUrl').value = '';
-            } catch (e) { toast(e.message, true); }
+            } catch (e) {
+                out.textContent = '! failed: ' + e.message;
+                toast(e.message, true);
+            }
         };
 
-        loadUsers();
+        // Initialize everything safely inside a function
+        async function init() {
+            const user = await getCurrentUser();
+            if (!user) {
+                window.location.href = 'index.html';
+                return; // Now safely inside an async function
+            }
+
+            const allUsersBoot = await getRows('users');
+            me = allUsersBoot.find(u => u.id === user.id);
+
+            if (!me || !me.admin) {
+                toast('Admin only', true);
+                setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+                return;
+            }
+
+            // Bind Event Listeners (fixes inline onclick scope)
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('refreshUsersBtn').addEventListener('click', loadUsers);
+            document.getElementById('sendBroadcastBtn').addEventListener('click', window.sendBroadcast);
+
+            loadUsers();
+        }
+
+        // Start the app
+        init();
     </script>
 </body>
 

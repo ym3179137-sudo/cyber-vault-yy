@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CYBERVAULT · UNBLOCKER</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cv-bg: #020805;
+            --cv-text: #00ff41;
+            --cv-accent: #00e5ff;
+            --cv-panel: #0a120e;
+            --cv-border: #0d3d1f;
+            --cv-glow: rgba(0, 255, 65, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--cv-bg);
+            color: var(--cv-text);
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            padding: 15px 20px;
+            background: var(--cv-panel);
+            border-bottom: 2px solid var(--cv-text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .header h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            text-shadow: 0 0 10px var(--cv-glow);
+        }
+
+        .header a {
+            color: var(--cv-text);
+            text-decoration: none;
+            border: 1px solid var(--cv-text);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .header a:hover {
+            background: var(--cv-text);
+            color: #000;
+            box-shadow: 0 0 15px var(--cv-glow);
+        }
+
+        .search-area {
+            padding: 20px;
+            background: var(--cv-bg);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-area input {
+            flex: 1;
+            padding: 12px 15px;
+            background: #000;
+            border: 1px solid var(--cv-border);
+            color: var(--cv-text);
+            font-family: inherit;
+            font-size: 16px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .search-area input:focus {
+            border-color: var(--cv-text);
+            box-shadow: 0 0 10px var(--cv-glow);
+        }
+
+        .search-area button {
+            padding: 12px 24px;
+            background: var(--cv-text);
+            color: #000;
+            border: none;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+
+        .search-area button:hover {
+            box-shadow: 0 0 20px var(--cv-glow);
+        }
+
+        .iframe-container {
+            flex: 1;
+            position: relative;
+            background: #111;
+        }
+
+        #proxyFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.1;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 65, 0.05) 2px, rgba(0, 255, 65, 0.05) 4px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanlines"></div>
+
+    <div class="header">
+        <h1>🛡️ CYBERVAULT UNBLOCKER</h1>
+        <a href="index.html">← BACK TO OS</a>
+    </div>
+
+    <div class="search-area">
+        <input type="text" id="urlInput" placeholder="Enter URL (e.g. youtube.com) or search..."
+            onkeypress="handleKeyPress(event)">
+        <button onclick="launchProxy()">UNBLOCK</button>
+    </div>
+
+    <div class="iframe-container">
+        <iframe id="proxyFrame" allow="fullscreen; camera; microphone; autoplay"></iframe>
+    </div>
+
+    <script>
+        // Note: For a fully functional proxy that bypasses X-Frame-Options, 
+        // you typically need a backend like Rammerhead or Ultraviolet. 
+        // This uses a public proxy string format to route the request.
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') launchProxy();
+        }
+
+        function launchProxy() {
+            let url = document.getElementById('urlInput').value.trim();
+            if (!url) return;
+
+            // If they typed a search term, send to Google (via proxy)
+            if (!url.includes('.') || url.includes(' ')) {
+                url = 'https://www.google.com/search?q=' + encodeURIComponent(url);
+            } else if (!url.startsWith('http')) {
+                url = 'https://' + url;
+            }
+
+            // Rebranded proxy routing
+            const proxyBase = 'https://gus.host/proxy/';
+            const finalUrl = proxyBase + url;
+
+            document.getElementById('proxyFrame').src = finalUrl;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECHO SUPERVISOR · CyberVault Control</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --panel: #151518;
+            --border: #27272a;
+            --text: #e4e4e7;
+            --muted: #71717a;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warn: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .secure-wrap {
+            display: none;
+            width: 100%;
+            height: 100vh;
+        }
+
+        #loadingScreen,
+        #errorScreen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #errorScreen {
+            display: none;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error-title {
+            color: var(--danger);
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .error-msg {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+
+        .btn-back {
+            padding: 10px 20px;
+            background: var(--border);
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: 100vh;
+        }
+
+        .sidebar h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: #1f1f23;
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: #10b98115;
+            color: var(--accent);
+            border-left: 2px solid var(--accent);
+        }
+
+        .main {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .status-pill {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: #10b98120;
+            color: var(--accent);
+            border: 1px solid #10b98140;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 300px;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--muted);
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #3f3f46;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--warn);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .analytics-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #d4d4d8;
+            background: #ffffff08;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .btn-approve {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loadingScreen">
+        <div class="spinner"></div>
+        <div style="color: var(--muted); font-size: 14px;">Connecting to Supervisory Network...</div>
+    </div>
+
+    <div id="errorScreen">
+        <div class="error-title" id="errTitle">Access Denied</div>
+        <div class="error-msg" id="errMsg">You do not have administrator permissions.</div>
+        <a href="index.html" class="btn-back">← Return to OS</a>
+    </div>
+
+    <div class="secure-wrap" id="secureWrap">
+        <aside class="sidebar">
+            <h1>⚡ ECHO SUPERVISOR</h1>
+            <a href="index.html" class="nav-item">← Back to OS</a>
+            <div class="nav-item active">📊 Dashboard</div>
+        </aside>
+
+        <main class="main">
+            <div class="header">
+                <h2>System Overview</h2>
+                <span class="status-pill" id="systemStatus">● ALL SYSTEMS NOMINAL</span>
+            </div>
+
+            <div class="grid">
+                <div class="panel" style="grid-column: span 2;">
+                    <h3>🧠 Daily AI Analysis <span style="font-size: 11px; color: var(--muted); font-weight: normal;"
+                            id="analysisDate"></span></h3>
+                    <div class="analytics-text" id="aiAnalysisText">Loading latest supervisor report...</div>
+                </div>
+
+                <div class="panel">
+                    <h3>🚧 Maintenance Mode</h3>
+                    <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">Locks the entire OS. Only you
+                        can bypass.</p>
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 14px; font-weight: 600;" id="maintenanceLabel">OFF</span>
+                        <label class="switch">
+                            <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenance()">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="panel" style="grid-column: span 2; height: 350px;">
+                    <h3>📡 Live Activity Stream <span
+                            style="font-size: 10px; background: var(--danger); padding: 2px 6px; border-radius: 10px; color: white;">LIVE</span>
+                    </h3>
+                    <div class="log-list" id="liveFeedList">
+                        <div class="empty-state">Waiting for activity...</div>
+                    </div>
+                </div>
+
+                <div class="panel" style="height: 350px;">
+                    <h3>💡 User Requests</h3>
+                    <div class="log-list" id="requestsList">
+                        <div class="empty-state">No pending requests.</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function showError(title, msg) {
+            document.getElementById('loadingScreen').style.display = 'none';
+            document.getElementById('errTitle').textContent = title;
+            document.getElementById('errMsg').textContent = msg;
+            document.getElementById('errorScreen').style.display = 'flex';
+        }
+
+        async function verifyAdmin() {
+            try {
+                const sessionStr = localStorage.getItem('cybervault_session');
+                if (!sessionStr) return showError("No Session", "Please log in first.");
+
+                const session = JSON.parse(sessionStr);
+                if (!session || !session.username) return showError("Invalid Session", "Could not read username.");
+
+                const { data, error } = await sb.from('users').select('admin').eq('username', session.username).single();
+
+                if (error || !data) return showError("DB Error", error?.message || "User not found.");
+                if (data.admin !== true) return showError("Access Denied", "Admin clearance required.");
+
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('secureWrap').style.display = 'flex';
+                initDashboard();
+
+            } catch (e) { showError("System Error", e.message); }
+        }
+
+        async function initDashboard() {
+            await loadMaintenanceState();
+            await loadRequests();
+            await loadInitialLogs();
+
+            sb.channel('admin-live-feed')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'user_activity_logs' }, payload => {
+                    addLiveLog(`User <b>${payload.new.username}</b> visited <b>${payload.new.target}</b>`, 'activity');
+                })
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'threat_logs' }, payload => {
+                    addLiveLog(`🚨 THREAT: <b>${payload.new.username}</b> triggered a security alert!`, 'threat');
+                })
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'feedback_reports' }, payload => {
+                    loadRequests();
+                })
+                .subscribe();
+        }
+
+        async function loadInitialLogs() {
+            const { data } = await sb.from('user_activity_logs').select('*').order('created_at', { ascending: false }).limit(10);
+            if (data && data.length > 0) {
+                const list = document.getElementById('liveFeedList');
+                list.innerHTML = '';
+                data.reverse().forEach(log => addLiveLog(`User <b>${log.username}</b> visited <b>${log.target}</b>`, 'activity', log.created_at));
+            }
+        }
+
+        function addLiveLog(text, type, timeStr) {
+            const list = document.getElementById('liveFeedList');
+            if (list.querySelector('.empty-state')) list.innerHTML = '';
+
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            const time = timeStr ? new Date(timeStr).toLocaleTimeString() : new Date().toLocaleTimeString();
+
+            div.innerHTML = `
+                <div style="color: ${type === 'threat' ? 'var(--danger)' : 'var(--text)'}">${text}</div>
+                <div class="log-time">${time}</div>
+            `;
+            list.prepend(div);
+        }
+
+        async function loadRequests() {
+            const { data } = await sb.from('feedback_reports').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+            const list = document.getElementById('requestsList');
+
+            if (!data || data.length === 0) {
+                list.innerHTML = '<div class="empty-state">No pending requests.</div>';
+                return;
+            }
+
+            list.innerHTML = data.map(r => `
+                <div class="log-item" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                    <div style="display:flex; justify-content:space-between; width:100%;">
+                        <span style="font-weight:bold; color:var(--accent);">${r.username}</span>
+                        <span class="log-time">${new Date(r.created_at).toLocaleDateString()}</span>
+                    </div>
+                    <div style="background:#222; padding:8px; border-radius:6px; width:100%; font-size:12px;">${r.content}</div>
+                    <button class="btn-approve" onclick="resolveRequest('${r.id}')">Mark Resolved</button>
+                </div>
+            `).join('');
+        }
+
+        async function resolveRequest(id) {
+            await sb.from('feedback_reports').update({ status: 'resolved' }).eq('id', id);
+            loadRequests();
+        }
+
+        async function loadMaintenanceState() {
+            const { data } = await sb.from('site_settings').select('value').eq('key', 'maintenance_mode').maybeSingle();
+            const isMaintenance = data?.value === true || data?.value === 'true';
+            document.getElementById('maintenanceToggle').checked = isMaintenance;
+            updateMaintenanceLabel(isMaintenance);
+        }
+
+        async function toggleMaintenance() {
+            const isChecked = document.getElementById('maintenanceToggle').checked;
+            await sb.from('site_settings').upsert({ key: 'maintenance_mode', value: isChecked });
+            updateMaintenanceLabel(isChecked);
+        }
+
+        function updateMaintenanceLabel(isOn) {
+            document.getElementById('maintenanceLabel').textContent = isOn ? 'ON' : 'OFF';
+            document.getElementById('maintenanceLabel').style.color = isOn ? 'var(--warn)' : 'var(--text)';
+        }
+
+        verifyAdmin();
+    </script>
+</body>
+
+</html>
