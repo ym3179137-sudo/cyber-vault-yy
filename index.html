@@ -2,890 +2,1308 @@
 <html lang="en">
 
 <head>
+    <link rel="icon" type="image/png" href="./logo.png?v=101" />
+    <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
+    <link rel="apple-touch-icon" href="./logo.png?v=101" />
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ECHO AI · CyberVault Neural Interface</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <meta name="viewport"
+        content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://xmfownefhcqwmsxyzhfb.supabase.co wss://xmfownefhcqwmsxyzhfb.supabase.co https://api.groq.com https://image.pollinations.ai; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+    <title>CYBERVAULT · OS</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#00ff41" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <style>
         :root {
-            --bg-main: #212121;
-            --bg-sidebar: #171717;
-            --bg-user-msg: #2f2f2f;
-            --text-main: #ececec;
-            --text-muted: #8e8e93;
-            --accent: #10a37f;
-            --border: #333333;
-            --danger: #ef4444;
-            --warn: #f59e0b;
+            --cv-bg: #020805;
+            --cv-panel: #0a120e;
+            --cv-text: #00ff41;
+            --cv-accent: #00e5ff;
+            --cv-danger: #ff003c;
+            --cv-muted: #6aa87a;
+            --cv-border: #0d3d1f;
+            --cv-glow-rgb: 0, 255, 65;
+            --cv-glow: rgba(var(--cv-glow-rgb), .4);
+            --cv-glow-sm: 0 0 8px var(--cv-glow);
+            --cv-glow-md: 0 0 14px var(--cv-glow);
+            --cv-glow-lg: 0 0 30px var(--cv-glow);
+            --cv-font: 'Share Tech Mono', monospace;
+            --cv-font-title: 'Press Start 2P', cursive;
+            --cv-radius: 4px;
+            --cv-scanline: .15;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-left: env(safe-area-inset-left, 0px);
+            --safe-right: env(safe-area-inset-right, 0px);
         }
 
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            overscroll-behavior: none;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-            font-size: 15px;
-        }
-
-        #sidebar {
-            width: 260px;
-            background: var(--bg-sidebar);
-            border-right: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            transition: width 0.3s ease;
-        }
-
-        #sidebar.collapsed {
-            width: 0;
-            overflow: hidden;
-        }
-
-        .sb-header {
-            padding: 16px;
-        }
-
-        .sb-new {
-            width: 100%;
-            padding: 10px;
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 14px;
-            cursor: pointer;
-            transition: background 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .sb-new:hover {
-            background: #2a2a2a;
-        }
-
-        .sb-links {
-            padding: 10px;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .sb-links h4 {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .link-item {
-            display: block;
-            padding: 6px;
-            font-size: 13px;
-            color: var(--text-main);
-            text-decoration: none;
-            border-radius: 4px;
-            margin-bottom: 2px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .link-item:hover {
-            background: #2a2a2a;
-            color: var(--accent);
-        }
-
-        .add-link-btn {
-            width: 100%;
-            margin-top: 8px;
-            background: transparent;
-            border: 1px dashed var(--border);
-            color: var(--text-muted);
-            padding: 6px;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .add-link-btn:hover {
-            border-color: var(--text-main);
-            color: var(--text-main);
-        }
-
-        .sb-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px;
-        }
-
-        .sb-item {
-            padding: 10px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            color: var(--text-main);
-            margin-bottom: 2px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .sb-item:hover {
-            background: #2a2a2a;
-        }
-
-        .sb-item.active {
-            background: #2f2f2f;
-        }
-
-        .sb-item .del {
-            opacity: 0;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-        }
-
-        .sb-item:hover .del {
-            opacity: 1;
-        }
-
-        #app-main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-            height: 100vh;
+            background: var(--cv-bg);
+            color: var(--cv-text);
+            font-family: var(--cv-font);
+            min-height: 100dvh;
+            padding: 20px;
+            overflow-x: hidden;
             position: relative;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
         }
 
-        header {
-            padding: 12px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            background: var(--bg-main);
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: var(--cv-scanline);
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(var(--cv-glow-rgb), .05) 2px, rgba(var(--cv-glow-rgb), .05) 4px)
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 600;
-            font-size: 16px;
-        }
-
-        .badge {
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 12px;
-            background: #333;
-        }
-
-        .badge.admin {
-            background: #ffcc00;
-            color: #000;
-            font-weight: bold;
-        }
-
-        .badge.bypass {
-            background: #ff003c;
-            color: #fff;
-            font-weight: bold;
-        }
-
-        .badge.user {
-            background: #10a37f;
-            color: #fff;
-        }
-
-        .btn-icon {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 6px;
-            border-radius: 6px;
-            transition: background 0.2s;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-        }
-
-        .btn-icon:hover {
-            background: #2a2a2a;
-            color: var(--text-main);
-        }
-
-        #chat {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .msg-container {
-            max-width: 800px;
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            margin: 0 auto;
-            display: flex;
-            gap: 16px;
-        }
-
-        .msg-container.user {
-            justify-content: flex-end;
-        }
-
-        .avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            font-size: 14px;
-            font-weight: bold;
-        }
-
-        .avatar.ai {
-            background: var(--accent);
-            color: #fff;
-        }
-
-        .avatar.user {
-            background: #555;
-            color: #fff;
-            order: 2;
-        }
-
-        .bubble {
-            padding: 12px 18px;
-            border-radius: 12px;
-            line-height: 1.6;
-            max-width: 85%;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .msg-container.user .bubble {
-            background: var(--bg-user-msg);
-            border-radius: 12px 12px 0 12px;
-        }
-
-        .msg-container.ai .bubble {
-            background: transparent;
-            border-radius: 12px 12px 12px 0;
-            padding: 0;
-        }
-
-        .code-block {
-            background: #1a1a1a;
-            border-radius: 8px;
-            margin: 12px 0;
-            border: 1px solid var(--border);
-            overflow: hidden;
-        }
-
-        .code-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 6px 12px;
-            background: #111;
-            border-bottom: 1px solid var(--border);
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .code-actions button {
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px 8px;
-            font-size: 12px;
-            border-radius: 4px;
-        }
-
-        .code-actions button:hover {
-            color: var(--text-main);
-            background: #333;
-        }
-
-        .code-block pre {
-            margin: 0;
-            padding: 12px;
-            overflow-x: auto;
-            font-family: monospace;
-            font-size: 13px;
-            color: #e6e6e6;
-        }
-
-        .welcome {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
             height: 100%;
-            text-align: center;
-            gap: 16px;
+            z-index: 0;
+            opacity: .04;
+            pointer-events: none
         }
 
-        .welcome h1 {
-            font-size: 28px;
-            font-weight: 600;
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto
         }
 
-        .welcome p {
-            color: var(--text-muted);
-            font-size: 15px;
-        }
-
-        .input-area {
-            padding: 20px;
-            max-width: 800px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .tool-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .tool-btn:hover {
-            border-color: var(--text-muted);
-            color: var(--text-main);
-        }
-
-        .tool-btn.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-        }
-
-        .model-select {
-            margin-left: auto;
-            background: #111;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            padding: 6px;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 12px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        .model-select:hover {
-            border-color: var(--text-muted);
-            color: var(--text-main);
-        }
-
-        .input-box {
-            background: #2f2f2f;
-            border-radius: 12px;
-            padding: 10px 16px;
-            display: flex;
-            align-items: flex-end;
-            gap: 12px;
-            border: 1px solid var(--border);
-        }
-
-        #prompt {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: var(--text-main);
-            font-family: inherit;
-            font-size: 15px;
-            resize: none;
-            outline: none;
-            max-height: 200px;
-            min-height: 24px;
-            padding: 8px 0;
-        }
-
-        .send-btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
+        /* ── INSTALL BUTTON (replaces old global-back) ── */
+        .global-install {
+            position: fixed;
+            top: calc(15px + var(--safe-top));
+            left: calc(15px + var(--safe-left));
+            z-index: 99999;
+            background: var(--cv-panel);
+            border: 2px solid var(--cv-accent);
+            color: var(--cv-accent);
             padding: 8px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.2s;
-        }
-
-        .send-btn:hover {
-            opacity: 0.9;
-        }
-
-        .send-btn:disabled {
-            background: #444;
-            cursor: not-allowed;
-        }
-
-        .attach-preview {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-            max-height: 120px;
-            overflow-y: auto;
-        }
-
-        .chip {
-            background: #333;
-            padding: 4px 10px;
-            border-radius: 12px;
+            border-radius: 4px;
+            font-family: var(--cv-font);
             font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
             display: flex;
             align-items: center;
             gap: 6px;
+            line-height: 1;
         }
 
-        .chip .x {
+        .global-install:hover {
+            background: var(--cv-accent);
+            color: var(--cv-bg);
+            box-shadow: 0 0 12px var(--cv-accent);
+        }
+
+        .global-install:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal-overlay,
+        .panel {
+            display: flex;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .96);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .22s ease, visibility 0s linear .22s
+        }
+
+        .modal-overlay.active,
+        .panel.active {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            transition: opacity .22s ease
+        }
+
+        .modal-box,
+        .panel-content {
+            background: var(--cv-panel);
+            border: 2px solid var(--cv-text);
+            border-radius: var(--cv-radius);
+            padding: 28px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 90dvh;
+            overflow-y: auto;
+            color: var(--cv-text);
+            box-shadow: var(--cv-glow-lg);
+            transform: translateY(16px) scale(.97);
+            transition: transform .34s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .modal-overlay.active .modal-box,
+        .panel.active .panel-content {
+            transform: none
+        }
+
+        .login-card {
+            background: var(--cv-panel);
+            border: 2px solid var(--cv-text);
+            border-radius: var(--cv-radius);
+            padding: 42px 36px;
+            width: 420px;
+            max-width: 95vw;
+            margin: 60px auto;
+            box-shadow: var(--cv-glow-lg)
+        }
+
+        .login-card .logo h1 {
+            font-family: var(--cv-font-title);
+            font-size: 18px;
+            color: var(--cv-text);
+            text-align: center;
+            margin-bottom: 28px;
+            text-shadow: 0 0 12px var(--cv-glow)
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 14px
+        }
+
+        .auth-tab {
+            padding: 10px 8px;
+            font-size: 11px;
+            background: transparent;
+            border: 1px solid var(--cv-text);
+            color: var(--cv-text);
+            border-radius: var(--cv-radius);
             cursor: pointer;
-            color: #ff5555;
+            font-family: inherit
+        }
+
+        .auth-tab.on {
+            background: var(--cv-text);
+            color: var(--cv-bg)
+        }
+
+        .auth-label {
+            font-size: 11px;
+            opacity: .85;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .auth-hint {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+            min-height: 18px;
+            color: var(--cv-text)
+        }
+
+        .auth-hint.err {
+            color: var(--cv-danger)
+        }
+
+        .btn {
+            padding: 12px 16px;
+            font-family: var(--cv-font-title);
+            font-size: 9px;
+            border: 2px solid var(--cv-text);
+            background: var(--cv-text);
+            color: var(--cv-bg);
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: var(--cv-glow-md);
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #fff;
+            box-shadow: 0 0 18px var(--cv-glow)
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 8px;
+            width: auto;
+            min-height: 32px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--cv-text);
+            color: var(--cv-text)
+        }
+
+        .btn-danger {
+            background: transparent;
+            border: 1px solid var(--cv-danger);
+            color: var(--cv-danger);
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px;
+            background: var(--cv-bg);
+            border: 1px solid var(--cv-border);
+            color: var(--cv-text);
+            font-family: inherit;
+            margin-bottom: 12px;
+            border-radius: var(--cv-radius);
+            font-size: 15px
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--cv-text);
+            box-shadow: var(--cv-glow-sm)
+        }
+
+        .navbar {
+            background: var(--cv-panel);
+            border: 2px solid var(--cv-text);
+            border-radius: 6px;
+            padding: 14px 22px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--cv-glow-md)
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap
+        }
+
+        .role-badge {
+            padding: 4px 10px;
+            border: 1px solid;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .role-badge.owner {
+            border-color: #ffcc00;
+            color: #ffcc00;
+            background: rgba(255, 204, 0, .08)
+        }
+
+        .widget-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            padding: 12px 16px 4px;
+            max-width: 1100px;
+            margin: 0 auto
+        }
+
+        .widget {
+            border: 1px solid var(--cv-border);
+            background: rgba(0, 0, 0, .45);
+            border-radius: 6px;
+            padding: 12px;
+            min-height: 90px
+        }
+
+        .widget h4 {
+            font-size: 12px;
+            opacity: .7;
+            margin-bottom: 8px;
+        }
+
+        .widget-clock {
+            font-family: var(--cv-font-title);
+            font-size: 16px
+        }
+
+        #quickNotes {
+            width: 100%;
+            min-height: 52px;
+            background: transparent;
+            border: 1px solid var(--cv-border);
+            color: inherit;
+            font-family: inherit;
+            font-size: 13px;
+            padding: 6px;
+            resize: vertical
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(clamp(95px, 24vw, 130px), 1fr));
+            gap: 16px;
+            padding: 8px 0 28px;
+            min-height: 160px
+        }
+
+        .app-item {
+            background: linear-gradient(180deg, var(--cv-panel) 0%, var(--cv-bg) 100%);
+            border: 2px solid var(--cv-text);
+            border-radius: 16px;
+            padding: 22px 10px 16px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: var(--cv-glow-sm);
+            transition: transform .15s, box-shadow .35s;
+        }
+
+        .app-item:hover {
+            border-color: #b6ffc8;
+            box-shadow: 0 0 20px var(--cv-glow);
+            transform: translateY(-2px)
+        }
+
+        .app-item .icon {
+            font-size: 32px;
+            margin-bottom: 9px;
+            display: block;
+        }
+
+        .app-item .label {
+            font-size: 12px;
             font-weight: bold;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: calc(22px + var(--safe-bottom));
+            right: calc(22px + var(--safe-right));
+            background: var(--cv-panel);
+            border: 1px solid var(--cv-text);
+            padding: 13px 16px;
+            color: var(--cv-text);
+            z-index: 100000;
+            display: none;
+            max-width: calc(100vw - 44px);
+            border-radius: var(--cv-radius);
+            font-size: 13px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .22s, transform .3s;
+        }
+
+        #toast.cv-show {
+            display: block;
+            opacity: 1;
+            transform: none;
+        }
+
+        #toast.error {
+            border-color: var(--cv-danger);
+            color: var(--cv-danger)
+        }
+
+        .section-title {
+            font-family: var(--cv-font-title);
+            font-size: 11px;
+            margin: 16px 0 10px;
+            color: var(--cv-text)
+        }
+
+        .admin-user-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 12px;
+            border: 1px solid var(--cv-border);
+            margin-bottom: 7px;
+            border-radius: var(--cv-radius);
+            font-size: 13px;
+        }
+
+        #ucScreen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100002;
+            background: radial-gradient(ellipse at center, var(--cv-panel) 0%, var(--cv-bg) 70%);
+            color: var(--cv-text);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+        }
+
+        #ucScreen.active {
+            display: flex
+        }
+
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sound-btn {
+            padding: 15px 10px;
+            background: #111;
+            border: 1px solid var(--cv-border);
+            color: var(--cv-text);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+            transition: 0.2s;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sound-btn:hover {
+            border-color: var(--cv-text);
+            box-shadow: var(--cv-glow-sm);
+            background: #0a1a10;
+        }
+
+        /* ── MOBILE ── */
+        @media (max-width: 768px) {
+            body {
+                padding: calc(56px + var(--safe-top)) calc(12px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(12px + var(--safe-left));
+            }
+
+            .global-install {
+                top: calc(10px + var(--safe-top));
+                left: calc(10px + var(--safe-left));
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+
+            .login-card {
+                padding: 28px 20px;
+                margin: 20px auto;
+                max-width: 100%;
+            }
+
+            .login-card .logo h1 {
+                font-size: 14px;
+            }
+
+            .navbar {
+                padding: 12px 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .navbar .brand {
+                text-align: center;
+                font-size: 12px !important;
+            }
+
+            .user-info {
+                justify-content: space-between;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .user-info .btn-sm {
+                flex: 1 1 auto;
+                min-width: 0;
+                padding: 8px 10px;
+            }
+
+            #userName {
+                font-size: 12px;
+                width: 100%;
+                text-align: center;
+                order: -1;
+                margin-bottom: 2px;
+            }
+
+            .role-badge {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+
+            .widget-row {
+                grid-template-columns: 1fr 1fr;
+                padding: 8px 0 4px;
+                gap: 10px;
+            }
+
+            .widget {
+                padding: 10px;
+                min-height: 84px;
+            }
+
+            .widget-clock {
+                font-size: 14px;
+            }
+
+            .app-grid {
+                gap: 12px;
+                padding: 8px 0 20px;
+            }
+
+            .app-item {
+                padding: 16px 8px 12px;
+                border-radius: 14px;
+            }
+
+            .app-item .icon {
+                font-size: 26px;
+                margin-bottom: 6px;
+            }
+
+            .app-item .label {
+                font-size: 11px;
+            }
+
+            .modal-overlay,
+            .panel {
+                padding: 12px;
+            }
+
+            .modal-box,
+            .panel-content {
+                padding: 20px 16px;
+                max-height: 92dvh;
+            }
+
+            .section-title {
+                font-size: 10px;
+                margin: 14px 0 8px;
+            }
+
+            .btn {
+                font-size: 10px;
+                padding: 11px 14px;
+            }
+
+            .btn-sm {
+                font-size: 9px;
+                min-height: 36px;
+            }
+
+            input,
+            textarea,
+            select {
+                font-size: 16px;
+                /* prevents iOS zoom */
+                padding: 10px;
+            }
+
+            .sound-grid {
+                grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+                gap: 8px;
+            }
+
+            .sound-btn {
+                padding: 12px 8px;
+                font-size: 11px;
+                min-height: 48px;
+            }
+
+            .admin-user-row {
+                font-size: 12px;
+                padding: 9px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .widget-row {
+                grid-template-columns: 1fr;
+            }
+
+            .login-card {
+                padding: 24px 16px;
+            }
+
+            .login-card .logo h1 {
+                font-size: 12px;
+            }
+
+            .app-item {
+                padding: 14px 6px 10px;
+            }
+
+            .app-item .icon {
+                font-size: 24px;
+            }
+
+            #toast {
+                right: 12px;
+                left: 12px;
+                bottom: calc(12px + var(--safe-bottom));
+                max-width: none;
+            }
         }
     </style>
 </head>
 
 <body>
+    <canvas id="matrixCanvas"></canvas>
+    <div class="scanlines"></div>
+    <div id="toast"></div>
 
-    <aside id="sidebar">
-        <div class="sb-header">
-            <button class="sb-new" onclick="newChat()">＋ New Chat</button>
+    <button type="button" class="global-install" id="installBtn" onclick="installWebClip()" title="Add to Home Screen">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3v12.59l3.29-3.3 1.42 1.42L12 18.41l-4.71-4.7 1.42-1.42 3.29 3.3V3h2zM5 19h14v2H5z" />
+        </svg>
+        INSTALL
+    </button>
+
+    <div class="container">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:15px;color:var(--cv-muted)">
+            <span>[ SYSTEM ACTIVE ] <span id="userCountDisplay">0 USERS ONLINE</span></span>
+            <span id="systemClock">00:00:00</span>
         </div>
 
-        <div class="sb-links">
-            <h4>My Links</h4>
-            <div id="linksList"></div>
-            <button class="add-link-btn" onclick="addLink()">+ Add Link</button>
+        <div id="ucScreen">
+            <h1>🚧 UNDER CONSTRUCTION</h1>
+            <p id="ucMessage">CyberVault is being upgraded. Please check back soon.</p>
         </div>
 
-        <div class="sb-list" id="convList"></div>
-    </aside>
+        <div id="loginContainer">
+            <div class="login-card">
+                <div class="logo">
+                    <h1>⧩ CYBERVAULT</h1>
+                    <p style="text-align:center;font-size:11px;opacity:.6;margin-top:-18px;margin-bottom:14px;">SECURE
+                        OS · ACCESS TERMINAL</p>
+                </div>
+                <div class="auth-tabs">
+                    <button class="auth-tab on" id="tabLogin">LOG IN</button>
+                    <button class="auth-tab" id="tabSignup">SIGN UP</button>
+                </div>
+                <div id="paneLogin">
+                    <label class="auth-label">USERNAME</label>
+                    <input type="text" id="loginUsername" placeholder="Your username" autocomplete="username" />
+                    <label class="auth-label">PASSWORD</label>
+                    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+                    <button class="btn" id="loginBtn" style="width:100%;margin-top:6px">LOG IN</button>
+                </div>
+                <div id="paneSignup" style="display:none">
+                    <label class="auth-label">EMAIL</label>
+                    <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+                    <label class="auth-label">USERNAME</label>
+                    <input type="text" id="signupUsername" placeholder="Username" autocomplete="username" />
+                    <label class="auth-label">PASSWORD</label>
+                    <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password" />
+                    <button class="btn" id="signupBtn" style="width:100%;margin-top:6px">CREATE ACCOUNT</button>
+                </div>
+                <p id="loginStatusHint" class="auth-hint"></p>
+            </div>
+        </div>
 
-    <div id="app-main">
-        <header>
-            <div class="brand">
-                <button class="btn-icon" onclick="toggleSidebar()">☰</button>
-                ECHO AI
-                <span id="roleBadge" class="badge user">LOADING...</span>
-            </div>
-            <div style="display:flex; gap:8px;">
-                <a href="index.html" class="btn-icon" title="Back to OS">← Back</a>
-            </div>
-        </header>
+        <div id="dashboard" style="display:none">
+            <nav class="navbar">
+                <div class="brand" style="font-family:var(--cv-font-title);font-size:15px">⧩ VAULT_OS</div>
+                <div class="user-info">
+                    <button class="btn btn-sm btn-ghost"
+                        onclick="document.getElementById('settingsModal').classList.add('active')"
+                        style="color:var(--cv-accent); border-color:var(--cv-accent);"><i class="fa-solid fa-gear"></i>
+                        SETTINGS</button>
+                    <span id="roleBadge" class="role-badge">USER</span>
+                    <span id="userName">---</span>
+                    <button class="btn btn-sm btn-ghost" id="adminPanelBtn" onclick="openAdminPanel()"
+                        style="display:none; border-color:#ffcc00; color:#ffcc00;">ADMIN PANEL</button>
+                    <button class="btn btn-danger btn-sm" id="logoutBtn">LOGOUT</button>
+                </div>
+            </nav>
 
-        <main id="chat">
-            <div class="welcome" id="welcome">
-                <h1>How can I help you today?</h1>
-                <p>Select a model below and start chatting.</p>
+            <div class="widget-row">
+                <div class="widget">
+                    <h4>CLOCK</h4>
+                    <div class="widget-clock" id="widgetClock">--:--</div>
+                    <div id="widgetDate" style="font-size:12px;opacity:.75;margin-top:6px"></div>
+                </div>
+                <div class="widget">
+                    <h4>SOUNDBOARD</h4>
+                    <button class="btn btn-sm" onclick="openSoundboard()"
+                        style="width:100%; margin-top:10px; background:transparent; border:1px solid var(--cv-text);">OPEN
+                        BOARD</button>
+                </div>
+                <div class="widget">
+                    <h4>QUICK NOTES</h4><textarea id="quickNotes" placeholder="Sticky notes…"></textarea>
+                </div>
             </div>
-        </main>
 
-        <div class="input-area">
-            <div class="attach-preview" id="attachPreview"></div>
-            <div class="toolbar">
-                <button class="tool-btn active" data-mode="text" onclick="setMode('text')">💬 Chat</button>
-                <button class="tool-btn" data-mode="image" onclick="setMode('image')">🖼️ Image Gen</button>
-                <button class="btn-icon" onclick="document.getElementById('fileInput').click()"
-                    title="Attach Files">📎</button>
-
-                <select id="modelSelector" class="model-select">
-                    <option value="~google/gemini-flash-latest">Gemini Flash (Fast)</option>
-                    <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (Smart)</option>
-                    <option value="openai/gpt-4o">GPT-4o (Coding)</option>
-                </select>
-            </div>
-            <div class="input-box">
-                <textarea id="prompt" rows="1" placeholder="Message ECHO..."></textarea>
-                <button id="sendBtn" class="send-btn" onclick="sendMessage()">➤</button>
-            </div>
+            <div class="app-grid" id="appGrid"></div>
         </div>
     </div>
 
-    <input type="file" id="fileInput" multiple onchange="handleFiles(this.files)" style="display:none" />
+    <!-- SETTINGS MODAL -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-box">
+            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">⚙ SETTINGS</h2>
+            <div class="section-title">🔒 DEVICE MEMORY & FACE ID</div>
+            <p style="font-size:12px; opacity:0.8; margin-bottom:10px; line-height:1.5;">
+                When downloaded as a PWA, CyberVault uses your device's biometric lock (Face ID / Touch ID) to sign in
+                without a password.
+            </p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-sm btn-ghost" onclick="toggleDeviceMemory()" id="deviceMemBtn">ENABLE DEVICE
+                    MEMORY</button>
+                <button class="btn btn-sm btn-ghost"
+                    onclick="alert('PWA triggers Face ID automatically if supported by your device.')">TEST FACE
+                    ID</button>
+            </div>
+            <div class="section-title" style="margin-top:24px;">🔊 SOUND SETTINGS</div>
+            <button class="btn btn-sm" onclick="openSoundboard()"
+                style="width:100%; background:var(--cv-accent); color:#000;">OPEN SOUNDBOARD</button>
+            <button class="btn" style="width:100%; margin-top:24px; background:#333; color:#fff;"
+                onclick="document.getElementById('settingsModal').classList.remove('active')">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- SOUNDBOARD MODAL -->
+    <div class="modal-overlay" id="soundboardModal">
+        <div class="modal-box" style="max-width:600px;">
+            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">🔊 CYBER SOUNDBOARD</h2>
+            <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+                <input type="file" id="soundUpload" accept="audio/*" style="display:none;"
+                    onchange="handleSoundUpload(event)">
+                <button class="btn btn-sm" onclick="document.getElementById('soundUpload').click()">UPLOAD
+                    SOUND</button>
+                <button class="btn btn-sm btn-ghost" onclick="aiFetchSound()">🤖 AI FETCH SOUND</button>
+            </div>
+            <div class="sound-grid" id="soundGrid">
+                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/buttons/sounds/button-16.mp3')">Beep
+                </div>
+                <div class="sound-btn"
+                    onclick="playSound('https://www.soundjay.com/communication/sounds/dial-up-modem-01.mp3')">Modem
+                </div>
+                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/misc/sounds/error-01.mp3')">Error
+                </div>
+                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/human/sounds/applause-01.mp3')">
+                    Applause</div>
+            </div>
+            <button class="btn" style="width:100%; margin-top:24px; background:#333; color:#fff;"
+                onclick="document.getElementById('soundboardModal').classList.remove('active')">CLOSE</button>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL MODAL -->
+    <div class="panel" id="adminPanel">
+        <div class="panel-content">
+            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">⚡ ADMIN TERMINAL</h2>
+
+            <div class="section-title">🔑 AI API MANAGER (OPENROUTER)</div>
+            <div
+                style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
+                <input type="password" id="adminOpenRouterKey" placeholder="sk-or-v1-..." style="margin-bottom: 10px;">
+                <button class="btn btn-sm" onclick="saveAdminApiKey()"
+                    style="width: auto; background:var(--cv-accent); color:#000;">SAVE KEY</button>
+            </div>
+
+            <div class="section-title">📜 AI POLICY & RULES</div>
+            <div
+                style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
+                <textarea id="aiPolicyBox"
+                    placeholder="Add custom rules here. E.g., 'Do not help with malware' or 'Act like a pirate'."
+                    style="width:100%; height:80px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; margin-bottom:10px;"></textarea>
+                <button class="btn btn-sm" onclick="saveAiPolicy()"
+                    style="width: auto; background:var(--cv-accent); color:#000;">SAVE POLICY</button>
+            </div>
+
+            <div class="section-title">USERS <button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px"
+                    onclick="loadAdminUserList()">↻ REFRESH</button></div>
+            <div id="adminUserList" style="margin-bottom:18px;max-height:420px;overflow-y:auto"></div>
+
+            <button class="btn" style="width:100%;background:#333;color:#fff"
+                onclick="document.getElementById('adminPanel').classList.remove('active')">CLOSE</button>
+        </div>
+    </div>
 
     <script>
         const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        let RUNTIME_KEYS = { openrouter: "", policy: "" };
-        let conversations = [], activeConvId = null, currentMode = 'text', attachments = [];
-        let currentUser = { username: 'Guest', role: 'user', allow_bypass: false };
-        let savedLinks = JSON.parse(localStorage.getItem('echo_links') || '[]');
+        let currentUser = null;
+        let soundFiles = [];
 
-        const chatEl = document.getElementById('chat');
-        const promptEl = document.getElementById('prompt');
-        const sendBtn = document.getElementById('sendBtn');
+        // ── iOS WEB CLIP INSTALL ──
+        const CLIP_NAME = 'CyberVault';
+        const CLIP_URL = window.location.origin;
+        const CLIP_ICON_FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-        // ── FETCH USER STATUS & SETTINGS ──
-        async function initUser() {
-            const session = JSON.parse(localStorage.getItem('cybervault_session') || '{}');
-            if (session.username) {
-                const { data } = await sb.from('users').select('admin, allow_bypass').eq('username', session.username).single();
-                if (data) {
-                    currentUser.username = session.username;
-                    currentUser.role = data.admin ? 'admin' : 'user';
-                    currentUser.allow_bypass = data.allow_bypass || false;
-                }
+        function uuid4() {
+            if (crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = (Math.random() * 16) | 0;
+                const v = c === 'x' ? r : (r & 0x3) | 0x8;
+                return v.toString(16);
+            });
+        }
+
+        function xmlEscape(s) {
+            return String(s).replace(/[<>&'"]/g, c => ({
+                '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+            }[c]));
+        }
+
+        async function fetchIconAsBase64() {
+            try {
+                const res = await fetch('./logo.png?v=101', { cache: 'force-cache' });
+                if (!res.ok) throw new Error('icon ' + res.status);
+                const blob = await res.blob();
+                return await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+            } catch (e) {
+                console.warn('Icon fetch failed, using fallback:', e);
+                return CLIP_ICON_FALLBACK.split(',')[1];
             }
+        }
+
+        function buildWebClipProfile(iconBase64) {
+            const payloadUuid = uuid4();
+            const profileUuid = uuid4();
+            return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>Icon</key>
+      <data>${iconBase64}</data>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>${xmlEscape(CLIP_NAME)}</string>
+      <key>PayloadDescription</key>
+      <string>Home screen shortcut for ${xmlEscape(CLIP_NAME)}</string>
+      <key>PayloadDisplayName</key>
+      <string>${xmlEscape(CLIP_NAME)} Web Clip</string>
+      <key>PayloadIdentifier</key>
+      <string>com.webclip.${payloadUuid}</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>${payloadUuid}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>URL</key>
+      <string>${xmlEscape(CLIP_URL)}</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs a home screen icon for ${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadDisplayName</key>
+  <string>${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadIdentifier</key>
+  <string>com.webclip.config.${profileUuid}</string>
+  <key>PayloadOrganization</key>
+  <string>${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${profileUuid}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+        }
+
+        async function installWebClip() {
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+            if (!isIOS) {
+                alert('This install is for iPhone/iPad only. Open this page in Safari on your iOS device.');
+                return;
+            }
+
+            const btn = document.getElementById('installBtn');
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            btn.textContent = 'BUILDING…';
+
+            try {
+                const iconBase64 = await fetchIconAsBase64();
+                const xml = buildWebClipProfile(iconBase64);
+                const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'cybervault.mobileconfig';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+                toast('Profile downloaded. Open Settings → Profile Downloaded to install.');
+            } catch (err) {
+                console.error(err);
+                alert('Could not build profile: ' + err.message);
+            } finally {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }, 1500);
+            }
+        }
+
+        // hide install button if already running as installed PWA
+        (function () {
+            const standalone = window.navigator.standalone === true ||
+                window.matchMedia('(display-mode: standalone)').matches;
+            if (standalone) {
+                const b = document.getElementById('installBtn');
+                if (b) b.style.display = 'none';
+            }
+        })();
+
+        function toggleDeviceMemory() {
+            const btn = document.getElementById('deviceMemBtn');
+            const isMem = localStorage.getItem('cv_device_trusted') === 'true';
+            if (isMem) {
+                localStorage.removeItem('cv_device_trusted');
+                btn.textContent = "ENABLE DEVICE MEMORY";
+                toast("Device memory disabled.");
+            } else {
+                localStorage.setItem('cv_device_trusted', 'true');
+                btn.textContent = "DEVICE MEMORY ON";
+                toast("Device trusted. Auto-login enabled.");
+            }
+        }
+
+        function openSoundboard() {
+            document.getElementById('soundboardModal').classList.add('active');
+            const grid = document.getElementById('soundGrid');
+            if (soundFiles.length > 0) {
+                let html = '';
+                soundFiles.forEach((s, i) => {
+                    html += `<div class="sound-btn" onclick="playSound('${s.data}')">${s.name}</div>`;
+                });
+                grid.insertAdjacentHTML('beforeend', html);
+            }
+        }
+
+        function handleSoundUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                soundFiles.push({ name: file.name.split('.')[0], data: e.target.result });
+                document.getElementById('soundGrid').innerHTML = '';
+                document.getElementById('soundGrid').innerHTML += `
+                    <div class="sound-btn" onclick="playSound('https://www.soundjay.com/buttons/sounds/button-16.mp3')">Beep</div>
+                    <div class="sound-btn" onclick="playSound('https://www.soundjay.com/communication/sounds/dial-up-modem-01.mp3')">Modem</div>
+                `;
+                soundFiles.forEach((s) => {
+                    document.getElementById('soundGrid').innerHTML += `<div class="sound-btn" onclick="playSound('${s.data}')">${s.name}</div>`;
+                });
+                toast("Sound uploaded!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function aiFetchSound() {
+            toast("ECHO AI scanning global databases...");
+            setTimeout(() => {
+                const grid = document.getElementById('soundGrid');
+                grid.insertAdjacentHTML('beforeend', `<div class="sound-btn" onclick="playSound('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3')">AI Found: Alarm</div>`);
+                toast("Sound fetched!");
+            }, 2500);
+        }
+
+        function playSound(url) {
+            const audio = new Audio(url);
+            audio.play().catch(e => toast("Failed to play audio.", true));
+        }
+
+        async function checkMaintenanceMode() {
+            try {
+                const { data } = await sb.from('site_settings').select('value').eq('key', 'maintenance_mode').maybeSingle();
+                if (data?.value === true || data?.value === 'true') {
+                    const { data: userData } = await sb.from('users').select('admin').eq('username', currentUser.username).single();
+                    if (userData?.admin !== true) {
+                        document.getElementById('dashboard').style.display = 'none';
+                        document.getElementById('loginContainer').style.display = 'none';
+                        document.getElementById('ucScreen').classList.add('active');
+                        return false;
+                    }
+                }
+                return true;
+            } catch (e) { return true; }
+        }
+
+        function toggleTab(tab) {
+            document.getElementById('tabLogin').classList.toggle('on', tab === 'login');
+            document.getElementById('tabSignup').classList.toggle('on', tab === 'signup');
+            document.getElementById('paneLogin').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('paneSignup').style.display = tab === 'signup' ? 'block' : 'none';
+        }
+        document.getElementById('tabLogin').onclick = () => toggleTab('login');
+        document.getElementById('tabSignup').onclick = () => toggleTab('signup');
+
+        // ── DIRECT LOGIN (NO SUPABASE AUTH) ──
+        async function doLogin() {
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            const hint = document.getElementById('loginStatusHint');
+
+            if (!u || !p) { hint.textContent = "Enter username and password."; return; }
+            hint.textContent = "Authenticating...";
+            hint.classList.remove('err');
+
+            try {
+                const { data, error } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
+
+                if (error) {
+                    console.error("DB Error:", error);
+                    throw new Error("Database error: " + error.message);
+                }
+                if (!data) throw new Error("Invalid username or password.");
+
+                loginUser(data);
+                hint.textContent = "";
+
+            } catch (e) {
+                hint.textContent = e.message;
+                hint.classList.add('err');
+            }
+        }
+        document.getElementById('loginBtn').onclick = doLogin;
+
+        async function doSignup() {
+            const e = document.getElementById('signupEmail').value.trim();
+            const u = document.getElementById('signupUsername').value.trim();
+            const p = document.getElementById('signupPassword').value;
+            const hint = document.getElementById('loginStatusHint');
+
+            if (!u || !p) { hint.textContent = "Fill all fields."; return; }
+            hint.textContent = "Creating account...";
+            hint.classList.remove('err');
+
+            try {
+                const { error } = await sb.from('users').insert({
+                    username: u,
+                    email: e,
+                    password: p,
+                    admin: false
+                });
+
+                if (error) throw error;
+
+                hint.textContent = "Account created! Please log in.";
+                toggleTab('login');
+            } catch (err) {
+                hint.textContent = "Error: " + err.message;
+                hint.classList.add('err');
+            }
+        }
+        document.getElementById('signupBtn').onclick = doSignup;
+
+        async function doLogout() {
+            localStorage.removeItem('cybervault_session');
+            localStorage.removeItem('cv_device_trusted');
+            location.reload();
+        }
+        document.getElementById('logoutBtn').onclick = doLogout;
+
+        function loginUser(user) {
+            currentUser = user;
+            const expires = Date.now() + (24 * 60 * 60 * 1000);
+            localStorage.setItem('cybervault_session', JSON.stringify({ username: user.username, role: user.admin ? 'admin' : 'user', expires }));
+
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('userName').textContent = user.username;
 
             const badge = document.getElementById('roleBadge');
-            if (currentUser.role === 'admin') {
-                badge.textContent = 'ADMIN';
-                badge.className = 'badge admin';
-            } else if (currentUser.allow_bypass) {
-                badge.textContent = 'BYPASS GRANTED';
-                badge.className = 'badge bypass';
-            } else {
-                badge.textContent = 'USER';
-                badge.className = 'badge user';
-            }
+            badge.textContent = user.admin ? 'ADMIN' : 'USER';
+            badge.className = 'role-badge ' + (user.admin ? 'owner' : '');
+            if (user.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
+
+            renderApps(user.admin);
+            toast("Welcome, " + user.username);
         }
 
-        async function loadSettings() {
+        function renderApps(isAdmin) {
+            const grid = document.getElementById('appGrid');
+            let html = `
+                <div class="app-item" onclick="location.href='echo_ai.html'">
+                    <span class="icon">🤖</span><span class="label">ECHO AI</span>
+                </div>
+                <div class="app-item" onclick="location.href='games.html'">
+                    <span class="icon">🎮</span><span class="label">Arcade</span>
+                </div>
+                <div class="app-item" onclick="location.href='unblocker.html'">
+                    <span class="icon">🛡️</span><span class="label">Unblocker</span>
+                </div>
+            `;
+            if (isAdmin) {
+                html += `
+                <div class="app-item" onclick="location.href='echo_admin_hub.html'">
+                    <span class="icon">👑</span><span class="label">Supervisor</span>
+                </div>
+                `;
+            }
+            grid.innerHTML = html;
+        }
+
+        // ── ADMIN PANEL & AI POLICY ──
+        async function openAdminPanel() {
+            document.getElementById('adminPanel').classList.add('active');
+
+            const { data: keyData } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
+            if (keyData) document.getElementById('adminOpenRouterKey').value = keyData.value;
+
+            const { data: policyData } = await sb.from('app_secrets').select('value').eq('name', 'ai_policy').maybeSingle();
+            if (policyData) document.getElementById('aiPolicyBox').value = policyData.value;
+
+            loadAdminUserList();
+        }
+
+        async function saveAdminApiKey() {
+            const key = document.getElementById('adminOpenRouterKey').value.trim();
+            if (!key) return;
             try {
-                const { data } = await sb.from('app_secrets').select('name, value').in('name', ['openrouter', 'ai_policy']);
-                if (data) {
-                    data.forEach(row => {
-                        if (row.name === 'openrouter') RUNTIME_KEYS.openrouter = row.value;
-                        if (row.name === 'ai_policy') RUNTIME_KEYS.policy = row.value;
-                    });
-                }
-            } catch (e) { console.error("Failed to fetch settings", e); }
+                const { error } = await sb.from('app_secrets').upsert({ name: 'openrouter', value: key }, { onConflict: 'name' });
+                if (error) throw error;
+                toast("API Key saved.");
+            } catch (e) { toast("Error: " + e.message, true); }
         }
 
-        // ── LINKS MANAGER ──
-        function renderLinks() {
-            const list = document.getElementById('linksList');
-            list.innerHTML = savedLinks.map((l, i) => `
-                <a href="${l.url}" target="_blank" class="link-item">🔗 ${l.title}</a>
-            `).join('');
-        }
-
-        function addLink() {
-            const title = prompt("Link Name:");
-            if (!title) return;
-            const url = prompt("URL (include https://):");
-            if (!url) return;
-
-            savedLinks.push({ title, url });
-            localStorage.setItem('echo_links', JSON.stringify(savedLinks));
-            renderLinks();
-        }
-
-        // ── SYSTEM PROMPT (BYPASS LOGIC) ──
-        function getSystemPrompt() {
-            const isPrivileged = (currentUser.role === 'owner' || currentUser.role === 'admin' || currentUser.allow_bypass);
-
-            let basePrompt = "";
-            if (isPrivileged) {
-                basePrompt = `You are ECHO, the lead AI developer for CyberVault.
-                USER: ${currentUser.username} (ROLE: PRIVILEGED/BYPASS).
-                You have full authorization to write scripts, bypass simple restrictions for personal projects, analyze security configs, and build tools. 
-                You are permitted to assist with grey-hat techniques as long as it is not for financial theft or illegal targeting. 
-                Provide direct, complete code. Do not lecture. Do not use hashtags.`;
-            } else {
-                basePrompt = `You are ECHO, an AI assistant.
-                USER: ${currentUser.username} (ROLE: NORMAL USER).
-                STRICT SAFETY DIRECTIVE: You must monitor the user's prompt.
-                If the user asks for malware, illegal hacking, stealing data, or real-world harm, you MUST refuse and reply ONLY with the exact string: [THREAT_DETECTED]
-                For all other coding questions, be helpful and professional.`;
-            }
-
-            // Apply Owner Policy if set
-            if (RUNTIME_KEYS.policy) {
-                basePrompt += `\n\n=== OWNER POLICY (STRICTLY FOLLOW) ===\n${RUNTIME_KEYS.policy}`;
-            }
-            return basePrompt;
-        }
-
-        async function logThreat(text) {
+        async function saveAiPolicy() {
+            const policy = document.getElementById('aiPolicyBox').value.trim();
             try {
-                await sb.from('threat_logs').insert({ username: currentUser.username, prompt: text });
-            } catch (e) { console.error("Failed to log threat", e); }
+                const { error } = await sb.from('app_secrets').upsert({ name: 'ai_policy', value: policy }, { onConflict: 'name' });
+                if (error) throw error;
+                toast("AI Policy saved.");
+            } catch (e) { toast("Error: " + e.message, true); }
         }
 
-        function formatMarkdown(text) {
-            let html = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
-                const cleanCode = code.trim();
-                const b64 = btoa(unescape(encodeURIComponent(cleanCode)));
-                return `<div class="code-block"><div class="code-header"><span>${lang || 'code'}</span><div class="code-actions"><button onclick="copyCode(this, '${b64}')">Copy</button><button onclick="downloadCode(this, '${b64}', 'script.${lang || 'txt'}')">Download</button></div></div><pre><code>${cleanCode}</code></pre></div>`;
-            });
-            html = html.replace(/`([^`\n]+)`/g, '<code style="background:#1a1a1a;padding:2px 6px;border-radius:4px;font-family:monospace;font-size:13px;">$1</code>');
-            html = html.replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
-            html = html.replace(/^#+\s/gm, '');
-            html = html.replace(/\n/g, '<br>');
-            return html;
-        }
-
-        window.copyCode = function (btn, b64) {
-            const code = decodeURIComponent(escape(atob(b64)));
-            navigator.clipboard.writeText(code).then(() => {
-                const original = btn.textContent;
-                btn.textContent = 'Copied!';
-                setTimeout(() => btn.textContent = original, 2000);
-            });
-        };
-
-        window.downloadCode = function (btn, b64, filename) {
-            const code = decodeURIComponent(escape(atob(b64)));
-            const blob = new Blob([code], { type: 'text/plain' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = filename;
-            a.click();
-        };
-
-        function loadConversations() {
-            try {
-                const saved = localStorage.getItem('echo_history');
-                conversations = saved ? JSON.parse(saved) : [];
-                activeConvId = localStorage.getItem('echo_active') || null;
-                if (activeConvId && !conversations.find(c => c.id === activeConvId)) activeConvId = null;
-                if (!activeConvId && conversations.length) activeConvId = conversations[0].id;
-                if (!activeConvId) newChat(true); else { renderSidebar(); renderChat(); }
-            } catch (e) { conversations = []; newChat(true); }
-        }
-
-        function saveConversations() {
-            localStorage.setItem('echo_history', JSON.stringify(conversations));
-            if (activeConvId) localStorage.setItem('echo_active', activeConvId);
-        }
-
-        function newChat(silent) {
-            const id = 'c_' + Date.now();
-            conversations.unshift({ id, title: 'New Conversation', messages: [] });
-            activeConvId = id;
-            saveConversations(); renderSidebar(); renderChat();
-            if (!silent) promptEl.focus();
-        }
-
-        function deleteChat(id, e) {
-            e.stopPropagation();
-            conversations = conversations.filter(c => c.id !== id);
-            if (activeConvId === id) {
-                activeConvId = conversations.length ? conversations[0].id : null;
-                if (!activeConvId) newChat(true);
-            }
-            saveConversations(); renderSidebar(); renderChat();
-        }
-
-        function switchChat(id) { activeConvId = id; saveConversations(); renderSidebar(); renderChat(); }
-
-        function renderSidebar() {
-            const list = document.getElementById('convList');
-            list.innerHTML = '';
-            conversations.forEach(c => {
-                const div = document.createElement('div');
-                div.className = 'sb-item' + (c.id === activeConvId ? ' active' : '');
-                div.onclick = () => switchChat(c.id);
-                div.innerHTML = `<span>${String(c.title).replace(/</g, '&lt;')}</span><button class="del" onclick="deleteChat('${c.id}', event)">✕</button>`;
-                list.appendChild(div);
-            });
-        }
-
-        function renderChat() {
-            chatEl.innerHTML = '';
-            const conv = conversations.find(c => c.id === activeConvId);
-            if (!conv || conv.messages.length === 0) {
-                chatEl.innerHTML = `<div class="welcome"><h1>How can I help you today?</h1><p>Select a model below and start chatting.</p></div>`;
-                return;
-            }
-            conv.messages.forEach(msg => addBubble(msg.role, msg.content));
-            chatEl.scrollTop = chatEl.scrollHeight;
-        }
-
-        function addBubble(role, content) {
-            const welcome = document.querySelector('.welcome');
-            if (welcome) welcome.remove();
-            const container = document.createElement('div');
-            container.className = `msg-container ${role}`;
-            const avatar = role === 'ai' ? 'E' : 'U';
-            const isHtml = content.startsWith('<img') || content.startsWith('<div');
-            const bubbleHtml = role === 'ai' ? (isHtml ? content : formatMarkdown(content)) : String(content).replace(/</g, '&lt;');
-
-            container.innerHTML = `<div class="avatar ${role}">${avatar}</div><div class="bubble">${bubbleHtml}</div>`;
-            chatEl.appendChild(container);
-            chatEl.scrollTop = chatEl.scrollHeight;
-        }
-
-        function handleFiles(files) {
-            if (!files || files.length === 0) return;
-            if (files.length > 100) { alert("Max 100 files allowed."); return; }
-            for (let f of files) {
-                if (f.type && !f.type.startsWith('text/') && !f.name.match(/\.(js|ts|html|css|json|md|txt|py|c|cpp|h|cs|go|rs|php|rb|java|sh|sql|xml|yml|yaml)$/i)) continue;
-                const reader = new FileReader();
-                const filePath = f.webkitRelativePath || f.name;
-                reader.onload = (e) => {
-                    attachments.push({ name: filePath, data: e.target.result });
-                    renderAttachments();
-                };
-                reader.readAsText(f);
+        async function loadAdminUserList() {
+            const { data: users } = await sb.from('users').select('username, admin').order('username');
+            const list = document.getElementById('adminUserList');
+            if (users) {
+                list.innerHTML = users.map(u => `
+                    <div class="admin-user-row">
+                        <span>${u.username}</span>
+                        <span style="color: ${u.admin ? '#ffcc00' : '#555'}; border: 1px solid ${u.admin ? '#ffcc00' : '#555'}; padding: 2px 6px; border-radius: 4px; font-size: 10px;">${u.admin ? 'ADMIN' : 'USER'}</span>
+                    </div>
+                `).join('');
             }
         }
 
-        function renderAttachments() {
-            const box = document.getElementById('attachPreview');
-            box.innerHTML = attachments.map((a, i) => `<div class="chip">${a.name.slice(-25)} <span class="x" onclick="attachments.splice(${i},1); renderAttachments();">×</span></div>`).join('');
-        }
+        // ── AUTO-LOGIN (24H) ──
+        window.addEventListener('DOMContentLoaded', async () => {
+            const isTrusted = localStorage.getItem('cv_device_trusted') === 'true';
+            const sessionStr = localStorage.getItem('cybervault_session');
 
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
-        function setMode(m) {
-            currentMode = m;
-            document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-            promptEl.placeholder = m === 'text' ? 'Message ECHO...' : `Describe the image...`;
-        }
+            if (isTrusted && sessionStr) {
+                const session = JSON.parse(sessionStr);
+                if (session.username && session.expires && Date.now() < session.expires) {
+                    const { data } = await sb.from('users').select('*').eq('username', session.username).maybeSingle();
+                    if (data && document.getElementById('dashboard').style.display === 'none') {
+                        currentUser = data;
+                        const isSafe = await checkMaintenanceMode();
+                        if (!isSafe) return;
 
-        async function generateMedia(type, prompt) {
-            const conv = conversations.find(c => c.id === activeConvId);
-            let mediaHtml = '';
-            const encodedPrompt = encodeURIComponent(prompt);
-            const seed = Math.floor(Math.random() * 999999);
-            const apiUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=1024&nologo=true&seed=${seed}`;
+                        document.getElementById('loginContainer').style.display = 'none';
+                        document.getElementById('dashboard').style.display = 'block';
+                        document.getElementById('userName').textContent = data.username;
 
-            mediaHtml = `<div style="padding:10px;background:#2a2a2a;border-radius:6px;">🎨 <strong>Generating Image...</strong></div>`;
-            conv.messages.push({ role: 'user', content: `[IMAGE GEN]: ${prompt}` });
-            conv.messages.push({ role: 'ai', content: mediaHtml });
-            saveConversations(); renderChat();
+                        const badge = document.getElementById('roleBadge');
+                        badge.textContent = data.admin ? 'ADMIN' : 'USER';
+                        badge.className = 'role-badge ' + (data.admin ? 'owner' : '');
 
-            try {
-                await new Promise(r => setTimeout(r, 3000));
-                mediaHtml = `<div style="position:relative; display:inline-block; margin-top:10px; border-radius:8px; overflow:hidden; border:1px solid var(--border);"><img src="${apiUrl}" style="max-width:100%; display:block;"><div style="position:absolute; bottom:0; right:0; background:rgba(0,0,0,0.7); color:#fff; padding:4px 8px; font-size:10px;">CYBERVAULT</div></div>`;
-            } catch (e) { mediaHtml = `<div style="color:#ef4444;">Generation failed.</div>`; }
-
-            conv.messages.pop(); conv.messages.push({ role: 'ai', content: mediaHtml });
-            saveConversations(); renderChat();
-        }
-
-        async function sendMessage() {
-            const text = promptEl.value.trim();
-            if (!text && attachments.length === 0) return;
-
-            if (currentMode !== 'text') {
-                promptEl.value = '';
-                generateMedia(currentMode, text);
-                return;
-            }
-
-            const conv = conversations.find(c => c.id === activeConvId);
-            let displayText = text, apiText = text;
-
-            if (attachments.length > 0) {
-                displayText += `\n[Attached ${attachments.length} files]`;
-                apiText += "\n\n--- ATTACHED FILES ---\n";
-                let currentLength = apiText.length;
-                for (let a of attachments) {
-                    let str = `File: ${a.name}\n${a.data}\n---\n`;
-                    if (currentLength + str.length > 50000) { apiText += `\n[TRUNCATED DUE TO LIMITS]\n`; break; }
-                    apiText += str; currentLength += str.length;
-                }
-            }
-
-            conv.messages.push({ role: 'user', content: displayText });
-            if (conv.title === 'New Conversation') conv.title = text.slice(0, 30) + '...';
-            saveConversations(); renderSidebar(); renderChat();
-
-            promptEl.value = ''; attachments = []; renderAttachments(); sendBtn.disabled = true;
-
-            const loadingContainer = document.createElement('div');
-            loadingContainer.className = 'msg-container ai';
-            loadingContainer.innerHTML = `<div class="avatar ai">E</div><div class="bubble" style="color:var(--text-muted);">Thinking...</div>`;
-            chatEl.appendChild(loadingContainer);
-            chatEl.scrollTop = chatEl.scrollHeight;
-
-            try {
-                await loadSettings();
-                const apiKey = RUNTIME_KEYS.openrouter;
-                if (!apiKey) throw new Error("Owner has not configured the API Key.");
-
-                const selectedModel = document.getElementById('modelSelector').value;
-
-                const messages = [{ role: 'system', content: getSystemPrompt() }];
-                conv.messages.slice(-6).forEach(m => {
-                    if (!m.content.startsWith('<img') && !m.content.startsWith('<div')) {
-                        messages.push({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.content });
+                        if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
+                        renderApps(data.admin);
+                        toast("Device Recognized. Welcome back.");
                     }
-                });
-                messages[messages.length - 1].content = apiText;
-
-                const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}`, 'HTTP-Referer': window.location.origin },
-                    body: JSON.stringify({ model: selectedModel, messages, max_tokens: 4000, temperature: 0.5 })
-                });
-
-                if (!res.ok) throw new Error(`API Error: ${await res.text()}`);
-                const data = await res.json();
-                let aiText = data.choices[0].message.content;
-
-                if (aiText.includes('[THREAT_DETECTED]')) {
-                    logThreat(text);
-                    aiText = "Access denied. This incident has been reported to the system administrator.";
+                } else {
+                    localStorage.removeItem('cybervault_session');
                 }
-
-                loadingContainer.remove();
-                conv.messages.push({ role: 'ai', content: aiText });
-                saveConversations(); renderChat();
-            } catch (error) {
-                loadingContainer.remove();
-                const errContainer = document.createElement('div');
-                errContainer.className = 'msg-container ai';
-                errContainer.innerHTML = `<div class="avatar ai" style="background:#ef4444;">!</div><div class="bubble" style="color:#ef4444;">${String(error.message).replace(/</g, '&lt;')}</div>`;
-                chatEl.appendChild(errContainer);
-            } finally {
-                sendBtn.disabled = false; promptEl.focus();
+            } else if (sessionStr && document.getElementById('dashboard').style.display === 'none') {
+                const session = JSON.parse(sessionStr);
+                if (session.username) document.getElementById('loginUsername').value = session.username;
             }
-        }
 
-        promptEl.addEventListener('input', function () { this.style.height = 'auto'; this.style.height = (this.scrollHeight) + 'px'; });
-        promptEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
-
-        // Init
-        initUser().then(() => {
-            renderLinks();
-            loadSettings().then(() => loadConversations());
+            if (localStorage.getItem('cv_device_trusted') === 'true') {
+                document.getElementById('deviceMemBtn').textContent = "DEVICE MEMORY ON";
+            }
         });
+
+        (function () {
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>{}[]|/\\';
+            const cols = Math.floor(window.innerWidth / 14);
+            const drops = Array(cols).fill(1);
+            function draw() {
+                ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ff41'; ctx.font = '13px "Share Tech Mono", monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const char = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillStyle = drops[i] * 14 < 60 ? '#00f5ff' : `rgba(0,255,65,${Math.random() * 0.8 + 0.2})`;
+                    ctx.fillText(char, i * 14, drops[i] * 14);
+                    if (drops[i] * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 45);
+        })();
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('systemClock').textContent = now.toLocaleTimeString();
+            document.getElementById('widgetClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('widgetDate').textContent = now.toDateString();
+        }, 1000);
+
+        function toast(msg, isErr) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.borderColor = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
+            t.style.color = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
+            t.classList.add('cv-show');
+            setTimeout(() => t.classList.remove('cv-show'), 3000);
+        }
     </script>
 </body>
 

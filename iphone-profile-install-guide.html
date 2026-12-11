@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to Install a Profile on iPhone</title>
+    <style>
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background: #0f0f0f;
+            color: #ececec;
+            margin: 0;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .wrap {
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .sub {
+            color: #8e8e93;
+            margin-bottom: 24px;
+        }
+
+        .step {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+        }
+
+        .step h2 {
+            font-size: 16px;
+            margin: 0 0 6px;
+            color: #10a37f;
+        }
+
+        .path {
+            font-family: monospace;
+            background: #111;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .warn {
+            border-color: #f59e0b;
+        }
+
+        .warn h2 {
+            color: #f59e0b;
+        }
+
+        ul {
+            padding-left: 20px;
+            margin: 6px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>Install a Profile on iPhone</h1>
+        <p class="sub">Only install profiles from a source you trust. A profile can change network, certificate, and
+            device settings.</p>
+
+        <div class="step">
+            <h2>Step 1: Check the source</h2>
+            <p>Confirm the profile came from someone you know or an organization you trust. If you didn't expect it,
+                stop here.</p>
+        </div>
+
+        <div class="step">
+            <h2>Step 2: Open the downloaded profile</h2>
+            <p>Open <strong>Settings</strong> and look for the line <strong>Profile Downloaded</strong> near the top.
+                Tap it.</p>
+            <p>If you don't see it, go to <span class="path">Settings &rarr; General &rarr; VPN &amp; Device
+                    Management</span>.</p>
+        </div>
+
+        <div class="step">
+            <h2>Step 3: Review the profile</h2>
+            <p>Tap the profile name and read what it contains: its name, the organization that signed it, and what it
+                changes. Tap <strong>More Details</strong> to see the full list.</p>
+        </div>
+
+        <div class="step">
+            <h2>Step 4: Install</h2>
+            <p>Tap <strong>Install</strong> in the top right, enter your iPhone passcode, then tap
+                <strong>Install</strong> again. When it finishes, tap <strong>Done</strong>.
+            </p>
+        </div>
+
+        <div class="step warn">
+            <h2>Removing a profile later</h2>
+            <p>Go to <span class="path">Settings &rarr; General &rarr; VPN &amp; Device Management</span>, tap the
+                profile, then tap <strong>Remove Profile</strong>.</p>
+        </div>
+
+        <div class="step warn">
+            <h2>Certificates need one more step</h2>
+            <p>If the profile installed a root certificate, it is not trusted until you enable it: go to <span
+                    class="path">Settings &rarr; General &rarr; About &rarr; Certificate Trust Settings</span> and turn
+                it on for that certificate.</p>
+        </div>
+    </div>
+</body>
+
+</html>
