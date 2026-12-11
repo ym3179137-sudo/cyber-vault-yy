@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CODEX · NEURAL HANDWRITER</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Caveat:wght@600&family=Shadows+Into+Light&family=Dancing+Script:wght@600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <style>
+        :root {
+            --bg: #020805;
+            --panel: #0a120e;
+            --text: #00ff41;
+            --accent: #00e5ff;
+            --border: #0d3d1f;
+            --danger: #ff003c;
+            --font: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            flex-shrink: 0;
+            background: var(--panel);
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        textarea {
+            flex: 1;
+            height: 80px;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            resize: none;
+            outline: none;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 4px;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 15px var(--text);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--text);
+            color: var(--text);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #000;
+        }
+
+        select {
+            background: #000;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px;
+            outline: none;
+            border-radius: 4px;
+            flex: 1;
+        }
+
+        .notebook-container {
+            flex: 1;
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            overflow: auto;
+            padding: 10px;
+        }
+
+        canvas {
+            background: #fdfdfd;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+            border-radius: 2px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+            color: var(--accent);
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <div class="row">
+            <textarea id="promptInput"
+                placeholder="Paste raw text here, or ask the AI a question to solve..."></textarea>
+        </div>
+        <div class="row">
+            <select id="fontSelect">
+                <option value="Caveat">Style: Messy Cursive</option>
+                <option value="Shadows Into Light">Style: Neat Print</option>
+                <option value="Dancing Script">Style: Elegant</option>
+            </select>
+            <select id="inkColor">
+                <option value="#1a1a2e">Ink: Standard Blue</option>
+                <option value="#000000">Ink: Black Pen</option>
+                <option value="#cc0000">Ink: Red Pen</option>
+            </select>
+        </div>
+        <div class="row">
+            <input type="file" id="hwUpload" accept="image/*" onchange="analyzeHandwriting(event)">
+            <button class="btn btn-ghost" onclick="document.getElementById('hwUpload').click()">📷 Upload HW
+                Sample</button>
+            <button class="btn btn-accent" onclick="solveAndWrite()">SOLVE & WRITE</button>
+            <button class="btn" onclick="writeRawText()">WRITE RAW TEXT</button>
+        </div>
+    </div>
+
+    <div id="loading">[ NEURAL ENGINE DRAWING... ]</div>
+    <div class="notebook-container"><canvas id="notebook" width="900" height="1100"></canvas></div>
+
+    <script>
+        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const canvas = document.getElementById('notebook');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        let customStyle = { strokeThickness: 2.0, slant: 0.05, jitterIntensity: 1.5 };
+
+        function drawPaper() {
+            ctx.fillStyle = '#fafafa'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#e0e0e0';
+            ctx.beginPath(); ctx.arc(40, 150, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(40, 550, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(40, 950, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#c0d6e4'; ctx.lineWidth = 1;
+            for (let i = 80; i < canvas.height; i += 45) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(canvas.width, i); ctx.stroke(); }
+            ctx.strokeStyle = '#ff9999'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(80, 0); ctx.lineTo(80, canvas.height); ctx.stroke();
+        }
+
+        function analyzeHandwriting(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const offCanvas = document.createElement('canvas');
+                    const offCtx = offCanvas.getContext('2d');
+                    offCanvas.width = img.width; offCanvas.height = img.height;
+                    offCtx.drawImage(img, 0, 0);
+                    const data = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height).data;
+                    let darkPixels = 0;
+                    for (let i = 0; i < data.length; i += 4) { if (data[i] < 100 && data[i + 1] < 100 && data[i + 2] < 100) darkPixels++; }
+                    const density = darkPixels / (data.length / 4);
+                    customStyle.strokeThickness = Math.min(5.0, 1.0 + (density * 50));
+                    customStyle.jitterIntensity = Math.random() > 0.5 ? 1.2 : 2.5;
+                    alert("Handwriting analyzed! Stroke thickness updated.");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function solveAndWrite() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) return alert("Enter a problem first!");
+            document.getElementById('loading').style.display = 'block';
+            drawPaper();
+            try {
+                const { data: keyData } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
+                if (!keyData?.value) throw new Error("OpenRouter API key missing in Admin Panel.");
+
+                const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${keyData.value}` },
+                    body: JSON.stringify({
+                        model: 'google/gemini-flash-latest',
+                        messages: [{ role: "system", content: "Solve the problem. Output ONLY the final answer exactly as it should be copied into a notebook. No markdown." }, { role: "user", content: prompt }],
+                        temperature: 0.5
+                    })
+                });
+                const data = await res.json();
+                renderHandwriting(data.choices[0].message.content);
+            } catch (e) { alert("Error: " + e.message); } finally { document.getElementById('loading').style.display = 'none'; }
+        }
+
+        function writeRawText() {
+            const text = document.getElementById('promptInput').value.trim();
+            if (!text) return alert("Paste some text into the box first!");
+            drawPaper();
+            renderHandwriting(text);
+        }
+
+        function renderHandwriting(text) {
+            drawPaper();
+            const font = document.getElementById('fontSelect').value;
+            const ink = document.getElementById('inkColor').value;
+            let currentY = 110, startX = 100, maxWidth = canvas.width - 140;
+
+            text.split('\n').forEach((lineText, index) => {
+                const words = lineText.split(' '); let line = '';
+                let y = currentY + (Math.sin(index) * 3);
+                words.forEach(word => {
+                    if (ctx.measureText(line + word).width > maxWidth) {
+                        drawJitteredLine(line, startX, y, font, 34, ink);
+                        line = word + ' '; y += 45;
+                    } else { line += word + ' '; }
+                });
+                drawJitteredLine(line, startX, y, font, 34, ink);
+                currentY = y + 45;
+            });
+        }
+
+        function drawJitteredLine(text, startX, startY, font, size, color) {
+            let currentX = startX;
+            for (let char of text) {
+                let jitterX = currentX + (Math.random() * customStyle.jitterIntensity - (customStyle.jitterIntensity / 2));
+                let jitterY = startY + (Math.random() * customStyle.jitterIntensity - (customStyle.jitterIntensity / 2));
+                let rotation = (Math.random() * 0.08) - 0.04 + customStyle.slant;
+                ctx.save(); ctx.translate(jitterX, jitterY); ctx.rotate(rotation);
+                ctx.fillStyle = color + '44'; ctx.font = `${size + Math.random()}px "${font}"`; ctx.fillText(char, 1, 1);
+                ctx.fillStyle = color; ctx.font = `${size + (Math.random() * 2 - 1)}px "${font}"`;
+                for (let p = 0; p < Math.ceil(customStyle.strokeThickness); p++) ctx.fillText(char, p * 0.5, p * 0.5);
+                ctx.restore();
+                currentX += ctx.measureText(char).width + (char === ' ' ? 5 : Math.random() * 1.5);
+            }
+        }
+        drawPaper();
+    </script>
+</body>
+
+</html>

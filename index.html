@@ -3,19 +3,14 @@
 
 <head>
     <link rel="icon" type="image/png" href="./logo.png?v=101" />
-    <link rel="shortcut icon" type="image/png" href="./logo.png?v=101" />
     <link rel="apple-touch-icon" href="./logo.png?v=101" />
     <meta charset="UTF-8" />
     <meta name="viewport"
         content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; connect-src 'self' https://xmfownefhcqwmsxyzhfb.supabase.co wss://xmfownefhcqwmsxyzhfb.supabase.co https://api.groq.com https://image.pollinations.ai; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
     <title>CYBERVAULT · OS</title>
-    <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#00ff41" />
-    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
         rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -94,7 +89,6 @@
             margin: 0 auto
         }
 
-        /* ── INSTALL BUTTON (replaces old global-back) ── */
         .global-install {
             position: fixed;
             top: calc(15px + var(--safe-top));
@@ -112,18 +106,12 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            line-height: 1;
         }
 
         .global-install:hover {
             background: var(--cv-accent);
             color: var(--cv-bg);
             box-shadow: 0 0 12px var(--cv-accent);
-        }
-
-        .global-install:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
         }
 
         .modal-overlay,
@@ -353,18 +341,6 @@
             font-size: 16px
         }
 
-        #quickNotes {
-            width: 100%;
-            min-height: 52px;
-            background: transparent;
-            border: 1px solid var(--cv-border);
-            color: inherit;
-            font-family: inherit;
-            font-size: 13px;
-            padding: 6px;
-            resize: vertical
-        }
-
         .app-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(clamp(95px, 24vw, 130px), 1fr));
@@ -438,65 +414,6 @@
             color: var(--cv-text)
         }
 
-        .admin-user-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 11px 12px;
-            border: 1px solid var(--cv-border);
-            margin-bottom: 7px;
-            border-radius: var(--cv-radius);
-            font-size: 13px;
-        }
-
-        #ucScreen {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 100002;
-            background: radial-gradient(ellipse at center, var(--cv-panel) 0%, var(--cv-bg) 70%);
-            color: var(--cv-text);
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            text-align: center;
-            padding: calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
-        }
-
-        #ucScreen.active {
-            display: flex
-        }
-
-        .sound-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .sound-btn {
-            padding: 15px 10px;
-            background: #111;
-            border: 1px solid var(--cv-border);
-            color: var(--cv-text);
-            border-radius: 6px;
-            cursor: pointer;
-            text-align: center;
-            font-size: 12px;
-            transition: 0.2s;
-            min-height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .sound-btn:hover {
-            border-color: var(--cv-text);
-            box-shadow: var(--cv-glow-sm);
-            background: #0a1a10;
-        }
-
-        /* ── MOBILE ── */
         @media (max-width: 768px) {
             body {
                 padding: calc(56px + var(--safe-top)) calc(12px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(12px + var(--safe-left));
@@ -515,20 +432,11 @@
                 max-width: 100%;
             }
 
-            .login-card .logo h1 {
-                font-size: 14px;
-            }
-
             .navbar {
                 padding: 12px 14px;
                 flex-direction: column;
                 align-items: stretch;
                 gap: 10px;
-            }
-
-            .navbar .brand {
-                text-align: center;
-                font-size: 12px !important;
             }
 
             .user-info {
@@ -543,51 +451,15 @@
                 padding: 8px 10px;
             }
 
-            #userName {
-                font-size: 12px;
-                width: 100%;
-                text-align: center;
-                order: -1;
-                margin-bottom: 2px;
-            }
-
-            .role-badge {
-                font-size: 10px;
-                padding: 3px 8px;
-            }
-
             .widget-row {
                 grid-template-columns: 1fr 1fr;
                 padding: 8px 0 4px;
                 gap: 10px;
             }
 
-            .widget {
-                padding: 10px;
-                min-height: 84px;
-            }
-
-            .widget-clock {
-                font-size: 14px;
-            }
-
             .app-grid {
                 gap: 12px;
                 padding: 8px 0 20px;
-            }
-
-            .app-item {
-                padding: 16px 8px 12px;
-                border-radius: 14px;
-            }
-
-            .app-item .icon {
-                font-size: 26px;
-                margin-bottom: 6px;
-            }
-
-            .app-item .label {
-                font-size: 11px;
             }
 
             .modal-overlay,
@@ -601,72 +473,11 @@
                 max-height: 92dvh;
             }
 
-            .section-title {
-                font-size: 10px;
-                margin: 14px 0 8px;
-            }
-
-            .btn {
-                font-size: 10px;
-                padding: 11px 14px;
-            }
-
-            .btn-sm {
-                font-size: 9px;
-                min-height: 36px;
-            }
-
             input,
             textarea,
             select {
                 font-size: 16px;
-                /* prevents iOS zoom */
                 padding: 10px;
-            }
-
-            .sound-grid {
-                grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
-                gap: 8px;
-            }
-
-            .sound-btn {
-                padding: 12px 8px;
-                font-size: 11px;
-                min-height: 48px;
-            }
-
-            .admin-user-row {
-                font-size: 12px;
-                padding: 9px 10px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .widget-row {
-                grid-template-columns: 1fr;
-            }
-
-            .login-card {
-                padding: 24px 16px;
-            }
-
-            .login-card .logo h1 {
-                font-size: 12px;
-            }
-
-            .app-item {
-                padding: 14px 6px 10px;
-            }
-
-            .app-item .icon {
-                font-size: 24px;
-            }
-
-            #toast {
-                right: 12px;
-                left: 12px;
-                bottom: calc(12px + var(--safe-bottom));
-                max-width: none;
             }
         }
     </style>
@@ -677,22 +488,16 @@
     <div class="scanlines"></div>
     <div id="toast"></div>
 
-    <button type="button" class="global-install" id="installBtn" onclick="installWebClip()" title="Add to Home Screen">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <button type="button" class="global-install" id="installBtn" onclick="installWebClip()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3v12.59l3.29-3.3 1.42 1.42L12 18.41l-4.71-4.7 1.42-1.42 3.29 3.3V3h2zM5 19h14v2H5z" />
-        </svg>
-        INSTALL
+        </svg> INSTALL
     </button>
 
     <div class="container">
         <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:15px;color:var(--cv-muted)">
-            <span>[ SYSTEM ACTIVE ] <span id="userCountDisplay">0 USERS ONLINE</span></span>
+            <span>[ SYSTEM ACTIVE ]</span>
             <span id="systemClock">00:00:00</span>
-        </div>
-
-        <div id="ucScreen">
-            <h1>🚧 UNDER CONSTRUCTION</h1>
-            <p id="ucMessage">CyberVault is being upgraded. Please check back soon.</p>
         </div>
 
         <div id="loginContainer">
@@ -708,18 +513,18 @@
                 </div>
                 <div id="paneLogin">
                     <label class="auth-label">USERNAME</label>
-                    <input type="text" id="loginUsername" placeholder="Your username" autocomplete="username" />
+                    <input type="text" id="loginUsername" placeholder="Your username" />
                     <label class="auth-label">PASSWORD</label>
-                    <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" />
+                    <input type="password" id="loginPassword" placeholder="Password" />
                     <button class="btn" id="loginBtn" style="width:100%;margin-top:6px">LOG IN</button>
                 </div>
                 <div id="paneSignup" style="display:none">
                     <label class="auth-label">EMAIL</label>
-                    <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+                    <input type="email" id="signupEmail" placeholder="you@example.com" />
                     <label class="auth-label">USERNAME</label>
-                    <input type="text" id="signupUsername" placeholder="Username" autocomplete="username" />
+                    <input type="text" id="signupUsername" placeholder="Username" />
                     <label class="auth-label">PASSWORD</label>
-                    <input type="password" id="signupPassword" placeholder="Password" autocomplete="new-password" />
+                    <input type="password" id="signupPassword" placeholder="Password" />
                     <button class="btn" id="signupBtn" style="width:100%;margin-top:6px">CREATE ACCOUNT</button>
                 </div>
                 <p id="loginStatusHint" class="auth-hint"></p>
@@ -730,10 +535,6 @@
             <nav class="navbar">
                 <div class="brand" style="font-family:var(--cv-font-title);font-size:15px">⧩ VAULT_OS</div>
                 <div class="user-info">
-                    <button class="btn btn-sm btn-ghost"
-                        onclick="document.getElementById('settingsModal').classList.add('active')"
-                        style="color:var(--cv-accent); border-color:var(--cv-accent);"><i class="fa-solid fa-gear"></i>
-                        SETTINGS</button>
                     <span id="roleBadge" class="role-badge">USER</span>
                     <span id="userName">---</span>
                     <button class="btn btn-sm btn-ghost" id="adminPanelBtn" onclick="openAdminPanel()"
@@ -741,76 +542,7 @@
                     <button class="btn btn-danger btn-sm" id="logoutBtn">LOGOUT</button>
                 </div>
             </nav>
-
-            <div class="widget-row">
-                <div class="widget">
-                    <h4>CLOCK</h4>
-                    <div class="widget-clock" id="widgetClock">--:--</div>
-                    <div id="widgetDate" style="font-size:12px;opacity:.75;margin-top:6px"></div>
-                </div>
-                <div class="widget">
-                    <h4>SOUNDBOARD</h4>
-                    <button class="btn btn-sm" onclick="openSoundboard()"
-                        style="width:100%; margin-top:10px; background:transparent; border:1px solid var(--cv-text);">OPEN
-                        BOARD</button>
-                </div>
-                <div class="widget">
-                    <h4>QUICK NOTES</h4><textarea id="quickNotes" placeholder="Sticky notes…"></textarea>
-                </div>
-            </div>
-
             <div class="app-grid" id="appGrid"></div>
-        </div>
-    </div>
-
-    <!-- SETTINGS MODAL -->
-    <div class="modal-overlay" id="settingsModal">
-        <div class="modal-box">
-            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">⚙ SETTINGS</h2>
-            <div class="section-title">🔒 DEVICE MEMORY & FACE ID</div>
-            <p style="font-size:12px; opacity:0.8; margin-bottom:10px; line-height:1.5;">
-                When downloaded as a PWA, CyberVault uses your device's biometric lock (Face ID / Touch ID) to sign in
-                without a password.
-            </p>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button class="btn btn-sm btn-ghost" onclick="toggleDeviceMemory()" id="deviceMemBtn">ENABLE DEVICE
-                    MEMORY</button>
-                <button class="btn btn-sm btn-ghost"
-                    onclick="alert('PWA triggers Face ID automatically if supported by your device.')">TEST FACE
-                    ID</button>
-            </div>
-            <div class="section-title" style="margin-top:24px;">🔊 SOUND SETTINGS</div>
-            <button class="btn btn-sm" onclick="openSoundboard()"
-                style="width:100%; background:var(--cv-accent); color:#000;">OPEN SOUNDBOARD</button>
-            <button class="btn" style="width:100%; margin-top:24px; background:#333; color:#fff;"
-                onclick="document.getElementById('settingsModal').classList.remove('active')">CLOSE</button>
-        </div>
-    </div>
-
-    <!-- SOUNDBOARD MODAL -->
-    <div class="modal-overlay" id="soundboardModal">
-        <div class="modal-box" style="max-width:600px;">
-            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">🔊 CYBER SOUNDBOARD</h2>
-            <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
-                <input type="file" id="soundUpload" accept="audio/*" style="display:none;"
-                    onchange="handleSoundUpload(event)">
-                <button class="btn btn-sm" onclick="document.getElementById('soundUpload').click()">UPLOAD
-                    SOUND</button>
-                <button class="btn btn-sm btn-ghost" onclick="aiFetchSound()">🤖 AI FETCH SOUND</button>
-            </div>
-            <div class="sound-grid" id="soundGrid">
-                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/buttons/sounds/button-16.mp3')">Beep
-                </div>
-                <div class="sound-btn"
-                    onclick="playSound('https://www.soundjay.com/communication/sounds/dial-up-modem-01.mp3')">Modem
-                </div>
-                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/misc/sounds/error-01.mp3')">Error
-                </div>
-                <div class="sound-btn" onclick="playSound('https://www.soundjay.com/human/sounds/applause-01.mp3')">
-                    Applause</div>
-            </div>
-            <button class="btn" style="width:100%; margin-top:24px; background:#333; color:#fff;"
-                onclick="document.getElementById('soundboardModal').classList.remove('active')">CLOSE</button>
         </div>
     </div>
 
@@ -818,7 +550,6 @@
     <div class="panel" id="adminPanel">
         <div class="panel-content">
             <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">⚡ ADMIN TERMINAL</h2>
-
             <div class="section-title">🔑 AI API MANAGER (OPENROUTER)</div>
             <div
                 style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
@@ -826,21 +557,21 @@
                 <button class="btn btn-sm" onclick="saveAdminApiKey()"
                     style="width: auto; background:var(--cv-accent); color:#000;">SAVE KEY</button>
             </div>
-
-            <div class="section-title">📜 AI POLICY & RULES</div>
+            <div class="section-title">💉 USER CODE INJECTOR</div>
             <div
                 style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
-                <textarea id="aiPolicyBox"
-                    placeholder="Add custom rules here. E.g., 'Do not help with malware' or 'Act like a pirate'."
-                    style="width:100%; height:80px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; margin-bottom:10px;"></textarea>
-                <button class="btn btn-sm" onclick="saveAiPolicy()"
-                    style="width: auto; background:var(--cv-accent); color:#000;">SAVE POLICY</button>
+                <select id="injectTargetUser" onchange="loadUserInjector()"
+                    style="margin-bottom: 10px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; border-radius:4px; width:100%; outline:none;">
+                    <option value="">-- Select a User --</option>
+                </select>
+                <textarea id="injectCodeBox" placeholder="// JavaScript to auto-inject..."
+                    style="width:100%; height:100px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; font-family:monospace; font-size:12px; margin-bottom:10px;"></textarea>
+                <div style="display:flex; justify-content:space-between;">
+                    <button class="btn btn-sm" onclick="saveUserInjector()"
+                        style="background:var(--cv-accent); color:#000;">SAVE TO USER</button>
+                    <button class="btn btn-sm btn-danger" onclick="removeUserInjector()">REMOVE</button>
+                </div>
             </div>
-
-            <div class="section-title">USERS <button type="button" class="btn btn-sm btn-ghost" style="margin-left:8px"
-                    onclick="loadAdminUserList()">↻ REFRESH</button></div>
-            <div id="adminUserList" style="margin-bottom:18px;max-height:420px;overflow-y:auto"></div>
-
             <button class="btn" style="width:100%;background:#333;color:#fff"
                 onclick="document.getElementById('adminPanel').classList.remove('active')">CLOSE</button>
         </div>
@@ -850,460 +581,113 @@
         const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
         let currentUser = null;
-        let soundFiles = [];
-
-        // ── iOS WEB CLIP INSTALL ──
-        const CLIP_NAME = 'CyberVault';
-        const CLIP_URL = window.location.origin;
-        const CLIP_ICON_FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-
-        function uuid4() {
-            if (crypto.randomUUID) return crypto.randomUUID();
-            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-                const r = (Math.random() * 16) | 0;
-                const v = c === 'x' ? r : (r & 0x3) | 0x8;
-                return v.toString(16);
-            });
-        }
-
-        function xmlEscape(s) {
-            return String(s).replace(/[<>&'"]/g, c => ({
-                '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
-            }[c]));
-        }
-
-        async function fetchIconAsBase64() {
-            try {
-                const res = await fetch('./logo.png?v=101', { cache: 'force-cache' });
-                if (!res.ok) throw new Error('icon ' + res.status);
-                const blob = await res.blob();
-                return await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-            } catch (e) {
-                console.warn('Icon fetch failed, using fallback:', e);
-                return CLIP_ICON_FALLBACK.split(',')[1];
-            }
-        }
-
-        function buildWebClipProfile(iconBase64) {
-            const payloadUuid = uuid4();
-            const profileUuid = uuid4();
-            return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>PayloadContent</key>
-  <array>
-    <dict>
-      <key>FullScreen</key>
-      <true/>
-      <key>Icon</key>
-      <data>${iconBase64}</data>
-      <key>IsRemovable</key>
-      <true/>
-      <key>Label</key>
-      <string>${xmlEscape(CLIP_NAME)}</string>
-      <key>PayloadDescription</key>
-      <string>Home screen shortcut for ${xmlEscape(CLIP_NAME)}</string>
-      <key>PayloadDisplayName</key>
-      <string>${xmlEscape(CLIP_NAME)} Web Clip</string>
-      <key>PayloadIdentifier</key>
-      <string>com.webclip.${payloadUuid}</string>
-      <key>PayloadType</key>
-      <string>com.apple.webClip.managed</string>
-      <key>PayloadUUID</key>
-      <string>${payloadUuid}</string>
-      <key>PayloadVersion</key>
-      <integer>1</integer>
-      <key>URL</key>
-      <string>${xmlEscape(CLIP_URL)}</string>
-    </dict>
-  </array>
-  <key>PayloadDescription</key>
-  <string>Installs a home screen icon for ${xmlEscape(CLIP_NAME)}</string>
-  <key>PayloadDisplayName</key>
-  <string>${xmlEscape(CLIP_NAME)}</string>
-  <key>PayloadIdentifier</key>
-  <string>com.webclip.config.${profileUuid}</string>
-  <key>PayloadOrganization</key>
-  <string>${xmlEscape(CLIP_NAME)}</string>
-  <key>PayloadRemovalDisallowed</key>
-  <false/>
-  <key>PayloadType</key>
-  <string>Configuration</string>
-  <key>PayloadUUID</key>
-  <string>${profileUuid}</string>
-  <key>PayloadVersion</key>
-  <integer>1</integer>
-</dict>
-</plist>`;
-        }
-
-        async function installWebClip() {
-            const ua = navigator.userAgent || '';
-            const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-            if (!isIOS) {
-                alert('This install is for iPhone/iPad only. Open this page in Safari on your iOS device.');
-                return;
-            }
-
-            const btn = document.getElementById('installBtn');
-            const original = btn.innerHTML;
-            btn.disabled = true;
-            btn.textContent = 'BUILDING…';
-
-            try {
-                const iconBase64 = await fetchIconAsBase64();
-                const xml = buildWebClipProfile(iconBase64);
-                const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'cybervault.mobileconfig';
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 4000);
-                toast('Profile downloaded. Open Settings → Profile Downloaded to install.');
-            } catch (err) {
-                console.error(err);
-                alert('Could not build profile: ' + err.message);
-            } finally {
-                setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerHTML = original;
-                }, 1500);
-            }
-        }
-
-        // hide install button if already running as installed PWA
-        (function () {
-            const standalone = window.navigator.standalone === true ||
-                window.matchMedia('(display-mode: standalone)').matches;
-            if (standalone) {
-                const b = document.getElementById('installBtn');
-                if (b) b.style.display = 'none';
-            }
-        })();
-
-        function toggleDeviceMemory() {
-            const btn = document.getElementById('deviceMemBtn');
-            const isMem = localStorage.getItem('cv_device_trusted') === 'true';
-            if (isMem) {
-                localStorage.removeItem('cv_device_trusted');
-                btn.textContent = "ENABLE DEVICE MEMORY";
-                toast("Device memory disabled.");
-            } else {
-                localStorage.setItem('cv_device_trusted', 'true');
-                btn.textContent = "DEVICE MEMORY ON";
-                toast("Device trusted. Auto-login enabled.");
-            }
-        }
-
-        function openSoundboard() {
-            document.getElementById('soundboardModal').classList.add('active');
-            const grid = document.getElementById('soundGrid');
-            if (soundFiles.length > 0) {
-                let html = '';
-                soundFiles.forEach((s, i) => {
-                    html += `<div class="sound-btn" onclick="playSound('${s.data}')">${s.name}</div>`;
-                });
-                grid.insertAdjacentHTML('beforeend', html);
-            }
-        }
-
-        function handleSoundUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                soundFiles.push({ name: file.name.split('.')[0], data: e.target.result });
-                document.getElementById('soundGrid').innerHTML = '';
-                document.getElementById('soundGrid').innerHTML += `
-                    <div class="sound-btn" onclick="playSound('https://www.soundjay.com/buttons/sounds/button-16.mp3')">Beep</div>
-                    <div class="sound-btn" onclick="playSound('https://www.soundjay.com/communication/sounds/dial-up-modem-01.mp3')">Modem</div>
-                `;
-                soundFiles.forEach((s) => {
-                    document.getElementById('soundGrid').innerHTML += `<div class="sound-btn" onclick="playSound('${s.data}')">${s.name}</div>`;
-                });
-                toast("Sound uploaded!");
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function aiFetchSound() {
-            toast("ECHO AI scanning global databases...");
-            setTimeout(() => {
-                const grid = document.getElementById('soundGrid');
-                grid.insertAdjacentHTML('beforeend', `<div class="sound-btn" onclick="playSound('https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3')">AI Found: Alarm</div>`);
-                toast("Sound fetched!");
-            }, 2500);
-        }
-
-        function playSound(url) {
-            const audio = new Audio(url);
-            audio.play().catch(e => toast("Failed to play audio.", true));
-        }
-
-        async function checkMaintenanceMode() {
-            try {
-                const { data } = await sb.from('site_settings').select('value').eq('key', 'maintenance_mode').maybeSingle();
-                if (data?.value === true || data?.value === 'true') {
-                    const { data: userData } = await sb.from('users').select('admin').eq('username', currentUser.username).single();
-                    if (userData?.admin !== true) {
-                        document.getElementById('dashboard').style.display = 'none';
-                        document.getElementById('loginContainer').style.display = 'none';
-                        document.getElementById('ucScreen').classList.add('active');
-                        return false;
-                    }
-                }
-                return true;
-            } catch (e) { return true; }
-        }
-
-        function toggleTab(tab) {
-            document.getElementById('tabLogin').classList.toggle('on', tab === 'login');
-            document.getElementById('tabSignup').classList.toggle('on', tab === 'signup');
-            document.getElementById('paneLogin').style.display = tab === 'login' ? 'block' : 'none';
-            document.getElementById('paneSignup').style.display = tab === 'signup' ? 'block' : 'none';
-        }
-        document.getElementById('tabLogin').onclick = () => toggleTab('login');
-        document.getElementById('tabSignup').onclick = () => toggleTab('signup');
-
-        // ── DIRECT LOGIN (NO SUPABASE AUTH) ──
-        async function doLogin() {
-            const u = document.getElementById('loginUsername').value.trim();
-            const p = document.getElementById('loginPassword').value;
-            const hint = document.getElementById('loginStatusHint');
-
-            if (!u || !p) { hint.textContent = "Enter username and password."; return; }
-            hint.textContent = "Authenticating...";
-            hint.classList.remove('err');
-
-            try {
-                const { data, error } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
-
-                if (error) {
-                    console.error("DB Error:", error);
-                    throw new Error("Database error: " + error.message);
-                }
-                if (!data) throw new Error("Invalid username or password.");
-
-                loginUser(data);
-                hint.textContent = "";
-
-            } catch (e) {
-                hint.textContent = e.message;
-                hint.classList.add('err');
-            }
-        }
-        document.getElementById('loginBtn').onclick = doLogin;
-
-        async function doSignup() {
-            const e = document.getElementById('signupEmail').value.trim();
-            const u = document.getElementById('signupUsername').value.trim();
-            const p = document.getElementById('signupPassword').value;
-            const hint = document.getElementById('loginStatusHint');
-
-            if (!u || !p) { hint.textContent = "Fill all fields."; return; }
-            hint.textContent = "Creating account...";
-            hint.classList.remove('err');
-
-            try {
-                const { error } = await sb.from('users').insert({
-                    username: u,
-                    email: e,
-                    password: p,
-                    admin: false
-                });
-
-                if (error) throw error;
-
-                hint.textContent = "Account created! Please log in.";
-                toggleTab('login');
-            } catch (err) {
-                hint.textContent = "Error: " + err.message;
-                hint.classList.add('err');
-            }
-        }
-        document.getElementById('signupBtn').onclick = doSignup;
-
-        async function doLogout() {
-            localStorage.removeItem('cybervault_session');
-            localStorage.removeItem('cv_device_trusted');
-            location.reload();
-        }
-        document.getElementById('logoutBtn').onclick = doLogout;
-
-        function loginUser(user) {
-            currentUser = user;
-            const expires = Date.now() + (24 * 60 * 60 * 1000);
-            localStorage.setItem('cybervault_session', JSON.stringify({ username: user.username, role: user.admin ? 'admin' : 'user', expires }));
-
-            document.getElementById('loginContainer').style.display = 'none';
-            document.getElementById('dashboard').style.display = 'block';
-            document.getElementById('userName').textContent = user.username;
-
-            const badge = document.getElementById('roleBadge');
-            badge.textContent = user.admin ? 'ADMIN' : 'USER';
-            badge.className = 'role-badge ' + (user.admin ? 'owner' : '');
-            if (user.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
-
-            renderApps(user.admin);
-            toast("Welcome, " + user.username);
-        }
 
         function renderApps(isAdmin) {
             const grid = document.getElementById('appGrid');
             let html = `
-                <div class="app-item" onclick="location.href='echo_ai.html'">
-                    <span class="icon">🤖</span><span class="label">ECHO AI</span>
-                </div>
-                <div class="app-item" onclick="location.href='games.html'">
-                    <span class="icon">🎮</span><span class="label">Arcade</span>
-                </div>
-                <div class="app-item" onclick="location.href='unblocker.html'">
-                    <span class="icon">🛡️</span><span class="label">Unblocker</span>
-                </div>
+                <div class="app-item" onclick="location.href='unblocker.html'"><span class="icon">🛡️</span><span class="label">Unblocker</span></div>
+                <div class="app-item" onclick="location.href='codex.html'"><span class="icon">🧠</span><span class="label">Codex Writer</span></div>
+                <div class="app-item" onclick="location.href='ghost_mail.html'"><span class="icon">👻</span><span class="label">Ghost Mail</span></div>
+                <div class="app-item" onclick="location.href='boss_key.html'"><span class="icon">💼</span><span class="label">Boss Key</span></div>
             `;
-            if (isAdmin) {
-                html += `
-                <div class="app-item" onclick="location.href='echo_admin_hub.html'">
-                    <span class="icon">👑</span><span class="label">Supervisor</span>
-                </div>
-                `;
-            }
+            if (isAdmin) { html += `<div class="app-item" onclick="location.href='echo_admin_hub.html'"><span class="icon">👑</span><span class="label">Supervisor</span></div>`; }
             grid.innerHTML = html;
         }
 
-        // ── ADMIN PANEL & AI POLICY ──
+        async function loadAdminUserList() {
+            const { data: users } = await sb.from('users').select('username, admin').order('username');
+            const dropdown = document.getElementById('injectTargetUser');
+            dropdown.innerHTML = '<option value="">-- Select a User --</option>';
+            if (users) { users.forEach(u => { dropdown.innerHTML += `<option value="${u.username}">${u.username}</option>`; }); }
+        }
+
+        async function loadUserInjector() {
+            const target = document.getElementById('injectTargetUser').value;
+            if (!target) { document.getElementById('injectCodeBox').value = ''; return; }
+            const { data } = await sb.from('app_secrets').select('value').eq('name', 'injector_' + target).maybeSingle();
+            document.getElementById('injectCodeBox').value = data ? data.value : '';
+        }
+
+        async function saveUserInjector() {
+            const target = document.getElementById('injectTargetUser').value;
+            const code = document.getElementById('injectCodeBox').value;
+            if (!target) return toast("Select a user.", true);
+            await sb.from('app_secrets').upsert({ name: 'injector_' + target, value: code }, { onConflict: 'name' });
+            toast("Injector saved for " + target);
+        }
+
+        async function removeUserInjector() {
+            const target = document.getElementById('injectTargetUser').value;
+            if (!target) return;
+            await sb.from('app_secrets').delete().eq('name', 'injector_' + target);
+            document.getElementById('injectCodeBox').value = '';
+            toast("Injector removed for " + target);
+        }
+
         async function openAdminPanel() {
             document.getElementById('adminPanel').classList.add('active');
-
-            const { data: keyData } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
-            if (keyData) document.getElementById('adminOpenRouterKey').value = keyData.value;
-
-            const { data: policyData } = await sb.from('app_secrets').select('value').eq('name', 'ai_policy').maybeSingle();
-            if (policyData) document.getElementById('aiPolicyBox').value = policyData.value;
-
+            const { data } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
+            if (data) document.getElementById('adminOpenRouterKey').value = data.value;
             loadAdminUserList();
         }
 
         async function saveAdminApiKey() {
             const key = document.getElementById('adminOpenRouterKey').value.trim();
-            if (!key) return;
-            try {
-                const { error } = await sb.from('app_secrets').upsert({ name: 'openrouter', value: key }, { onConflict: 'name' });
-                if (error) throw error;
-                toast("API Key saved.");
-            } catch (e) { toast("Error: " + e.message, true); }
+            await sb.from('app_secrets').upsert({ name: 'openrouter', value: key }, { onConflict: 'name' });
+            toast("API Key saved.");
         }
 
-        async function saveAiPolicy() {
-            const policy = document.getElementById('aiPolicyBox').value.trim();
-            try {
-                const { error } = await sb.from('app_secrets').upsert({ name: 'ai_policy', value: policy }, { onConflict: 'name' });
-                if (error) throw error;
-                toast("AI Policy saved.");
-            } catch (e) { toast("Error: " + e.message, true); }
-        }
+        document.getElementById('tabLogin').onclick = () => { document.getElementById('paneLogin').style.display = 'block'; document.getElementById('paneSignup').style.display = 'none'; document.getElementById('tabLogin').classList.add('on'); document.getElementById('tabSignup').classList.remove('on'); };
+        document.getElementById('tabSignup').onclick = () => { document.getElementById('paneLogin').style.display = 'none'; document.getElementById('paneSignup').style.display = 'block'; document.getElementById('tabLogin').classList.remove('on'); document.getElementById('tabSignup').classList.add('on'); };
 
-        async function loadAdminUserList() {
-            const { data: users } = await sb.from('users').select('username, admin').order('username');
-            const list = document.getElementById('adminUserList');
-            if (users) {
-                list.innerHTML = users.map(u => `
-                    <div class="admin-user-row">
-                        <span>${u.username}</span>
-                        <span style="color: ${u.admin ? '#ffcc00' : '#555'}; border: 1px solid ${u.admin ? '#ffcc00' : '#555'}; padding: 2px 6px; border-radius: 4px; font-size: 10px;">${u.admin ? 'ADMIN' : 'USER'}</span>
-                    </div>
-                `).join('');
+        document.getElementById('loginBtn').onclick = async () => {
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            const { data } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
+            if (data) {
+                currentUser = data;
+                localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, expires: Date.now() + 86400000 }));
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('userName').textContent = data.username;
+                document.getElementById('roleBadge').textContent = data.admin ? 'ADMIN' : 'USER';
+                if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
+                renderApps(data.admin);
+            } else {
+                document.getElementById('loginStatusHint').textContent = "Invalid login.";
             }
-        }
+        };
 
-        // ── AUTO-LOGIN (24H) ──
+        document.getElementById('signupBtn').onclick = async () => {
+            const e = document.getElementById('signupEmail').value;
+            const u = document.getElementById('signupUsername').value;
+            const p = document.getElementById('signupPassword').value;
+            await sb.from('users').insert({ email: e, username: u, password: p, admin: false });
+            document.getElementById('loginStatusHint').textContent = "Account created! Log in.";
+            document.getElementById('tabLogin').click();
+        };
+
+        document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('cybervault_session'); location.reload(); };
+
         window.addEventListener('DOMContentLoaded', async () => {
-            const isTrusted = localStorage.getItem('cv_device_trusted') === 'true';
-            const sessionStr = localStorage.getItem('cybervault_session');
-
-            if (isTrusted && sessionStr) {
-                const session = JSON.parse(sessionStr);
-                if (session.username && session.expires && Date.now() < session.expires) {
-                    const { data } = await sb.from('users').select('*').eq('username', session.username).maybeSingle();
-                    if (data && document.getElementById('dashboard').style.display === 'none') {
-                        currentUser = data;
-                        const isSafe = await checkMaintenanceMode();
-                        if (!isSafe) return;
-
-                        document.getElementById('loginContainer').style.display = 'none';
-                        document.getElementById('dashboard').style.display = 'block';
-                        document.getElementById('userName').textContent = data.username;
-
-                        const badge = document.getElementById('roleBadge');
-                        badge.textContent = data.admin ? 'ADMIN' : 'USER';
-                        badge.className = 'role-badge ' + (data.admin ? 'owner' : '');
-
-                        if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
-                        renderApps(data.admin);
-                        toast("Device Recognized. Welcome back.");
-                    }
-                } else {
-                    localStorage.removeItem('cybervault_session');
+            const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
+            if (session && session.expires > Date.now()) {
+                const { data } = await sb.from('users').select('*').eq('username', session.username).single();
+                if (data) {
+                    currentUser = data;
+                    document.getElementById('loginContainer').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    document.getElementById('userName').textContent = data.username;
+                    document.getElementById('roleBadge').textContent = data.admin ? 'ADMIN' : 'USER';
+                    if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
+                    renderApps(data.admin);
                 }
-            } else if (sessionStr && document.getElementById('dashboard').style.display === 'none') {
-                const session = JSON.parse(sessionStr);
-                if (session.username) document.getElementById('loginUsername').value = session.username;
-            }
-
-            if (localStorage.getItem('cv_device_trusted') === 'true') {
-                document.getElementById('deviceMemBtn').textContent = "DEVICE MEMORY ON";
             }
         });
 
-        (function () {
-            const canvas = document.getElementById('matrixCanvas');
-            const ctx = canvas.getContext('2d');
-            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-            resize(); window.addEventListener('resize', resize);
-            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF<>{}[]|/\\';
-            const cols = Math.floor(window.innerWidth / 14);
-            const drops = Array(cols).fill(1);
-            function draw() {
-                ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#00ff41'; ctx.font = '13px "Share Tech Mono", monospace';
-                for (let i = 0; i < drops.length; i++) {
-                    const char = chars[Math.floor(Math.random() * chars.length)];
-                    ctx.fillStyle = drops[i] * 14 < 60 ? '#00f5ff' : `rgba(0,255,65,${Math.random() * 0.8 + 0.2})`;
-                    ctx.fillText(char, i * 14, drops[i] * 14);
-                    if (drops[i] * 14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                    drops[i]++;
-                }
-            }
-            setInterval(draw, 45);
-        })();
-
-        setInterval(() => {
-            const now = new Date();
-            document.getElementById('systemClock').textContent = now.toLocaleTimeString();
-            document.getElementById('widgetClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            document.getElementById('widgetDate').textContent = now.toDateString();
-        }, 1000);
-
-        function toast(msg, isErr) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.style.borderColor = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
-            t.style.color = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
-            t.classList.add('cv-show');
-            setTimeout(() => t.classList.remove('cv-show'), 3000);
-        }
+        setInterval(() => { document.getElementById('systemClock').textContent = new Date().toLocaleTimeString(); }, 1000);
+        function toast(m, e) { const t = document.getElementById('toast'); t.textContent = m; t.style.color = e ? 'var(--cv-danger)' : 'var(--cv-text)'; t.classList.add('cv-show'); setTimeout(() => t.classList.remove('cv-show'), 3000); }
     </script>
 </body>
 
