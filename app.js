@@ -140,7 +140,9 @@ async function installWebClip() {
     }
 })();
 
-// --- FACE ID LOGIC (ROBUST) ---
+// --- FACE ID LOGIC (FIXED) ---
+
+// 1. Setup the Face ID (Registration)
 async function setupFaceId() {
     if (!window.PublicKeyCredential) {
         alert("Face ID is not supported on this browser.");
@@ -161,24 +163,25 @@ async function setupFaceId() {
             timeout: 60000
         };
 
+        // This triggers the iPhone Face ID prompt to SAVE the passkey
         const credential = await navigator.credentials.create({ publicKey: publicKeyCredentialCreationOptions });
 
         const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
         localStorage.setItem('cybervault_biometric_id', rawIdB64);
-        localStorage.setItem('cybervault_biometric_enabled', 'true');
 
         document.getElementById('faceIdModal').classList.remove('active');
         document.getElementById('faceIdSetupBtn').style.display = 'none';
-        toast("Face ID successfully registered for this domain!");
+        toast("Face ID successfully registered!");
     } catch (err) {
         alert("Face ID setup failed: " + err.message);
     }
 }
 
+// 2. Unlock with Face ID (Authentication)
 async function biometricUnlock() {
     const savedIdB64 = localStorage.getItem('cybervault_biometric_id');
     if (!savedIdB64) {
-        alert("Face ID is not set up on this domain yet. Log in normally first.");
+        alert("You need to log in and set up Face ID first.");
         return;
     }
     try {
@@ -192,6 +195,7 @@ async function biometricUnlock() {
             userVerification: "required"
         };
 
+        // This triggers the iPhone Face ID prompt to VERIFY
         const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
 
         if (credential) {
@@ -199,16 +203,12 @@ async function biometricUnlock() {
             if (session) loginSuccess(session.username, session.isAdmin);
         }
     } catch (err) {
-        // If the domain changed, the credential won't match. Clear it so they can log in normally.
-        localStorage.removeItem('cybervault_biometric_id');
-        localStorage.removeItem('cybervault_biometric_enabled');
-        document.getElementById('faceIdBtn').style.display = 'none';
-        alert("Face ID failed. If you are on a new domain, please log in with your password once to re-enable Face ID.");
+        alert("Face ID failed: " + err.message);
     }
 }
 
 function confirmFaceId() {
-    setupFaceId();
+    setupFaceId(); // Trigger the actual registration
 }
 
 // --- UI & LOGIC ---
@@ -301,14 +301,12 @@ function loginSuccess(username, isAdmin) {
     if (isAdmin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
     renderApps(isAdmin);
 
-    const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
-    if (session && window.isSecureContext) {
-        if (!localStorage.getItem('cybervault_biometric_enabled')) {
-            document.getElementById('faceIdSetupBtn').style.display = 'inline-block';
-            setTimeout(() => {
-                document.getElementById('faceIdModal').classList.add('active');
-            }, 1000);
-        }
+    // Check if they have set up Face ID yet. If not, show the Setup button.
+    const hasBiometric = localStorage.getItem('cybervault_biometric_id');
+    if (window.isSecureContext && window.PublicKeyCredential && !hasBiometric) {
+        document.getElementById('faceIdSetupBtn').style.display = 'inline-block';
+    } else {
+        document.getElementById('faceIdSetupBtn').style.display = 'none';
     }
 }
 
@@ -319,6 +317,7 @@ document.getElementById('loginBtn').onclick = async () => {
     if (data) {
         currentUser = data;
         const isAdmin = (data.admin === true || data.role === 'owner');
+        // THIS SAVES THE 24 HOUR SESSION
         localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, isAdmin: isAdmin, expires: Date.now() + 86400000 }));
         loginSuccess(data.username, isAdmin);
     } else {
@@ -340,17 +339,22 @@ document.getElementById('logoutBtn').onclick = () => {
     location.reload();
 };
 
+// --- RESTORE 24 HOUR AUTO-LOGIN ---
 window.addEventListener('DOMContentLoaded', async () => {
     const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
     const faceIdBtn = document.getElementById('faceIdBtn');
 
     if (session && session.expires > Date.now()) {
-        document.getElementById('loginUsername').value = session.username;
-        if (window.isSecureContext && window.PublicKeyCredential) {
-            const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-            if (available && localStorage.getItem('cybervault_biometric_enabled')) {
-                faceIdBtn.style.display = 'block';
-            }
+        // AUTO LOGIN
+        loginSuccess(session.username, session.isAdmin);
+    } else {
+        // Clear expired session
+        localStorage.removeItem('cybervault_session');
+
+        // Show Face ID login button on the login screen ONLY if they have set it up
+        const hasBiometric = localStorage.getItem('cybervault_biometric_id');
+        if (window.isSecureContext && window.PublicKeyCredential && hasBiometric) {
+            faceIdBtn.style.display = 'block';
         }
     }
 });
