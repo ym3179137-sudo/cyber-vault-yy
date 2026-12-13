@@ -3,8 +3,145 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 
-// --- FACE ID LOGIC ---
+// --- iOS PROFILE INSTALL LOGIC ---
+const CLIP_NAME = 'CyberVault';
+const CLIP_URL = window.location.origin;
+const CLIP_ICON_FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
+function uuid4() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+    });
+}
+
+function xmlEscape(s) {
+    return String(s).replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+    }[c]));
+}
+
+async function fetchIconAsBase64() {
+    try {
+        const res = await fetch('./logo.png', { cache: 'force-cache' });
+        if (!res.ok) throw new Error('icon ' + res.status);
+        const blob = await res.blob();
+        return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(',')[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+        });
+    } catch (e) {
+        console.warn('Icon fetch failed, using fallback:', e);
+        return CLIP_ICON_FALLBACK.split(',')[1];
+    }
+}
+
+function buildWebClipProfile(iconBase64) {
+    const payloadUuid = uuid4();
+    const profileUuid = uuid4();
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>FullScreen</key>
+      <true/>
+      <key>Icon</key>
+      <data>${iconBase64}</data>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Label</key>
+      <string>${xmlEscape(CLIP_NAME)}</string>
+      <key>PayloadDescription</key>
+      <string>Home screen shortcut for ${xmlEscape(CLIP_NAME)}</string>
+      <key>PayloadDisplayName</key>
+      <string>${xmlEscape(CLIP_NAME)} Web Clip</string>
+      <key>PayloadIdentifier</key>
+      <string>com.webclip.${payloadUuid}</string>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadUUID</key>
+      <string>${payloadUuid}</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>URL</key>
+      <string>${xmlEscape(CLIP_URL)}</string>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Installs a home screen icon for ${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadDisplayName</key>
+  <string>${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadIdentifier</key>
+  <string>com.webclip.config.${profileUuid}</string>
+  <key>PayloadOrganization</key>
+  <string>${xmlEscape(CLIP_NAME)}</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>${profileUuid}</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>`;
+}
+
+async function installWebClip() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (!isIOS) {
+        alert('This install is for iPhone/iPad only. Open this page in Safari on your iOS device.');
+        return;
+    }
+
+    const btn = document.getElementById('installBtn');
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.textContent = 'BUILDING…';
+
+    try {
+        const iconBase64 = await fetchIconAsBase64();
+        const xml = buildWebClipProfile(iconBase64);
+        const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cybervault.mobileconfig';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        toast('Profile downloaded. Check Settings > Profile Downloaded.');
+    } catch (err) {
+        console.error(err);
+        alert('Could not build profile: ' + err.message);
+    } finally {
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }, 1500);
+    }
+}
+
+// Hide install button if already running as an app
+(function () {
+    const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (standalone) {
+        const b = document.getElementById('installBtn');
+        if (b) b.style.display = 'none';
+    }
+})();
+
+// --- FACE ID LOGIC ---
 async function biometricUnlock() {
     if (!window.PublicKeyCredential) {
         alert("Biometrics not supported on this browser.");
@@ -32,17 +169,14 @@ async function biometricUnlock() {
     }
 }
 
-// This is the function triggered by the button in the new modal
 function confirmFaceId() {
     localStorage.setItem('cybervault_biometric_enabled', 'true');
     document.getElementById('faceIdModal').classList.remove('active');
     document.getElementById('faceIdSetupBtn').style.display = 'none';
-    // Show a nice toast instead of alert
     toast("Face ID Enabled. Next time, log in with your face.");
 }
 
 // --- UI & LOGIC ---
-
 function renderApps(isAdmin) {
     const grid = document.getElementById('appGrid');
     let html = `
@@ -131,13 +265,10 @@ function loginSuccess(username, isAdmin) {
     if (isAdmin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
     renderApps(isAdmin);
 
-    // MODIFIED: Show modal instead of browser confirm
     const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
     if (session && window.isSecureContext) {
         if (!localStorage.getItem('cybervault_biometric_enabled')) {
             document.getElementById('faceIdSetupBtn').style.display = 'inline-block';
-
-            // Trigger custom modal after 1 second
             setTimeout(() => {
                 document.getElementById('faceIdModal').classList.add('active');
             }, 1000);
