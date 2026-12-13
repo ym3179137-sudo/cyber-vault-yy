@@ -132,7 +132,6 @@ async function installWebClip() {
     }
 }
 
-// Hide install button if already running as an app
 (function () {
     const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
     if (standalone) {
@@ -212,7 +211,7 @@ function closeGame() {
 }
 
 async function loadAdminUserList() {
-    const { data: users } = await sb.from('users').select('username, admin').order('username');
+    const { data: users } = await sb.from('users').select('username, admin, role').order('username');
     const dropdown = document.getElementById('injectTargetUser');
     dropdown.innerHTML = '<option value="">-- Select a User --</option>';
     if (users) { users.forEach(u => { dropdown.innerHTML += `<option value="${u.username}">${u.username}</option>`; }); }
@@ -282,8 +281,10 @@ document.getElementById('loginBtn').onclick = async () => {
     const { data } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
     if (data) {
         currentUser = data;
-        localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, isAdmin: data.admin === true, expires: Date.now() + 86400000 }));
-        loginSuccess(data.username, data.admin === true);
+        // FIXED: Check for either admin boolean OR role=owner
+        const isAdmin = (data.admin === true || data.role === 'owner');
+        localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, isAdmin: isAdmin, expires: Date.now() + 86400000 }));
+        loginSuccess(data.username, isAdmin);
     } else {
         document.getElementById('loginStatusHint').textContent = "Invalid login.";
     }
@@ -293,7 +294,7 @@ document.getElementById('signupBtn').onclick = async () => {
     const e = document.getElementById('signupEmail').value;
     const u = document.getElementById('signupUsername').value;
     const p = document.getElementById('signupPassword').value;
-    await sb.from('users').insert({ email: e, username: u, password: p, admin: false });
+    await sb.from('users').insert({ email: e, username: u, password: p, admin: false, role: 'user' });
     document.getElementById('loginStatusHint').textContent = "Account created! Log in.";
     document.getElementById('tabLogin').click();
 };
