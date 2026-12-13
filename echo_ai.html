@@ -10,12 +10,13 @@
     <style>
         :root {
             --bg: #000000;
-            --panel: #121212;
+            --sidebar: #0a0a0a;
             --border: #2a2a2a;
             --text: #ececec;
             --muted: #888888;
             --accent: #4d6bfe;
             --danger: #ef4444;
+            --user-bubble: #2f2f2f;
         }
 
         * {
@@ -36,14 +37,15 @@
         /* Sidebar */
         #sidebar {
             width: 260px;
-            background: var(--panel);
+            background: var(--sidebar);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             height: 100dvh;
             padding: 16px;
-            transition: transform 0.3s;
+            transition: transform 0.3s ease;
             z-index: 100;
+            flex-shrink: 0;
         }
 
         .new-chat-btn {
@@ -59,19 +61,26 @@
             font-size: 14px;
             font-weight: 500;
             margin-bottom: 20px;
+            transition: 0.2s;
         }
 
         .new-chat-btn:hover {
             background: #1a1a1a;
+            border-color: #444;
         }
 
         .chat-list {
             flex: 1;
             overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .chat-list::-webkit-scrollbar {
+            display: none;
         }
 
         .chat-item {
-            padding: 10px;
+            padding: 12px;
             border-radius: 6px;
             font-size: 14px;
             cursor: pointer;
@@ -79,6 +88,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            color: #ccc;
         }
 
         .chat-item:hover {
@@ -87,6 +97,7 @@
 
         .chat-item.active {
             background: #222;
+            color: #fff;
         }
 
         /* Main Chat */
@@ -96,6 +107,7 @@
             flex-direction: column;
             height: 100dvh;
             position: relative;
+            min-width: 0;
         }
 
         /* Header */
@@ -114,16 +126,20 @@
             font-size: 20px;
             cursor: pointer;
             display: none;
+            padding: 8px;
         }
 
         .model-selector {
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text);
-            padding: 6px 12px;
+            padding: 8px 12px;
             border-radius: 20px;
             font-size: 13px;
             outline: none;
+            cursor: pointer;
+            appearance: none;
+            text-align: center;
         }
 
         /* Chat Area */
@@ -138,10 +154,23 @@
 
         .message {
             display: flex;
-            max-width: 800px;
+            max-width: 768px;
             margin: 0 auto;
             width: 100%;
             gap: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .message.user {
@@ -153,30 +182,118 @@
         }
 
         .bubble {
-            padding: 12px 18px;
+            padding: 14px 20px;
             border-radius: 20px;
-            line-height: 1.5;
+            line-height: 1.6;
             font-size: 15px;
             max-width: 85%;
             word-wrap: break-word;
-            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
         .message.user .bubble {
-            background: var(--accent);
-            color: white;
+            background: var(--user-bubble);
             border-bottom-right-radius: 4px;
         }
 
         .message.ai .bubble {
             background: transparent;
-            color: var(--text);
             padding: 0;
             border-bottom-left-radius: 4px;
+            width: 100%;
+        }
+
+        /* Markdown Styles */
+        .bubble p {
+            margin-bottom: 12px;
+        }
+
+        .bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .bubble pre {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .bubble code {
+            font-family: monospace;
+            font-size: 13px;
+            background: #1a1a1a;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .bubble pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+            background: #555;
+        }
+
+        /* Loading Dots */
+        .typing {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            height: 24px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
         }
 
         /* Input Area */
-        .input-area {
+        .input-wrapper {
             padding: 16px 20px calc(16px + env(safe-area-inset-bottom)) 20px;
             background: var(--bg);
         }
@@ -184,13 +301,18 @@
         .input-box {
             background: #1a1a1a;
             border-radius: 24px;
-            padding: 10px 16px;
+            padding: 8px 12px 8px 20px;
             display: flex;
             align-items: flex-end;
             gap: 12px;
             border: 1px solid var(--border);
-            max-width: 800px;
+            max-width: 768px;
             margin: 0 auto;
+            transition: border-color 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: #555;
         }
 
         textarea {
@@ -201,9 +323,26 @@
             font-size: 16px;
             resize: none;
             outline: none;
-            max-height: 120px;
+            max-height: 150px;
             min-height: 24px;
             padding: 8px 0;
+            line-height: 1.5;
+        }
+
+        .attach-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .attach-btn:hover {
+            color: var(--text);
         }
 
         .send-btn {
@@ -219,11 +358,13 @@
             cursor: pointer;
             transition: 0.2s;
             flex-shrink: 0;
+            margin-bottom: 4px;
         }
 
         .send-btn:disabled {
             background: #333;
             color: #666;
+            cursor: not-allowed;
         }
 
         /* Mobile */
@@ -231,6 +372,7 @@
             #sidebar {
                 position: fixed;
                 transform: translateX(-100%);
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
             }
 
             #sidebar.open {
@@ -241,12 +383,17 @@
                 display: block;
             }
 
-            .message {
-                gap: 10px;
+            .bubble {
+                max-width: 95%;
+                padding: 12px 16px;
             }
 
-            .bubble {
-                max-width: 90%;
+            .input-wrapper {
+                padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+            }
+
+            .input-box {
+                padding: 6px 8px 6px 16px;
             }
         }
     </style>
@@ -254,7 +401,7 @@
 
 <body>
     <div id="sidebar">
-        <button class="new-chat-btn" onclick="newChat()">＋ New Chat</button>
+        <button class="new-chat-btn" onclick="createNewChat()">＋ New Chat</button>
         <div class="chat-list" id="chatList"></div>
     </div>
     <div id="main">
@@ -265,63 +412,210 @@
                 <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
                 <option value="openai/gpt-4o">GPT-4o</option>
             </select>
-            <div style="width: 24px;"></div>
+            <div style="width: 36px;"></div>
         </header>
+
         <div id="chat-container">
-            <div style="text-align: center; margin-top: 20vh;">
-                <h1 style="font-size: 28px; font-weight: 500; margin-bottom: 8px;">How can I help you today?</h1>
+            <div class="message ai"
+                style="justify-content: center; margin-top: 15vh; flex-direction: column; align-items: center;">
+                <h1 style="font-size: 24px; font-weight: 500; margin-bottom: 8px;">How can I help you today?</h1>
             </div>
         </div>
-        <div class="input-area">
+
+        <div class="input-wrapper">
             <div class="input-box">
+                <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileAttach(event)">
+                <button class="attach-btn" onclick="document.getElementById('fileInput').click()" title="Attach Files">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                </button>
                 <textarea id="promptInput" rows="1" placeholder="Message ECHO..."
-                    oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 120) + 'px'"></textarea>
-                <button class="send-btn" onclick="sendMessage()">↑</button>
+                    oninput="this.style.height = ''; this.style.height = Math.min(this.scrollHeight, 150) + 'px'"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19V5M5 12l7-7 7 7" />
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
+
     <script>
         const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
         const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
         const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        let currentChatId = 'new';
+
+        let chats = JSON.parse(localStorage.getItem('echo_chats') || '[]');
+        let currentChatId = localStorage.getItem('echo_current_chat') || null;
+        let attachedFiles = [];
 
         function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-        function newChat() { document.getElementById('chat-container').innerHTML = '<div style="text-align: center; margin-top: 20vh;"><h1 style="font-size: 28px; font-weight: 500;">How can I help you today?</h1></div>'; }
+
+        function saveChats() {
+            localStorage.setItem('echo_chats', JSON.stringify(chats));
+            if (currentChatId) localStorage.setItem('echo_current_chat', currentChatId);
+            renderSidebar();
+        }
+
+        function renderSidebar() {
+            const list = document.getElementById('chatList');
+            list.innerHTML = '';
+            chats.forEach(chat => {
+                const el = document.createElement('div');
+                el.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '');
+                el.textContent = chat.title || 'New Chat';
+                el.onclick = () => loadChat(chat.id);
+                list.appendChild(el);
+            });
+        }
+
+        function createNewChat() {
+            const id = Date.now().toString();
+            chats.unshift({ id, title: 'New Chat', messages: [] });
+            currentChatId = id;
+            saveChats();
+            loadChat(id);
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function loadChat(id) {
+            currentChatId = id;
+            saveChats();
+            const chat = chats.find(c => c.id === id);
+            const container = document.getElementById('chat-container');
+            container.innerHTML = '';
+
+            if (!chat || chat.messages.length === 0) {
+                container.innerHTML = `<div class="message ai" style="justify-content: center; margin-top: 15vh; flex-direction: column; align-items: center;"><h1 style="font-size: 24px; font-weight: 500;">How can I help you today?</h1></div>`;
+                return;
+            }
+
+            chat.messages.forEach(msg => appendMessageToDOM(msg.role, msg.content));
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleFileAttach(e) {
+            const files = e.target.files;
+            for (let f of files) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    attachedFiles.push({ name: f.name, content: ev.target.result });
+                    // Optional: Show a small badge that files are attached
+                };
+                reader.readAsText(f);
+            }
+        }
+
+        function formatMarkdown(text) {
+            let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // Code blocks
+            html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (match, lang, code) => {
+                const b64 = btoa(unescape(encodeURIComponent(code.trim())));
+                return `<pre><button class="copy-btn" onclick="copyCode(this, '${b64}')">Copy</button><code>${code.trim()}</code></pre>`;
+            });
+            // Inline code
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Italics
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            // Newlines
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        window.copyCode = function (btn, b64) {
+            const code = decodeURIComponent(escape(atob(b64)));
+            navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        };
+
+        function appendMessageToDOM(role, content) {
+            const container = document.getElementById('chat-container');
+            const div = document.createElement('div');
+            div.className = `message ${role}`;
+
+            if (role === 'user') {
+                div.innerHTML = `<div class="bubble">${content.replace(/</g, '&lt;')}</div>`;
+            } else {
+                div.innerHTML = `<div class="bubble">${formatMarkdown(content)}</div>`;
+            }
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
 
         async function sendMessage() {
             const input = document.getElementById('promptInput');
-            const text = input.value.trim();
-            if (!text) return;
+            let text = input.value.trim();
+            if (!text && attachedFiles.length === 0) return;
 
-            const chat = document.getElementById('chat-container');
-            chat.innerHTML += `<div class="message user"><div class="bubble">${text}</div></div>`;
+            const chat = chats.find(c => c.id === currentChatId);
+            if (!chat) return createNewChat();
+
+            // Build API text with attachments
+            let apiText = text;
+            if (attachedFiles.length > 0) {
+                text += `\n[Attached ${attachedFiles.length} files]`;
+                apiText += "\n\n--- ATTACHED FILES ---\n";
+                attachedFiles.forEach(f => { apiText += `File: ${f.name}\n${f.content}\n---\n`; });
+                attachedFiles = [];
+            }
+
+            // Update UI & State
+            appendMessageToDOM('user', text);
+            chat.messages.push({ role: 'user', content: apiText });
+            if (chat.title === 'New Chat') chat.title = text.slice(0, 30) + (text.length > 30 ? '...' : '');
+            saveChats();
+
             input.value = ''; input.style.height = 'auto';
-            chat.scrollTop = chat.scrollHeight;
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
 
-            const { data: keyData } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
-            if (!keyData?.value) { chat.innerHTML += `<div class="message ai"><div class="bubble" style="color:red;">API Key missing. Go to Admin Panel.</div></div>`; return; }
-
-            chat.innerHTML += `<div class="message ai"><div class="bubble" id="loading">Thinking...</div></div>`;
-            chat.scrollTop = chat.scrollHeight;
+            // Loading Indicator
+            const loadingId = 'load_' + Date.now();
+            const container = document.getElementById('chat-container');
+            container.innerHTML += `<div class="message ai" id="${loadingId}"><div class="bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`;
+            container.scrollTop = container.scrollHeight;
 
             try {
+                const { data: keyData } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
+                if (!keyData?.value) throw new Error("API Key missing. Go to Admin Panel in the main app.");
+
                 const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${keyData.value}` },
                     body: JSON.stringify({
                         model: document.getElementById('modelSelector').value,
-                        messages: [{ role: 'user', content: text }]
+                        messages: chat.messages.slice(-6) // Keep context window reasonable
                     })
                 });
                 const data = await res.json();
-                document.getElementById('loading').parentElement.remove();
-                chat.innerHTML += `<div class="message ai"><div class="bubble">${data.choices[0].message.content}</div></div>`;
-                chat.scrollTop = chat.scrollHeight;
+
+                document.getElementById(loadingId).remove();
+
+                if (data.error) throw new Error(data.error.message);
+
+                const aiResponse = data.choices[0].message.content;
+                chat.messages.push({ role: 'ai', content: aiResponse });
+                appendMessageToDOM('ai', aiResponse);
+                saveChats();
+
             } catch (e) {
-                document.getElementById('loading').parentElement.remove();
-                chat.innerHTML += `<div class="message ai"><div class="bubble" style="color:red;">Error: ${e.message}</div></div>`;
+                document.getElementById(loadingId).remove();
+                appendMessageToDOM('ai', `**Error:** ${e.message}`);
+            } finally {
+                sendBtn.disabled = false;
             }
+        }
+
+        // Init
+        if (chats.length > 0 && currentChatId) {
+            loadChat(currentChatId);
+        } else {
+            createNewChat();
         }
     </script>
 </body>
