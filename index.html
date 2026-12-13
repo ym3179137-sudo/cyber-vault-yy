@@ -301,7 +301,7 @@
         .user-info {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 10px;
             flex-wrap: wrap;
             width: 100%;
             justify-content: space-between;
@@ -323,8 +323,8 @@
         /* APP GRID */
         .app-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(clamp(95px, 24vw, 130px), 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(clamp(80px, 22vw, 110px), 1fr));
+            gap: 12px;
             padding: 8px 0 28px;
             min-height: 160px
         }
@@ -332,8 +332,8 @@
         .app-item {
             background: linear-gradient(180deg, var(--cv-panel) 0%, var(--cv-bg) 100%);
             border: 2px solid var(--cv-text);
-            border-radius: 16px;
-            padding: 22px 10px 16px;
+            border-radius: 12px;
+            padding: 16px 8px 12px;
             text-align: center;
             cursor: pointer;
             position: relative;
@@ -348,13 +348,13 @@
         }
 
         .app-item .icon {
-            font-size: 32px;
-            margin-bottom: 9px;
+            font-size: 28px;
+            margin-bottom: 6px;
             display: block;
         }
 
         .app-item .label {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
         }
 
@@ -394,95 +394,95 @@
             color: var(--cv-text)
         }
 
-        /* FIXED MOBILE LAYOUT */
+        /* EXTREME MOBILE MINIMIZATION */
         @media (max-width: 768px) {
             body {
-                padding: calc(56px + var(--safe-top)) calc(12px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(12px + var(--safe-left));
+                padding: calc(50px + var(--safe-top)) 12px 12px 12px;
             }
 
             .global-install {
-                top: calc(10px + var(--safe-top));
-                left: calc(10px + var(--safe-left));
-                padding: 8px 12px;
-                font-size: 11px;
+                top: calc(8px + var(--safe-top));
+                left: calc(8px + var(--safe-left));
+                padding: 6px 10px;
+                font-size: 10px;
             }
 
             .login-card {
-                padding: 28px 20px;
-                margin: 20px auto;
-                max-width: 100%;
+                padding: 20px 15px;
+                margin: 10px auto;
             }
 
-            .navbar {
-                padding: 16px;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 16px;
-            }
-
-            .navbar .brand {
-                text-align: center;
+            .login-card .logo h1 {
                 font-size: 14px;
+                margin-bottom: 15px;
             }
 
-            .user-info {
+            /* Super compact navbar */
+            .navbar {
+                padding: 10px;
                 flex-direction: column;
                 gap: 10px;
             }
 
-            .user-info span {
+            .navbar .brand {
+                font-size: 12px;
                 text-align: center;
-                font-size: 14px;
             }
 
-            /* Make the admin and face id buttons full width on mobile */
+            .user-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            /* Small, inline buttons */
+            .user-info>div {
+                width: 100%;
+                display: flex;
+                gap: 6px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
             #faceIdSetupBtn,
             #adminPanelBtn,
             #logoutBtn {
-                width: 100%;
-                padding: 12px;
-                font-size: 10px;
+                width: auto;
+                flex: 1;
+                padding: 8px;
+                font-size: 8px;
+                min-width: 0;
             }
 
-            #faceIdSetupBtn {
-                margin-bottom: 8px;
-            }
-
+            /* Tight grid */
             .app-grid {
-                gap: 12px;
-                padding: 8px 0 20px;
+                grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+                gap: 8px;
             }
 
             .app-item {
-                padding: 16px 8px 12px;
-                border-radius: 14px;
+                padding: 12px 5px 10px;
+                border-radius: 10px;
             }
 
             .app-item .icon {
-                font-size: 32px;
-                margin-bottom: 6px;
+                font-size: 24px;
+                margin-bottom: 4px;
             }
 
             .app-item .label {
-                font-size: 11px;
-            }
-
-            .modal-overlay,
-            .panel {
-                padding: 12px;
+                font-size: 9px;
             }
 
             .modal-box,
             .panel-content {
-                padding: 20px 16px;
-                max-height: 92dvh;
+                padding: 15px;
             }
 
             input,
             textarea,
             select {
                 font-size: 16px;
-                padding: 10px;
+                padding: 8px;
             }
         }
     </style>
@@ -500,7 +500,7 @@
     </button>
 
     <div class="container">
-        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:15px;color:var(--cv-muted)">
+        <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:10px;color:var(--cv-muted)">
             <span>[ SYSTEM ACTIVE ]</span>
             <span id="systemClock">00:00:00</span>
         </div>
@@ -509,7 +509,7 @@
             <div class="login-card">
                 <div class="logo">
                     <h1>⧩ CYBERVAULT</h1>
-                    <p style="text-align:center;font-size:11px;opacity:.6;margin-top:-18px;margin-bottom:14px;">SECURE
+                    <p style="text-align:center;font-size:10px;opacity:.6;margin-top:-10px;margin-bottom:14px;">SECURE
                         OS · ACCESS TERMINAL</p>
                 </div>
                 <div class="auth-tabs">
@@ -542,13 +542,13 @@
 
         <div id="dashboard" style="display:none">
             <nav class="navbar">
-                <div class="brand" style="font-family:var(--cv-font-title);font-size:15px">⧩ VAULT_OS</div>
+                <div class="brand" style="font-family:var(--cv-font-title)">⧩ VAULT_OS</div>
                 <div class="user-info">
-                    <div style="display:flex; align-items:center; gap:10px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
                         <span id="roleBadge" class="role-badge">USER</span>
-                        <span id="userName">---</span>
+                        <span id="userName" style="font-size:12px;">---</span>
                     </div>
-                    <div style="display:flex; flex-direction:column; gap:8px; width:100%; max-width:300px;">
+                    <div>
                         <button class="btn btn-ghost" id="faceIdSetupBtn" onclick="confirmFaceId()"
                             style="display:none; border-color:var(--cv-accent); color:var(--cv-accent);">SETUP FACE
                             ID</button>
@@ -564,17 +564,16 @@
 
     <!-- FACE ID SETUP MODAL -->
     <div class="modal-overlay" id="faceIdModal">
-        <div class="modal-box" style="max-width: 400px; text-align: center;">
-            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px; color: var(--cv-accent);">
+        <div class="modal-box" style="max-width: 350px; text-align: center;">
+            <h2 style="font-family:var(--cv-font-title);font-size:12px;margin-bottom:15px; color: var(--cv-accent);">
                 BIOMETRIC SECURITY</h2>
-            <p style="font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
-                Do you want to enable Face ID / Fingerprint login for this device? You won't have to type your password
-                next time.
+            <p style="font-size: 13px; margin-bottom: 15px; line-height: 1.4;">
+                Enable Face ID for faster login? (Requires Safari on iOS)
             </p>
             <div style="display: flex; gap: 10px;">
-                <button class="btn btn-ghost" style="flex: 1;"
+                <button class="btn btn-ghost" style="flex: 1; font-size:8px;"
                     onclick="document.getElementById('faceIdModal').classList.remove('active')">CANCEL</button>
-                <button class="btn" style="flex: 1; background: var(--cv-accent); color: #000;"
+                <button class="btn" style="flex: 1; background: var(--cv-accent); color: #000; font-size:8px;"
                     onclick="confirmFaceId()">ENABLE</button>
             </div>
         </div>
@@ -583,15 +582,15 @@
     <!-- GAME LAUNCHER MODAL -->
     <div class="modal-overlay" id="gameModal">
         <div class="modal-box"
-            style="padding:0; overflow:hidden; height: 90dvh; display:flex; flex-direction:column; position: relative;">
+            style="padding:0; overflow:hidden; height: 85dvh; display:flex; flex-direction:column; position: relative;">
             <button class="btn btn-danger btn-sm" onclick="closeGame()"
-                style="position: absolute; top: 15px; left: 15px; z-index: 99999; opacity: 0.85; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                style="position: absolute; top: 10px; left: 10px; z-index: 99999; opacity: 0.9; box-shadow: 0 4px 10px rgba(0,0,0,0.5); font-size: 8px; padding: 6px 10px;">
                 ⬅ BACK
             </button>
             <div
-                style="background: var(--cv-panel); padding: 10px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 2px solid var(--cv-text);">
+                style="background: var(--cv-panel); padding: 8px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 2px solid var(--cv-text);">
                 <span id="gameTitle"
-                    style="font-family: var(--cv-font-title); font-size: 14px; color: var(--cv-accent);">GAME</span>
+                    style="font-family: var(--cv-font-title); font-size: 12px; color: var(--cv-accent);">GAME</span>
             </div>
             <iframe id="gameFrame" style="flex:1; width:100%; border:none; background:#000;"></iframe>
         </div>
@@ -600,30 +599,31 @@
     <!-- ADMIN PANEL MODAL -->
     <div class="panel" id="adminPanel">
         <div class="panel-content">
-            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px">⚡ ADMIN TERMINAL</h2>
-            <div class="section-title">🔑 AI API MANAGER (OPENROUTER)</div>
+            <h2 style="font-family:var(--cv-font-title);font-size:12px;margin-bottom:15px">⚡ ADMIN</h2>
+            <div class="section-title">🔑 OPENROUTER API</div>
             <div
-                style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
-                <input type="password" id="adminOpenRouterKey" placeholder="sk-or-v1-..." style="margin-bottom: 10px;">
+                style="background: #000; padding: 10px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 15px;">
+                <input type="password" id="adminOpenRouterKey" placeholder="sk-or-v1-..."
+                    style="margin-bottom: 8px; font-size:12px;">
                 <button class="btn btn-sm" onclick="saveAdminApiKey()"
-                    style="width: auto; background:var(--cv-accent); color:#000;">SAVE KEY</button>
+                    style="width: 100%; background:var(--cv-accent); color:#000; font-size:8px;">SAVE KEY</button>
             </div>
-            <div class="section-title">💉 USER CODE INJECTOR</div>
+            <div class="section-title">💉 INJECTOR</div>
             <div
-                style="background: #000; padding: 15px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 20px;">
-                <select id="injectTargetUser" onchange="loadUserInjector()"
-                    style="margin-bottom: 10px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; border-radius:4px; width:100%; outline:none;">
-                    <option value="">-- Select a User --</option>
+                style="background: #000; padding: 10px; border-radius: 6px; border: 1px solid var(--cv-border); margin-bottom: 15px;">
+                <select id="injectTargetUser" onchange="loadUserInjector()" style="margin-bottom: 8px; font-size:12px;">
+                    <option value="">-- User --</option>
                 </select>
-                <textarea id="injectCodeBox" placeholder="// JavaScript to auto-inject..."
-                    style="width:100%; height:100px; background:#111; border:1px solid #333; color:#00ff41; padding:8px; font-family:monospace; font-size:12px; margin-bottom:10px;"></textarea>
-                <div style="display:flex; justify-content:space-between;">
+                <textarea id="injectCodeBox" placeholder="JS code..."
+                    style="width:100%; height:80px; font-size:11px; margin-bottom:8px;"></textarea>
+                <div style="display:flex; gap:8px;">
                     <button class="btn btn-sm" onclick="saveUserInjector()"
-                        style="background:var(--cv-accent); color:#000;">SAVE TO USER</button>
-                    <button class="btn btn-sm btn-danger" onclick="removeUserInjector()">REMOVE</button>
+                        style="flex:1; background:var(--cv-accent); color:#000; font-size:8px;">SAVE</button>
+                    <button class="btn btn-sm btn-danger" onclick="removeUserInjector()"
+                        style="flex:1; font-size:8px;">REMOVE</button>
                 </div>
             </div>
-            <button class="btn" style="width:100%;background:#333;color:#fff"
+            <button class="btn" style="width:100%;background:#333;color:#fff; font-size:9px;"
                 onclick="document.getElementById('adminPanel').classList.remove('active')">CLOSE</button>
         </div>
     </div>

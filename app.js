@@ -18,9 +18,7 @@ function uuid4() {
 }
 
 function xmlEscape(s) {
-    return String(s).replace(/[<>&'"]/g, c => ({
-        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
-    }[c]));
+    return String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 }
 
 async function fetchIconAsBase64() {
@@ -34,10 +32,7 @@ async function fetchIconAsBase64() {
             reader.onerror = reject;
             reader.readAsDataURL(blob);
         });
-    } catch (e) {
-        console.warn('Icon fetch failed, using fallback:', e);
-        return CLIP_ICON_FALLBACK.split(',')[1];
-    }
+    } catch (e) { return CLIP_ICON_FALLBACK.split(',')[1]; }
 }
 
 function buildWebClipProfile(iconBase64) {
@@ -58,10 +53,6 @@ function buildWebClipProfile(iconBase64) {
       <true/>
       <key>Label</key>
       <string>${xmlEscape(CLIP_NAME)}</string>
-      <key>PayloadDescription</key>
-      <string>Home screen shortcut for ${xmlEscape(CLIP_NAME)}</string>
-      <key>PayloadDisplayName</key>
-      <string>${xmlEscape(CLIP_NAME)} Web Clip</string>
       <key>PayloadIdentifier</key>
       <string>com.webclip.${payloadUuid}</string>
       <key>PayloadType</key>
@@ -74,16 +65,10 @@ function buildWebClipProfile(iconBase64) {
       <string>${xmlEscape(CLIP_URL)}</string>
     </dict>
   </array>
-  <key>PayloadDescription</key>
-  <string>Installs a home screen icon for ${xmlEscape(CLIP_NAME)}</string>
   <key>PayloadDisplayName</key>
   <string>${xmlEscape(CLIP_NAME)}</string>
   <key>PayloadIdentifier</key>
   <string>com.webclip.config.${profileUuid}</string>
-  <key>PayloadOrganization</key>
-  <string>${xmlEscape(CLIP_NAME)}</string>
-  <key>PayloadRemovalDisallowed</key>
-  <false/>
   <key>PayloadType</key>
   <string>Configuration</string>
   <key>PayloadUUID</key>
@@ -95,116 +80,92 @@ function buildWebClipProfile(iconBase64) {
 }
 
 async function installWebClip() {
-    const ua = navigator.userAgent || '';
-    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-    if (!isIOS) {
-        alert('This install is for iPhone/iPad only. Open this page in Safari on your iOS device.');
-        return;
-    }
-
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!isIOS) { toast('iOS only. Use Safari on iPhone.', true); return; }
     const btn = document.getElementById('installBtn');
     const original = btn.innerHTML;
-    btn.disabled = true;
-    btn.textContent = 'BUILDING…';
-
+    btn.disabled = true; btn.textContent = 'BUILDING…';
     try {
         const iconBase64 = await fetchIconAsBase64();
         const xml = buildWebClipProfile(iconBase64);
         const blob = new Blob([xml], { type: 'application/x-apple-aspen-config' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cybervault.mobileconfig';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
+        a.href = url; a.download = 'cybervault.mobileconfig';
+        document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
-        toast('Profile downloaded. Check Settings > Profile Downloaded.');
+        toast('Profile downloaded. Check Settings.');
     } catch (err) {
-        console.error(err);
-        alert('Could not build profile: ' + err.message);
+        toast('Could not build profile.', true);
     } finally {
-        setTimeout(() => {
-            btn.disabled = false;
-            btn.innerHTML = original;
-        }, 1500);
+        setTimeout(() => { btn.disabled = false; btn.innerHTML = original; }, 1500);
     }
 }
 
 (function () {
-    const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-    if (standalone) {
-        const b = document.getElementById('installBtn');
-        if (b) b.style.display = 'none';
+    if (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches) {
+        const b = document.getElementById('installBtn'); if (b) b.style.display = 'none';
     }
 })();
 
 // --- FACE ID LOGIC ---
 async function setupFaceId() {
     if (!window.PublicKeyCredential) {
-        alert("Face ID is not supported on this browser.");
-        return;
+        toast("Passkeys not supported on this browser.", true); return;
     }
     try {
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-        const userID = new Uint8Array(16);
-        crypto.getRandomValues(userID);
+        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+        const userID = new Uint8Array(16); crypto.getRandomValues(userID);
 
-        const publicKeyCredentialCreationOptions = {
-            challenge: challenge,
-            rp: { name: "CyberVault", id: window.location.hostname },
-            user: { id: userID, name: "user", displayName: "CyberVault User" },
-            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-            timeout: 60000
-        };
-
-        const credential = await navigator.credentials.create({ publicKey: publicKeyCredentialCreationOptions });
+        const credential = await navigator.credentials.create({
+            publicKey: {
+                challenge: challenge,
+                rp: { name: "CyberVault", id: window.location.hostname },
+                user: { id: userID, name: "user", displayName: "CyberVault User" },
+                pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+                authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                timeout: 60000
+            }
+        });
 
         const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
         localStorage.setItem('cybervault_biometric_id', rawIdB64);
 
         document.getElementById('faceIdModal').classList.remove('active');
         document.getElementById('faceIdSetupBtn').style.display = 'none';
-        toast("Face ID successfully registered!");
+        toast("Face ID Setup Complete!");
     } catch (err) {
-        alert("Face ID setup failed: " + err.message + "\n\nMake sure you are using Safari on iPhone.");
+        // If they are on Chrome or in-app, iOS will block it. We fail silently and tell them to use Safari.
+        document.getElementById('faceIdModal').classList.remove('active');
+        toast("Face ID blocked. Use Safari on iOS.", true);
     }
 }
 
 async function biometricUnlock() {
     const savedIdB64 = localStorage.getItem('cybervault_biometric_id');
-    if (!savedIdB64) {
-        alert("You need to log in and set up Face ID first.");
-        return;
-    }
+    if (!savedIdB64) { toast("Please log in normally first.", true); return; }
     try {
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
+        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
         const rawId = new Uint8Array(atob(savedIdB64).split('').map(c => c.charCodeAt(0)));
 
-        const publicKeyCredentialRequestOptions = {
-            challenge: challenge,
-            allowCredentials: [{ id: rawId, type: 'public-key' }],
-            userVerification: "required"
-        };
-
-        const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
+        const credential = await navigator.credentials.get({
+            publicKey: {
+                challenge: challenge,
+                allowCredentials: [{ id: rawId, type: 'public-key' }],
+                userVerification: "required"
+            }
+        });
 
         if (credential) {
             const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
             if (session) loginSuccess(session.username, session.isAdmin);
         }
     } catch (err) {
-        alert("Face ID failed: " + err.message);
+        toast("Face ID failed or cancelled.", true);
     }
 }
 
-function confirmFaceId() {
-    setupFaceId();
-}
+function confirmFaceId() { setupFaceId(); }
 
 // --- UI & LOGIC ---
 function renderApps(isAdmin) {
@@ -216,7 +177,7 @@ function renderApps(isAdmin) {
         <div class="app-item" onclick="location.href='ghost_mail.html'"><span class="icon">👻</span><span class="label">Ghost Mail</span></div>
         <div class="app-item" onclick="location.href='boss_key.html'"><span class="icon">💼</span><span class="label">Boss Key</span></div>
         
-        <div class="app-item" onclick="launchGame('HexGL (3D)', 'games/HexGL-master/index.html')"><span class="icon">🏎️</span><span class="label">HexGL</span></div>
+        <div class="app-item" onclick="launchGame('HexGL', 'games/HexGL-master/index.html')"><span class="icon">🏎️</span><span class="label">HexGL</span></div>
         <div class="app-item" onclick="launchGame('2048', 'games/2048-master/index.html')"><span class="icon">🔢</span><span class="label">2048</span></div>
         <div class="app-item" onclick="launchGame('Hextris', 'games/hextris-gh-pages/index.html')"><span class="icon">⬡</span><span class="label">Hextris</span></div>
         <div class="app-item" onclick="launchGame('Clumsy Bird', 'games/clumsy-bird-master/index.html')"><span class="icon">🐦</span><span class="label">Clumsy Bird</span></div>
@@ -259,9 +220,9 @@ async function loadUserInjector() {
 async function saveUserInjector() {
     const target = document.getElementById('injectTargetUser').value;
     const code = document.getElementById('injectCodeBox').value;
-    if (!target) return alert("Select a user.");
+    if (!target) return toast("Select a user.", true);
     await sb.from('app_secrets').upsert({ name: 'injector_' + target, value: code }, { onConflict: 'name' });
-    alert("Injector saved for " + target);
+    toast("Injector saved.");
 }
 
 async function removeUserInjector() {
@@ -269,7 +230,7 @@ async function removeUserInjector() {
     if (!target) return;
     await sb.from('app_secrets').delete().eq('name', 'injector_' + target);
     document.getElementById('injectCodeBox').value = '';
-    alert("Injector removed for " + target);
+    toast("Injector removed.");
 }
 
 async function openAdminPanel() {
@@ -282,7 +243,7 @@ async function openAdminPanel() {
 async function saveAdminApiKey() {
     const key = document.getElementById('adminOpenRouterKey').value.trim();
     await sb.from('app_secrets').upsert({ name: 'openrouter', value: key }, { onConflict: 'name' });
-    alert("API Key saved.");
+    toast("API Key saved.");
 }
 
 document.getElementById('tabLogin').onclick = () => { document.getElementById('paneLogin').style.display = 'block'; document.getElementById('paneSignup').style.display = 'none'; document.getElementById('tabLogin').classList.add('on'); document.getElementById('tabSignup').classList.remove('on'); };
@@ -297,6 +258,7 @@ function loginSuccess(username, isAdmin) {
     renderApps(isAdmin);
 
     const hasBiometric = localStorage.getItem('cybervault_biometric_id');
+    // Only show setup button if they are on iOS, in a secure context, and haven't set it up
     if (window.isSecureContext && window.PublicKeyCredential && !hasBiometric) {
         document.getElementById('faceIdSetupBtn').style.display = 'block';
     } else {
@@ -347,10 +309,12 @@ window.addEventListener('DOMContentLoaded', async () => {
     }
 });
 
-function toast(msg) {
+function toast(msg, isErr) {
     const t = document.getElementById('toast');
     if (!t) return;
     t.textContent = msg;
+    t.style.borderColor = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
+    t.style.color = isErr ? 'var(--cv-danger)' : 'var(--cv-text)';
     t.classList.add('cv-show');
     setTimeout(() => t.classList.remove('cv-show'), 3000);
 }
