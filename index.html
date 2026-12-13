@@ -574,11 +574,19 @@
 
     <!-- GAME LAUNCHER MODAL -->
     <div class="modal-overlay" id="gameModal">
-        <div class="modal-box" style="padding:0; overflow:hidden; height: 90dvh; display:flex; flex-direction:column;">
+        <div class="modal-box"
+            style="padding:0; overflow:hidden; height: 90dvh; display:flex; flex-direction:column; position: relative;">
+
+            <!-- FLOATING BACK BUTTON -->
+            <button class="btn btn-danger btn-sm" onclick="closeGame()"
+                style="position: absolute; top: 15px; left: 15px; z-index: 99999; opacity: 0.85; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
+                ⬅ BACK
+            </button>
+
             <div
-                style="background: var(--cv-panel); padding: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--cv-text);">
-                <span id="gameTitle" style="font-family: var(--cv-font-title); font-size: 14px;">GAME</span>
-                <button class="btn btn-danger btn-sm" onclick="closeGame()">EXIT GAME</button>
+                style="background: var(--cv-panel); padding: 10px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 2px solid var(--cv-text);">
+                <span id="gameTitle"
+                    style="font-family: var(--cv-font-title); font-size: 14px; color: var(--cv-accent);">GAME</span>
             </div>
             <iframe id="gameFrame" style="flex:1; width:100%; border:none; background:#000;"></iframe>
         </div>
