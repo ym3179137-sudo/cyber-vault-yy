@@ -1,0 +1,67 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Verify shared rules and offline catalog
+        run: |
+          node --test scripts/test-existing-game-fixes.mjs scripts/test-factory-sandbox.mjs scripts/test-echo-expedition.mjs scripts/test-echo-campaign.mjs scripts/test-echo-compatibility.mjs
+          node --test scripts/test-pulse-composer.mjs scripts/test-pulse-audio.mjs
+          node scripts/sync-pulse-studio.mjs --check
+          node scripts/sync-game-catalog.mjs --check
+          node promo-video/scripts/check-game-tiers.mjs
+          node scripts/check-project-docs.mjs
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp ./*.html README.md CHANGELOG.md GAME_AUDIT.md GAME_TIERS.json RATING_STANDARD.md LICENSE _site/
+          mkdir -p _site/development
+          cp development/echo-expedition.html _site/development/
+          cp development/README.md _site/development/
+          mkdir -p _site/docs
+          cp docs/browser-games-refresh-sdd.md docs/browser-games-refresh-qa.md docs/echo-campaign-sdd.md _site/docs/
+          cp docs/collection-curation-sdd.md _site/docs/
+          cp docs/pulse-composer-sdd.md docs/pulse-composer-qa.md _site/docs/
+          mkdir -p _site/docs/curation-2026-10-23
+          cp docs/curation-2026-10-23/README.md docs/curation-2026-10-23/evidence.json docs/curation-2026-10-23/verify-evidence.mjs docs/curation-2026-10-23/verify-collection-evidence.mjs _site/docs/curation-2026-10-23/
+          touch _site/.nojekyll
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}

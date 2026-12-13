@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>TERMINAL</title>
+    <link rel="icon" href="data:," />
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
     <style>
@@ -184,6 +185,11 @@
             font-family: var(--font);
         }
 
+        .address-bar button:hover {
+            background: #fff;
+            box-shadow: 0 0 15px var(--border);
+        }
+
         #frame-container {
             flex: 1;
             position: relative;
@@ -195,6 +201,7 @@
             height: 100%;
             border: none;
             display: none;
+            background: #fff;
         }
 
         iframe.active {
@@ -243,6 +250,8 @@
             color: var(--text);
             cursor: pointer;
             transition: 0.2s;
+            font-family: var(--font);
+            font-size: 13px;
         }
 
         .quick-link:hover {
@@ -363,27 +372,6 @@
     <canvas id="matrix"></canvas>
     <div class="scanlines"></div>
 
-    <script>
-        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
-        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        let INJECTOR_CODE = "";
-        let CURRENT_USER = "Guest";
-
-        (async function initSession() {
-            const sessionStr = localStorage.getItem('cybervault_session');
-            if (!sessionStr) { window.location.href = 'index.html'; return; }
-            try {
-                const session = JSON.parse(sessionStr);
-                if (session.expires && Date.now() > session.expires) { localStorage.removeItem('cybervault_session'); window.location.href = 'index.html'; return; }
-                CURRENT_USER = session.username;
-                const { data } = await sb.from('app_secrets').select('value').eq('name', 'injector_' + CURRENT_USER).maybeSingle();
-                if (data && data.value) INJECTOR_CODE = data.value;
-            } catch (e) { }
-        })();
-    </script>
-
     <div id="tutorialOverlay">
         <div class="tutorial-card">
             <h2>[ SYSTEM ACCESS GRANTED ]</h2>
@@ -446,150 +434,7 @@
         </div>
     </div>
 
-    <!-- Proxy Engine -->
-    <script src="/uv/uv.bundle.js"></script>
-    <script src="/uv/uv.config.js"></script>
-    <script>
-        const BARE_SERVER = '/';
-        if (window.Ultraviolet) Ultraviolet.bare = BARE_SERVER;
-
-        function checkTutorial() {
-            if (!localStorage.getItem('uv_tutorial_seen')) {
-                document.getElementById('tutorialOverlay').classList.add('show');
-                document.getElementById('tutorialUser').textContent = CURRENT_USER;
-            }
-        }
-        function closeTutorial() {
-            localStorage.setItem('uv_tutorial_seen', 'true');
-            document.getElementById('tutorialOverlay').classList.remove('show');
-        }
-
-        function injectScript(iframe) {
-            if (!INJECTOR_CODE) return;
-            try {
-                const doc = iframe.contentDocument || iframe.contentWindow.document;
-                if (!doc) return;
-                const script = doc.createElement('script');
-                script.textContent = INJECTOR_CODE;
-                doc.head.appendChild(script);
-            } catch (e) { }
-        }
-
-        let tabs = [], activeTabId = null;
-
-        function init() {
-            loadSettings(); checkTutorial();
-            const savedTabs = localStorage.getItem('uv_saved_tabs');
-            if (savedTabs) {
-                try {
-                    tabs = JSON.parse(savedTabs);
-                    if (tabs.length > 0) {
-                        activeTabId = tabs[tabs.length - 1].id;
-                        tabs.forEach(t => {
-                            const frame = document.createElement('iframe');
-                            frame.id = 'frame_' + t.id;
-                            frame.onload = () => injectScript(frame);
-                            if (t.url) frame.src = window.Ultraviolet ? Ultraviolet.codec.xor.encode(t.url) : t.url;
-                            else frame.src = 'about:blank';
-                            document.getElementById('frame-container').appendChild(frame);
-                        });
-                        renderTabs(); switchTab(activeTabId);
-                    } else { createTab(); }
-                } catch (e) { createTab(); }
-            } else { createTab(); }
-            applyPanicKey();
-        }
-
-        function saveTabs() { localStorage.setItem('uv_saved_tabs', JSON.stringify(tabs)); }
-
-        function createTab() {
-            const id = 'tab_' + Date.now();
-            tabs.push({ id, url: '', title: 'New Tab' });
-            activeTabId = id;
-            const frame = document.createElement('iframe');
-            frame.id = 'frame_' + id;
-            frame.src = 'about:blank';
-            frame.onload = () => injectScript(frame);
-            document.getElementById('frame-container').appendChild(frame);
-            renderTabs(); switchTab(id); saveTabs();
-        }
-
-        function closeTab(id, e) {
-            e.stopPropagation();
-            document.getElementById('frame_' + id)?.remove();
-            tabs = tabs.filter(t => t.id !== id);
-            if (activeTabId === id) activeTabId = tabs.length > 0 ? tabs[tabs.length - 1].id : null;
-            if (tabs.length === 0) createTab();
-            else { renderTabs(); switchTab(activeTabId); saveTabs(); }
-        }
-
-        function switchTab(id) {
-            activeTabId = id;
-            tabs.forEach(t => { const f = document.getElementById('frame_' + t.id); if (f) f.classList.toggle('active', t.id === id); });
-            renderTabs();
-            const tab = tabs.find(t => t.id === id);
-            document.getElementById('urlInput').value = tab.url || '';
-            document.getElementById('welcomeScreen').style.display = tab.url ? 'none' : 'flex';
-        }
-
-        function renderTabs() {
-            const container = document.getElementById('tabsContainer');
-            container.innerHTML = '';
-            tabs.forEach(t => {
-                const el = document.createElement('div');
-                el.className = 'tab' + (t.id === activeTabId ? ' active' : '');
-                el.onclick = () => switchTab(t.id);
-                el.innerHTML = `<span>${t.title || 'New Tab'}</span><span class="close" onclick="closeTab('${t.id}', event)">✕</span>`;
-                container.appendChild(el);
-            });
-        }
-
-        function navigate() {
-            const input = document.getElementById('urlInput').value.trim();
-            if (!input) return;
-            let url = input;
-            if (!input.includes('.') || input.includes(' ')) url = 'https://duckduckgo.com/?q=' + encodeURIComponent(input);
-            else if (!input.startsWith('http')) url = 'https://' + input;
-            goTo(url);
-        }
-
-        function goTo(url) {
-            if (!activeTabId) createTab();
-            const tab = tabs.find(t => t.id === activeTabId);
-            const frame = document.getElementById('frame_' + activeTabId);
-            if (frame) {
-                frame.src = window.Ultraviolet ? Ultraviolet.codec.xor.encode(url) : url;
-                tab.url = url;
-                try { tab.title = new URL(url).hostname; } catch (e) { tab.title = 'Page'; }
-                document.getElementById('urlInput').value = url;
-                document.getElementById('welcomeScreen').style.display = 'none';
-                renderTabs(); saveTabs();
-            }
-        }
-
-        function openModal(id) { document.getElementById(id).classList.add('show'); }
-        function applySettings() {
-            const panic = document.getElementById('panicInput').value;
-            const cloak = document.getElementById('cloakSelect').value;
-            localStorage.setItem('uv_panic', panic);
-            localStorage.setItem('uv_cloak', cloak);
-            if (cloak === 'google') document.title = 'Google';
-            else if (cloak === 'classroom') document.title = 'Classes';
-            else document.title = 'TERMINAL';
-            applyPanicKey();
-        }
-        function loadSettings() {
-            document.getElementById('panicInput').value = localStorage.getItem('uv_panic') || '`';
-            document.getElementById('cloakSelect').value = localStorage.getItem('uv_cloak') || 'none';
-            applySettings();
-        }
-        function applyPanicKey() {
-            const panicKey = localStorage.getItem('uv_panic') || '`';
-            document.onkeydown = (e) => { if (e.key === panicKey && !e.ctrlKey && !e.metaKey) location.href = 'https://classroom.google.com'; };
-        }
-
-        init();
-    </script>
+    <script src="app.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GHOST MAIL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020805;
+            --panel: #0a120e;
+            --text: #00ff41;
+            --accent: #00e5ff;
+            --border: #0d3d1f;
+            --danger: #ff003c;
+            --font: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .btn {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: var(--font);
+            border-radius: 4px;
+        }
+
+        .btn:hover {
+            box-shadow: 0 0 15px var(--text);
+        }
+
+        .inbox-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .email-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            background: #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .email-address {
+            font-size: 18px;
+            color: var(--accent);
+            word-break: break-all;
+        }
+
+        .inbox {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .email-row {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .email-row:hover {
+            background: #111;
+        }
+
+        .email-row .subject {
+            font-size: 16px;
+            color: var(--accent);
+            margin-bottom: 5px;
+        }
+
+        .email-row .from {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .email-body {
+            margin-top: 15px;
+            padding: 15px;
+            background: #000;
+            border: 1px dashed var(--border);
+            display: none;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+
+        .status {
+            text-align: center;
+            opacity: 0.5;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1 style="font-family: var(--font); text-shadow: 0 0 10px var(--text);">👻 GHOST MAIL</h1>
+        <button class="btn" onclick="generateEmail()">GENERATE NEW</button>
+    </div>
+
+    <div class="inbox-container">
+        <div class="email-header">
+            <span>YOUR TEMP ADDRESS:</span>
+            <strong id="displayEmail" class="email-address">Click Generate</strong>
+        </div>
+        <div class="inbox" id="inbox">
+            <div class="status">Waiting for messages...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentEmail = "";
+        let currentPassword = "password123";
+        let token = "";
+        let interval = null;
+
+        async function generateEmail() {
+            document.getElementById('inbox').innerHTML = '<div class="status">Creating secure inbox...</div>';
+            try {
+                const res = await fetch('https://api.mail.tm/accounts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address: Math.random().toString(36).substring(2, 10) + "@dcpa.net", password: currentPassword })
+                });
+                const data = await res.json();
+                currentEmail = data.address;
+                document.getElementById('displayEmail').textContent = currentEmail;
+
+                const loginRes = await fetch('https://api.mail.tm/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address: currentEmail, password: currentPassword })
+                });
+                const loginData = await loginRes.json();
+                token = loginData.token;
+
+                if (interval) clearInterval(interval);
+                fetchEmails();
+                interval = setInterval(fetchEmails, 5000);
+            } catch (e) {
+                document.getElementById('inbox').innerHTML = '<div class="status" style="color: var(--danger);">Failed to create inbox. Try again.</div>';
+            }
+        }
+
+        async function fetchEmails() {
+            if (!token) return;
+            try {
+                const res = await fetch('https://api.mail.tm/messages', { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+
+                const inbox = document.getElementById('inbox');
+                if (!data['hydra:member'] || data['hydra:member'].length === 0) {
+                    inbox.innerHTML = '<div class="status">No messages yet.</div>';
+                    return;
+                }
+
+                inbox.innerHTML = data['hydra:member'].map(msg => `
+                    <div class="email-row" onclick="readEmail('${msg.id}')">
+                        <div class="subject">${msg.subject || '(No Subject)'}</div>
+                        <div class="from">From: ${msg.from.address}</div>
+                    </div>
+                `).join('');
+            } catch (e) { }
+        }
+
+        async function readEmail(id) {
+            const res = await fetch('https://api.mail.tm/messages/' + id, { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+
+            const inbox = document.getElementById('inbox');
+            const bodyHtml = data.text || data.html.join('') || 'No text content';
+            inbox.innerHTML = `
+                <button class="btn" onclick="fetchEmails()" style="margin-bottom: 15px; background: transparent; border: 1px solid var(--text); color: var(--text); width: auto;">← BACK</button>
+                <h2>${data.subject}</h2>
+                <p style="margin-bottom: 15px; opacity: 0.7; font-size: 12px;">From: ${data.from.address}</p>
+                <div class="email-body" style="display: block;">${bodyHtml}</div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

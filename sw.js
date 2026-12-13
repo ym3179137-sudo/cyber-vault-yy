@@ -1,7 +1,8 @@
-self.addEventListener('install', function () {
-  self.skipWaiting();
-});
+importScripts("/uv/dist/uv.bundle.js");
+importScripts("/uv/dist/uv.config.js");
+importScripts("/uv/dist/uv.sw.js");
 
-self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
+const uv = new UVServiceWorker();
+self.addEventListener("fetch", (event) => {
+  event.respondWith(uv.fetch(event));
 });

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f3f4;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #dadce0;
+        }
+
+        .doc-icon {
+            font-size: 30px;
+            color: #4285f4;
+            margin-right: 15px;
+        }
+
+        .title {
+            font-size: 18px;
+            color: #202124;
+        }
+
+        .menu-bar {
+            background: #fff;
+            padding: 5px 20px;
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: #444;
+            border-bottom: 1px solid #dadce0;
+        }
+
+        .toolbar {
+            background: #edf2fa;
+            padding: 8px 20px;
+            display: flex;
+            gap: 15px;
+            border-bottom: 1px solid #dadce0;
+            align-items: center;
+        }
+
+        .toolbar span {
+            font-size: 14px;
+            color: #444;
+            cursor: pointer;
+        }
+
+        .doc-area {
+            flex: 1;
+            background: #f1f3f4;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            overflow-y: auto;
+        }
+
+        .page {
+            background: #fff;
+            width: 100%;
+            max-width: 800px;
+            min-height: 1000px;
+            padding: 60px 80px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            outline: none;
+            font-size: 11pt;
+            color: #000;
+            line-height: 1.5;
+        }
+
+        .page h1 {
+            font-size: 20pt;
+            margin-bottom: 15px;
+        }
+
+        .page p {
+            margin-bottom: 10px;
+        }
+
+        .exit-hint {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 10px;
+            color: #ccc;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="doc-icon">📄</div>
+        <div class="title">Untitled document</div>
+    </div>
+    <div class="menu-bar">
+        <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Help</span>
+    </div>
+    <div class="toolbar">
+        <span>↩️</span><span>↪️</span><span>🖨️</span><span>🅰️</span><span>B</span><span>I</span><span>U</span>
+    </div>
+    <div class="doc-area">
+        <div class="page" contenteditable="true">
+            <h1>History Essay Notes</h1>
+            <p>Chapter 4: The Industrial Revolution</p>
+            <p>The industrial revolution began in Great Britain in the late 18th century. It marked a major turning
+                point in history, almost every aspect of daily life was influenced in some way.</p>
+            <p>Key inventions:</p>
+            <p>- The Steam Engine (James Watt)</p>
+            <p>- The Spinning Jenny (James Hargreaves)</p>
+            <p>- The Telegraph (Samuel Morse)</p>
+            <p><br></p>
+            <p>Write about how these inventions changed transportation and communication across the globe.</p>
+        </div>
+    </div>
+    <div class="exit-hint">Press Shift+Q to exit</div>
+
+    <script>
+        document.addEventListener('keydown', (e) => {
+            if (e.shiftKey && e.key === 'Q') {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,5 +1,13 @@
 {
+  "name": "cybervault-proxy",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
   "dependencies": {
-    "@supabase/supabase-js": "^2.117.3"
+    "@supabase/supabase-js": "^2.117.3",
+    "@tomphttp/bare-server-node": "^2.0.1",
+    "express": "^4.18.2"
   }
 }

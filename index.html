@@ -2,14 +2,14 @@
 <html lang="en">
 
 <head>
-    <link rel="icon" type="image/png" href="./logo.png?v=101" />
-    <link rel="apple-touch-icon" href="./logo.png?v=101" />
     <meta charset="UTF-8" />
     <meta name="viewport"
         content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
     <title>CYBERVAULT · OS</title>
+    <link rel="icon" type="image/png" href="./logo.png" />
+    <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#00ff41" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
         rel="stylesheet" />
@@ -517,6 +517,11 @@
                     <label class="auth-label">PASSWORD</label>
                     <input type="password" id="loginPassword" placeholder="Password" />
                     <button class="btn" id="loginBtn" style="width:100%;margin-top:6px">LOG IN</button>
+
+                    <!-- FACE ID BUTTON (Hidden by default) -->
+                    <button class="btn btn-ghost" id="faceIdBtn" onclick="biometricUnlock()"
+                        style="width:100%;margin-top:10px; display:none; border-color:var(--cv-accent); color:var(--cv-accent);">FACE
+                        ID LOGIN</button>
                 </div>
                 <div id="paneSignup" style="display:none">
                     <label class="auth-label">EMAIL</label>
@@ -537,12 +542,45 @@
                 <div class="user-info">
                     <span id="roleBadge" class="role-badge">USER</span>
                     <span id="userName">---</span>
+                    <button class="btn btn-sm btn-ghost" id="faceIdSetupBtn" onclick="confirmFaceId()"
+                        style="display:none; border-color:var(--cv-accent); color:var(--cv-accent); margin-right:8px;">SETUP
+                        FACE ID</button>
                     <button class="btn btn-sm btn-ghost" id="adminPanelBtn" onclick="openAdminPanel()"
                         style="display:none; border-color:#ffcc00; color:#ffcc00;">ADMIN PANEL</button>
                     <button class="btn btn-danger btn-sm" id="logoutBtn">LOGOUT</button>
                 </div>
             </nav>
             <div class="app-grid" id="appGrid"></div>
+        </div>
+    </div>
+
+    <!-- FACE ID SETUP MODAL -->
+    <div class="modal-overlay" id="faceIdModal">
+        <div class="modal-box" style="max-width: 400px; text-align: center;">
+            <h2 style="font-family:var(--cv-font-title);font-size:14px;margin-bottom:18px; color: var(--cv-accent);">
+                BIOMETRIC SECURITY</h2>
+            <p style="font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                Do you want to enable Face ID / Fingerprint login for this device? You won't have to type your password
+                next time.
+            </p>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-ghost" style="flex: 1;"
+                    onclick="document.getElementById('faceIdModal').classList.remove('active')">CANCEL</button>
+                <button class="btn" style="flex: 1; background: var(--cv-accent); color: #000;"
+                    onclick="confirmFaceId()">ENABLE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME LAUNCHER MODAL -->
+    <div class="modal-overlay" id="gameModal">
+        <div class="modal-box" style="padding:0; overflow:hidden; height: 90dvh; display:flex; flex-direction:column;">
+            <div
+                style="background: var(--cv-panel); padding: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--cv-text);">
+                <span id="gameTitle" style="font-family: var(--cv-font-title); font-size: 14px;">GAME</span>
+                <button class="btn btn-danger btn-sm" onclick="closeGame()">EXIT GAME</button>
+            </div>
+            <iframe id="gameFrame" style="flex:1; width:100%; border:none; background:#000;"></iframe>
         </div>
     </div>
 
@@ -577,118 +615,8 @@
         </div>
     </div>
 
-    <script>
-        const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
-        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
-        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        let currentUser = null;
-
-        function renderApps(isAdmin) {
-            const grid = document.getElementById('appGrid');
-            let html = `
-                <div class="app-item" onclick="location.href='unblocker.html'"><span class="icon">🛡️</span><span class="label">Unblocker</span></div>
-                <div class="app-item" onclick="location.href='codex.html'"><span class="icon">🧠</span><span class="label">Codex Writer</span></div>
-                <div class="app-item" onclick="location.href='ghost_mail.html'"><span class="icon">👻</span><span class="label">Ghost Mail</span></div>
-                <div class="app-item" onclick="location.href='boss_key.html'"><span class="icon">💼</span><span class="label">Boss Key</span></div>
-            `;
-            if (isAdmin) { html += `<div class="app-item" onclick="location.href='echo_admin_hub.html'"><span class="icon">👑</span><span class="label">Supervisor</span></div>`; }
-            grid.innerHTML = html;
-        }
-
-        async function loadAdminUserList() {
-            const { data: users } = await sb.from('users').select('username, admin').order('username');
-            const dropdown = document.getElementById('injectTargetUser');
-            dropdown.innerHTML = '<option value="">-- Select a User --</option>';
-            if (users) { users.forEach(u => { dropdown.innerHTML += `<option value="${u.username}">${u.username}</option>`; }); }
-        }
-
-        async function loadUserInjector() {
-            const target = document.getElementById('injectTargetUser').value;
-            if (!target) { document.getElementById('injectCodeBox').value = ''; return; }
-            const { data } = await sb.from('app_secrets').select('value').eq('name', 'injector_' + target).maybeSingle();
-            document.getElementById('injectCodeBox').value = data ? data.value : '';
-        }
-
-        async function saveUserInjector() {
-            const target = document.getElementById('injectTargetUser').value;
-            const code = document.getElementById('injectCodeBox').value;
-            if (!target) return toast("Select a user.", true);
-            await sb.from('app_secrets').upsert({ name: 'injector_' + target, value: code }, { onConflict: 'name' });
-            toast("Injector saved for " + target);
-        }
-
-        async function removeUserInjector() {
-            const target = document.getElementById('injectTargetUser').value;
-            if (!target) return;
-            await sb.from('app_secrets').delete().eq('name', 'injector_' + target);
-            document.getElementById('injectCodeBox').value = '';
-            toast("Injector removed for " + target);
-        }
-
-        async function openAdminPanel() {
-            document.getElementById('adminPanel').classList.add('active');
-            const { data } = await sb.from('app_secrets').select('value').eq('name', 'openrouter').maybeSingle();
-            if (data) document.getElementById('adminOpenRouterKey').value = data.value;
-            loadAdminUserList();
-        }
-
-        async function saveAdminApiKey() {
-            const key = document.getElementById('adminOpenRouterKey').value.trim();
-            await sb.from('app_secrets').upsert({ name: 'openrouter', value: key }, { onConflict: 'name' });
-            toast("API Key saved.");
-        }
-
-        document.getElementById('tabLogin').onclick = () => { document.getElementById('paneLogin').style.display = 'block'; document.getElementById('paneSignup').style.display = 'none'; document.getElementById('tabLogin').classList.add('on'); document.getElementById('tabSignup').classList.remove('on'); };
-        document.getElementById('tabSignup').onclick = () => { document.getElementById('paneLogin').style.display = 'none'; document.getElementById('paneSignup').style.display = 'block'; document.getElementById('tabLogin').classList.remove('on'); document.getElementById('tabSignup').classList.add('on'); };
-
-        document.getElementById('loginBtn').onclick = async () => {
-            const u = document.getElementById('loginUsername').value.trim();
-            const p = document.getElementById('loginPassword').value;
-            const { data } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
-            if (data) {
-                currentUser = data;
-                localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, expires: Date.now() + 86400000 }));
-                document.getElementById('loginContainer').style.display = 'none';
-                document.getElementById('dashboard').style.display = 'block';
-                document.getElementById('userName').textContent = data.username;
-                document.getElementById('roleBadge').textContent = data.admin ? 'ADMIN' : 'USER';
-                if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
-                renderApps(data.admin);
-            } else {
-                document.getElementById('loginStatusHint').textContent = "Invalid login.";
-            }
-        };
-
-        document.getElementById('signupBtn').onclick = async () => {
-            const e = document.getElementById('signupEmail').value;
-            const u = document.getElementById('signupUsername').value;
-            const p = document.getElementById('signupPassword').value;
-            await sb.from('users').insert({ email: e, username: u, password: p, admin: false });
-            document.getElementById('loginStatusHint').textContent = "Account created! Log in.";
-            document.getElementById('tabLogin').click();
-        };
-
-        document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('cybervault_session'); location.reload(); };
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
-            if (session && session.expires > Date.now()) {
-                const { data } = await sb.from('users').select('*').eq('username', session.username).single();
-                if (data) {
-                    currentUser = data;
-                    document.getElementById('loginContainer').style.display = 'none';
-                    document.getElementById('dashboard').style.display = 'block';
-                    document.getElementById('userName').textContent = data.username;
-                    document.getElementById('roleBadge').textContent = data.admin ? 'ADMIN' : 'USER';
-                    if (data.admin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
-                    renderApps(data.admin);
-                }
-            }
-        });
-
-        setInterval(() => { document.getElementById('systemClock').textContent = new Date().toLocaleTimeString(); }, 1000);
-        function toast(m, e) { const t = document.getElementById('toast'); t.textContent = m; t.style.color = e ? 'var(--cv-danger)' : 'var(--cv-text)'; t.classList.add('cv-show'); setTimeout(() => t.classList.remove('cv-show'), 3000); }
-    </script>
+    <!-- Main Logic -->
+    <script src="app.js"></script>
 </body>
 
 </html>
