@@ -140,47 +140,81 @@ async function installWebClip() {
     }
 })();
 
-// --- FACE ID LOGIC ---
-async function biometricUnlock() {
+// --- FACE ID LOGIC (FIXED) ---
+async function setupFaceId() {
     if (!window.PublicKeyCredential) {
-        alert("Biometrics not supported on this browser.");
+        alert("Face ID is not supported on this browser.");
         return;
     }
     try {
-        const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (!available) {
-            alert("Face ID / Fingerprint is not set up on this device, or you are not on HTTPS.");
-            return;
-        }
-        const credential = await navigator.credentials.get({
-            publicKey: {
-                challenge: new Uint8Array(32),
-                rpId: window.location.hostname,
-                userVerification: "required"
-            }
-        });
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const userID = new Uint8Array(16);
+        crypto.getRandomValues(userID);
+
+        const publicKeyCredentialCreationOptions = {
+            challenge: challenge,
+            rp: { name: "CyberVault", id: window.location.hostname },
+            user: { id: userID, name: "user", displayName: "CyberVault User" },
+            pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+            timeout: 60000
+        };
+
+        const credential = await navigator.credentials.create({ publicKey: publicKeyCredentialCreationOptions });
+
+        // Save the credential ID to local storage
+        const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
+        localStorage.setItem('cybervault_biometric_id', rawIdB64);
+        localStorage.setItem('cybervault_biometric_enabled', 'true');
+
+        document.getElementById('faceIdModal').classList.remove('active');
+        document.getElementById('faceIdSetupBtn').style.display = 'none';
+        toast("Face ID successfully registered!");
+    } catch (err) {
+        alert("Face ID setup failed: " + err.message);
+    }
+}
+
+async function biometricUnlock() {
+    const savedIdB64 = localStorage.getItem('cybervault_biometric_id');
+    if (!savedIdB64) {
+        alert("Face ID is not set up yet. Log in normally first.");
+        return;
+    }
+    try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const rawId = new Uint8Array(atob(savedIdB64).split('').map(c => c.charCodeAt(0)));
+
+        const publicKeyCredentialRequestOptions = {
+            challenge: challenge,
+            allowCredentials: [{ id: rawId, type: 'public-key' }],
+            userVerification: "required"
+        };
+
+        const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
+
         if (credential) {
             const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
             if (session) loginSuccess(session.username, session.isAdmin);
         }
     } catch (err) {
-        alert("Face ID failed or cancelled.");
+        alert("Face ID failed: " + err.message);
     }
 }
 
 function confirmFaceId() {
-    localStorage.setItem('cybervault_biometric_enabled', 'true');
-    document.getElementById('faceIdModal').classList.remove('active');
-    document.getElementById('faceIdSetupBtn').style.display = 'none';
-    toast("Face ID Enabled. Next time, log in with your face.");
+    setupFaceId(); // Trigger the actual registration
 }
 
 // --- UI & LOGIC ---
 function renderApps(isAdmin) {
     const grid = document.getElementById('appGrid');
     let html = `
+        <div class="app-item" onclick="location.href='echo_ai.html'"><span class="icon">🤖</span><span class="label">ECHO AI</span></div>
         <div class="app-item" onclick="location.href='unblocker.html'"><span class="icon">🛡️</span><span class="label">Unblocker</span></div>
-        <div class="app-item" onclick="location.href='codex.html'"><span class="icon">🧠</span><span class="label">Codex</span></div>
+        <div class="app-item" onclick="location.href='codex.html'"><span class="icon">✍️</span><span class="label">Codex</span></div>
         <div class="app-item" onclick="location.href='ghost_mail.html'"><span class="icon">👻</span><span class="label">Ghost Mail</span></div>
         <div class="app-item" onclick="location.href='boss_key.html'"><span class="icon">💼</span><span class="label">Boss Key</span></div>
         
@@ -281,7 +315,6 @@ document.getElementById('loginBtn').onclick = async () => {
     const { data } = await sb.from('users').select('*').eq('username', u).eq('password', p).maybeSingle();
     if (data) {
         currentUser = data;
-        // FIXED: Check for either admin boolean OR role=owner
         const isAdmin = (data.admin === true || data.role === 'owner');
         localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, isAdmin: isAdmin, expires: Date.now() + 86400000 }));
         loginSuccess(data.username, isAdmin);
