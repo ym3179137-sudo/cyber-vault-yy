@@ -140,9 +140,7 @@ async function installWebClip() {
     }
 })();
 
-// --- FACE ID LOGIC (FIXED) ---
-
-// 1. Setup the Face ID (Registration)
+// --- FACE ID LOGIC ---
 async function setupFaceId() {
     if (!window.PublicKeyCredential) {
         alert("Face ID is not supported on this browser.");
@@ -163,7 +161,6 @@ async function setupFaceId() {
             timeout: 60000
         };
 
-        // This triggers the iPhone Face ID prompt to SAVE the passkey
         const credential = await navigator.credentials.create({ publicKey: publicKeyCredentialCreationOptions });
 
         const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
@@ -173,11 +170,10 @@ async function setupFaceId() {
         document.getElementById('faceIdSetupBtn').style.display = 'none';
         toast("Face ID successfully registered!");
     } catch (err) {
-        alert("Face ID setup failed: " + err.message);
+        alert("Face ID setup failed: " + err.message + "\n\nMake sure you are using Safari on iPhone.");
     }
 }
 
-// 2. Unlock with Face ID (Authentication)
 async function biometricUnlock() {
     const savedIdB64 = localStorage.getItem('cybervault_biometric_id');
     if (!savedIdB64) {
@@ -195,7 +191,6 @@ async function biometricUnlock() {
             userVerification: "required"
         };
 
-        // This triggers the iPhone Face ID prompt to VERIFY
         const credential = await navigator.credentials.get({ publicKey: publicKeyCredentialRequestOptions });
 
         if (credential) {
@@ -208,7 +203,7 @@ async function biometricUnlock() {
 }
 
 function confirmFaceId() {
-    setupFaceId(); // Trigger the actual registration
+    setupFaceId();
 }
 
 // --- UI & LOGIC ---
@@ -298,13 +293,12 @@ function loginSuccess(username, isAdmin) {
     document.getElementById('dashboard').style.display = 'block';
     document.getElementById('userName').textContent = username;
     document.getElementById('roleBadge').textContent = isAdmin ? 'ADMIN' : 'USER';
-    if (isAdmin) document.getElementById('adminPanelBtn').style.display = 'inline-block';
+    if (isAdmin) document.getElementById('adminPanelBtn').style.display = 'block';
     renderApps(isAdmin);
 
-    // Check if they have set up Face ID yet. If not, show the Setup button.
     const hasBiometric = localStorage.getItem('cybervault_biometric_id');
     if (window.isSecureContext && window.PublicKeyCredential && !hasBiometric) {
-        document.getElementById('faceIdSetupBtn').style.display = 'inline-block';
+        document.getElementById('faceIdSetupBtn').style.display = 'block';
     } else {
         document.getElementById('faceIdSetupBtn').style.display = 'none';
     }
@@ -317,7 +311,6 @@ document.getElementById('loginBtn').onclick = async () => {
     if (data) {
         currentUser = data;
         const isAdmin = (data.admin === true || data.role === 'owner');
-        // THIS SAVES THE 24 HOUR SESSION
         localStorage.setItem('cybervault_session', JSON.stringify({ username: data.username, isAdmin: isAdmin, expires: Date.now() + 86400000 }));
         loginSuccess(data.username, isAdmin);
     } else {
@@ -339,19 +332,14 @@ document.getElementById('logoutBtn').onclick = () => {
     location.reload();
 };
 
-// --- RESTORE 24 HOUR AUTO-LOGIN ---
 window.addEventListener('DOMContentLoaded', async () => {
     const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
     const faceIdBtn = document.getElementById('faceIdBtn');
 
     if (session && session.expires > Date.now()) {
-        // AUTO LOGIN
         loginSuccess(session.username, session.isAdmin);
     } else {
-        // Clear expired session
         localStorage.removeItem('cybervault_session');
-
-        // Show Face ID login button on the login screen ONLY if they have set it up
         const hasBiometric = localStorage.getItem('cybervault_biometric_id');
         if (window.isSecureContext && window.PublicKeyCredential && hasBiometric) {
             faceIdBtn.style.display = 'block';
