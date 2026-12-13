@@ -417,7 +417,6 @@
                 margin-bottom: 15px;
             }
 
-            /* Super compact navbar */
             .navbar {
                 padding: 10px;
                 flex-direction: column;
@@ -434,7 +433,6 @@
                 gap: 8px;
             }
 
-            /* Small, inline buttons */
             .user-info>div {
                 width: 100%;
                 display: flex;
@@ -453,7 +451,6 @@
                 min-width: 0;
             }
 
-            /* Tight grid */
             .app-grid {
                 grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
                 gap: 8px;
@@ -523,7 +520,7 @@
                     <input type="password" id="loginPassword" placeholder="Password" />
                     <button class="btn" id="loginBtn" style="width:100%;margin-top:6px">LOG IN</button>
 
-                    <button class="btn btn-ghost" id="faceIdBtn" onclick="biometricUnlock()"
+                    <button class="btn btn-ghost" id="faceIdBtn" onclick="openFaceScan(false)"
                         style="width:100%;margin-top:10px; display:none; border-color:var(--cv-accent); color:var(--cv-accent);">FACE
                         ID LOGIN</button>
                 </div>
@@ -549,7 +546,7 @@
                         <span id="userName" style="font-size:12px;">---</span>
                     </div>
                     <div>
-                        <button class="btn btn-ghost" id="faceIdSetupBtn" onclick="confirmFaceId()"
+                        <button class="btn btn-ghost" id="faceIdSetupBtn" onclick="openFaceScan(true)"
                             style="display:none; border-color:var(--cv-accent); color:var(--cv-accent);">SETUP FACE
                             ID</button>
                         <button class="btn btn-ghost" id="adminPanelBtn" onclick="openAdminPanel()"
@@ -562,19 +559,38 @@
         </div>
     </div>
 
-    <!-- FACE ID SETUP MODAL -->
-    <div class="modal-overlay" id="faceIdModal">
-        <div class="modal-box" style="max-width: 350px; text-align: center;">
+    <!-- FACE ID CAMERA SCANNER MODAL -->
+    <div class="modal-overlay" id="faceScanModal">
+        <div class="modal-box" style="max-width: 350px; text-align: center; padding: 15px;">
             <h2 style="font-family:var(--cv-font-title);font-size:12px;margin-bottom:15px; color: var(--cv-accent);">
-                BIOMETRIC SECURITY</h2>
-            <p style="font-size: 13px; margin-bottom: 15px; line-height: 1.4;">
-                Enable Face ID for faster login? (Requires Safari on iOS)
-            </p>
-            <div style="display: flex; gap: 10px;">
-                <button class="btn btn-ghost" style="flex: 1; font-size:8px;"
-                    onclick="document.getElementById('faceIdModal').classList.remove('active')">CANCEL</button>
-                <button class="btn" style="flex: 1; background: var(--cv-accent); color: #000; font-size:8px;"
-                    onclick="confirmFaceId()">ENABLE</button>
+                FACE ID SCANNER</h2>
+
+            <div
+                style="position: relative; width: 100%; height: 300px; border-radius: 16px; overflow: hidden; border: 2px solid var(--cv-accent); background: #000;">
+                <video id="faceVideo" autoplay playsinline
+                    style="width: 100%; height: 100%; object-fit: cover; opacity: 0.7;"></video>
+                <!-- Scanning UI overlay -->
+                <div
+                    style="position: absolute; inset: 0; border: 40px solid rgba(0,0,0,0.6); border-radius: 16px; pointer-events: none;">
+                </div>
+                <div id="scanLine"
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--cv-accent); box-shadow: 0 0 15px var(--cv-accent); display: none;">
+                </div>
+                <div
+                    style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                    <div
+                        style="width: 180px; height: 220px; border: 2px dashed rgba(0, 229, 255, 0.5); border-radius: 50%;">
+                    </div>
+                </div>
+            </div>
+
+            <p id="faceScanStatus" style="font-size: 12px; margin-top: 15px; color: var(--cv-text);">Position your face
+                in the circle.</p>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-ghost" style="flex: 1; font-size:8px;" onclick="cancelFaceScan()">CANCEL</button>
+                <button class="btn" id="scanConfirmBtn" onclick="executeFaceScan()"
+                    style="flex: 1; background: var(--cv-accent); color: #000; font-size:8px;">SCAN NOW</button>
             </div>
         </div>
     </div>

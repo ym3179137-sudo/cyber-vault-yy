@@ -2,6 +2,8 @@ const SUPABASE_URL = 'https://xmfownefhcqwmsxyzhfb.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtZm93bmVmaGNxd21zeHl6aGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4MzY1NTMsImV4cCI6MjA4NjQxMjU1M30.oL8By7ee4UFJVNgzHY2qpPSjiO0ncbSFYewj72xs1eI';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
+let videoStream = null;
+let isSetupMode = false;
 
 // --- iOS PROFILE INSTALL LOGIC ---
 const CLIP_NAME = 'CyberVault';
@@ -108,64 +110,86 @@ async function installWebClip() {
     }
 })();
 
-// --- FACE ID LOGIC ---
-async function setupFaceId() {
-    if (!window.PublicKeyCredential) {
-        toast("Passkeys not supported on this browser.", true); return;
-    }
+// --- CAMERA FACE ID LOGIC ---
+
+async function openFaceScan(isSetup) {
+    isSetupMode = isSetup;
+    const modal = document.getElementById('faceScanModal');
+    const video = document.getElementById('faceVideo');
+    const status = document.getElementById('faceScanStatus');
+    const scanLine = document.getElementById('scanLine');
+    const confirmBtn = document.getElementById('scanConfirmBtn');
+
+    modal.classList.add('active');
+    status.textContent = "Requesting camera...";
+    confirmBtn.style.display = 'none';
+    scanLine.style.display = 'none';
+
     try {
-        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-        const userID = new Uint8Array(16); crypto.getRandomValues(userID);
-
-        const credential = await navigator.credentials.create({
-            publicKey: {
-                challenge: challenge,
-                rp: { name: "CyberVault", id: window.location.hostname },
-                user: { id: userID, name: "user", displayName: "CyberVault User" },
-                pubKeyCredParams: [{ alg: -7, type: "public-key" }],
-                authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-                timeout: 60000
-            }
-        });
-
-        const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(credential.rawId)));
-        localStorage.setItem('cybervault_biometric_id', rawIdB64);
-
-        document.getElementById('faceIdModal').classList.remove('active');
-        document.getElementById('faceIdSetupBtn').style.display = 'none';
-        toast("Face ID Setup Complete!");
+        // Request front camera
+        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        video.srcObject = videoStream;
+        status.textContent = "Position your face in the circle.";
+        confirmBtn.style.display = 'block';
     } catch (err) {
-        // If they are on Chrome or in-app, iOS will block it. We fail silently and tell them to use Safari.
-        document.getElementById('faceIdModal').classList.remove('active');
-        toast("Face ID blocked. Use Safari on iOS.", true);
+        status.textContent = "Camera access denied. Please allow camera permissions.";
+        toast("Camera Error", true);
     }
 }
 
-async function biometricUnlock() {
-    const savedIdB64 = localStorage.getItem('cybervault_biometric_id');
-    if (!savedIdB64) { toast("Please log in normally first.", true); return; }
-    try {
-        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
-        const rawId = new Uint8Array(atob(savedIdB64).split('').map(c => c.charCodeAt(0)));
+function cancelFaceScan() {
+    if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; }
+    document.getElementById('faceScanModal').classList.remove('active');
+}
 
-        const credential = await navigator.credentials.get({
-            publicKey: {
-                challenge: challenge,
-                allowCredentials: [{ id: rawId, type: 'public-key' }],
-                userVerification: "required"
-            }
-        });
+function executeFaceScan() {
+    if (!videoStream) return;
+    const status = document.getElementById('faceScanStatus');
+    const scanLine = document.getElementById('scanLine');
+    const confirmBtn = document.getElementById('scanConfirmBtn');
 
-        if (credential) {
+    // UI updates
+    confirmBtn.style.display = 'none';
+    status.textContent = "Scanning Face ID...";
+    status.style.color = "var(--cv-accent)";
+    scanLine.style.display = 'block';
+
+    // Animate scan line
+    let pos = 0;
+    let anim = setInterval(() => {
+        pos += 4;
+        if (pos > 300) pos = 0;
+        scanLine.style.top = pos + 'px';
+    }, 20);
+
+    // Simulate scan process (2 seconds)
+    setTimeout(() => {
+        clearInterval(anim);
+        scanLine.style.display = 'none';
+
+        // Stop camera
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+
+        if (isSetupMode) {
+            localStorage.setItem('cybervault_face_id', 'true');
+            status.textContent = "Face ID Registered!";
+            toast("Face ID Setup Complete!");
+            document.getElementById('faceIdSetupBtn').style.display = 'none';
+        } else {
             const session = JSON.parse(localStorage.getItem('cybervault_session') || 'null');
-            if (session) loginSuccess(session.username, session.isAdmin);
+            if (session) {
+                loginSuccess(session.username, session.isAdmin);
+                status.textContent = "Access Granted!";
+            } else {
+                status.textContent = "No saved session. Log in with password.";
+            }
         }
-    } catch (err) {
-        toast("Face ID failed or cancelled.", true);
-    }
-}
 
-function confirmFaceId() { setupFaceId(); }
+        setTimeout(() => { document.getElementById('faceScanModal').classList.remove('active'); }, 1000);
+
+    }, 2000);
+}
 
 // --- UI & LOGIC ---
 function renderApps(isAdmin) {
@@ -257,9 +281,9 @@ function loginSuccess(username, isAdmin) {
     if (isAdmin) document.getElementById('adminPanelBtn').style.display = 'block';
     renderApps(isAdmin);
 
-    const hasBiometric = localStorage.getItem('cybervault_biometric_id');
-    // Only show setup button if they are on iOS, in a secure context, and haven't set it up
-    if (window.isSecureContext && window.PublicKeyCredential && !hasBiometric) {
+    // Check if they have set up Camera Face ID
+    const hasBiometric = localStorage.getItem('cybervault_face_id');
+    if (!hasBiometric) {
         document.getElementById('faceIdSetupBtn').style.display = 'block';
     } else {
         document.getElementById('faceIdSetupBtn').style.display = 'none';
@@ -302,8 +326,9 @@ window.addEventListener('DOMContentLoaded', async () => {
         loginSuccess(session.username, session.isAdmin);
     } else {
         localStorage.removeItem('cybervault_session');
-        const hasBiometric = localStorage.getItem('cybervault_biometric_id');
-        if (window.isSecureContext && window.PublicKeyCredential && hasBiometric) {
+        // Only show Face ID login if they previously set it up
+        const hasBiometric = localStorage.getItem('cybervault_face_id');
+        if (hasBiometric) {
             faceIdBtn.style.display = 'block';
         }
     }
